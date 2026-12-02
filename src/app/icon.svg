@@ -1,22 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <style>
-      .eq-bg { fill: #FAFAFA; }
-      .eq-ink { stroke: #111113; fill: none; }
-      .eq-dot { fill: #111113; }
-      @media (prefers-color-scheme: dark) {
-        .eq-bg { fill: #0D0D0F; }
-        .eq-ink { stroke: #FAFAFA; }
-        .eq-dot { fill: #FAFAFA; }
-      }
-    </style>
-  <rect width="64" height="64" rx="14" class="eq-bg" />
-  <!-- Cantoneiras do Visor (Viewfinder) -->
-  <path d="M8.5 20.5V8.5H20.5" class="eq-ink" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter" />
-  <path d="M43.5 8.5H55.5V20.5" class="eq-ink" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter" />
-  <path d="M55.5 43.5V55.5H43.5" class="eq-ink" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter" />
-  <path d="M20.5 55.5H8.5V43.5" class="eq-ink" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter" />
-  <!-- Monograma Óptico "E" em silhueta vetorial contínua -->
-  <path d="M20 18H44V22.2H24.2V29.9H37.2V34.1H24.2V41.8H44V46H20V18Z" class="eq-dot" />
-  <!-- Ponto de foco óptico alinhado à barra central -->
-  <circle cx="41.9" cy="32" r="2.1" class="eq-dot" />
+    .rev-bg { fill: #FAFAFA; }
+    .rev-ink { fill: #000000; }
+    @media (prefers-color-scheme: dark) {
+      .rev-bg { fill: #111111; }
+      .rev-ink { fill: #FFFFFF; }
+    }
+  </style>
+  <rect width="64" height="64" rx="14" class="rev-bg" />
+  <g transform="translate(4.07 2.36) scale(0.38)" class="rev-ink">
+    <path fill-rule="evenodd" d="M24 25h48c28 0 44 13 44 35 0 16-8 27-23 32l30 39H94L66 95H48v36H24V25Zm24 21v29h24c13 0 20-5 20-15s-7-14-20-14H48Z" />
+    <circle cx="70" cy="60.5" r="6" />
+  </g>
 </svg>

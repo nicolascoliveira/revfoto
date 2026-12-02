@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="326" height="156" viewBox="0 0 326 156" role="img" aria-labelledby="rev-title">
+  <title id="rev-title">Rev</title>
+  <g fill="#000000">
+    <path fill-rule="evenodd" d="M24 25h48c28 0 44 13 44 35 0 16-8 27-23 32l30 39H94L66 95H48v36H24V25Zm24 21v29h24c13 0 20-5 20-15s-7-14-20-14H48Z"/>
+    <circle cx="70" cy="60.5" r="6"/>
+    <path fill-rule="evenodd" d="M209 97h-61c2 11 10 17 22 17 10 0 18-4 24-10l12 13c-9 10-22 16-37 16-27 0-45-17-45-43 0-25 18-43 43-43 26 0 43 18 43 43 0 3 0 5-1 7Zm-61-15h39c-2-10-9-16-20-16-10 0-17 6-19 16Z"/>
+    <path d="M210 49h25l22 57 21-57h24l-33 82h-25Z"/>
+  </g>
+</svg>

@@ -189,7 +189,7 @@
     grid-area: 1 / 2;
   }
 
-  .desktop-studio-auth-editorial img {
+  .desktop-studio-auth-editorial > img {
     filter: grayscale(1);
   }
 
