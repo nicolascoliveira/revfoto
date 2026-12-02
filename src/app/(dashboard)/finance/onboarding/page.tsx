@@ -59,12 +59,69 @@ export default async function FinanceOnboardingPage({
         </Button>
       </div>
 
-      <PaymentConnectionsManager
-        initialOverview={snapshot.gatewayOverview}
-        onboardingPhotographer={snapshot.photographer}
-        oauthNotice={oauthNotice}
-        oauthError={query.mp_error ?? null}
-      />
+      <div className="desktop-studio-onboarding grid gap-4 items-start">
+        <div className="min-w-0">
+          <PaymentConnectionsManager
+            initialOverview={snapshot.gatewayOverview}
+            onboardingPhotographer={snapshot.photographer}
+            oauthNotice={oauthNotice}
+            oauthError={query.mp_error ?? null}
+          />
+        </div>
+
+        <aside
+          aria-label="Situação da conta de recebimentos"
+          className="rounded-[24px] bg-[#111111] p-6 text-white space-y-4"
+        >
+          {(() => {
+            const activeProvider = snapshot.gatewayOverview.activePaymentProvider;
+            const isApproved =
+              (activeProvider === "MERCADOPAGO" &&
+                snapshot.gatewayOverview.mercadopago.status === "APPROVED") ||
+              (activeProvider === "ASAAS" &&
+                snapshot.gatewayOverview.asaas.status === "APPROVED") ||
+              snapshot.gatewayOverview.mercadopago.status === "APPROVED";
+            const providerLabel =
+              activeProvider === "MERCADOPAGO"
+                ? "Mercado Pago"
+                : activeProvider === "ASAAS"
+                  ? "Asaas"
+                  : "Não definido";
+            return (
+              <>
+                <div className="space-y-1">
+                  <p className="text-[13px] font-semibold text-[#DADADA]">
+                    Situação da conta
+                  </p>
+                  <h3 className="text-[22px] font-bold leading-tight text-white">
+                    {isApproved ? "Conta ativa" : "Ativação pendente"}
+                  </h3>
+                  <p className="text-[14px] text-[#E5E5E5] leading-relaxed">
+                    {isApproved
+                      ? "Seus recebimentos via Pix, cartão e boleto estão habilitados com repasse direto."
+                      : "Finalize os dados cadastrais e a conexão do gateway para liberar cobranças."}
+                  </p>
+                </div>
+                <div className="h-px bg-[#2C2C2C]" />
+                <dl className="space-y-2.5 text-[14px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[#DADADA]">Provedor ativo</dt>
+                    <dd className="font-semibold text-white">{providerLabel}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-[#DADADA]">Chave Pix</dt>
+                    <dd className="font-semibold text-white truncate max-w-[180px]">
+                      {snapshot.gatewayOverview.pixKey ??
+                        snapshot.photographer.pixKey ??
+                        "Não cadastrada"}
+                    </dd>
+                  </div>
+                </dl>
+              </>
+            );
+          })()}
+        </aside>
+      </div>
     </div>
   );
 }

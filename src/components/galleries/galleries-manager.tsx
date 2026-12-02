@@ -134,32 +134,24 @@ export function GalleriesManager({
   return (
     <div className="space-y-6">
       {/* Cabeçalho Editorial */}
-      <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Provas &amp; Entrega Cloudflare R2
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Galerias de Fotos &amp; Upsell
-          </h2>
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5 max-w-2xl">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Galerias
+          </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Opere no Modo A (seleção com marca d&apos;água antes da edição) ou Modo B
-            (originais tratados com download imediato) via Presigned URLs e Sharp WebP.
+            Organize provas, seleções e entregas de fotos.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Badge variant="outline" className="h-9 px-3 gap-1.5 text-sm">
-            <HardDrive className="h-4 w-4 text-accent-text" />
-            {usedGb} / {limitGb} GB ({storageMode === "r2" ? "R2 Ativo" : "Sandbox R2"})
-          </Badge>
           <Button
             type="button"
             variant="outline"
             onClick={() => setWatermarkDialogOpen(true)}
           >
             <Shield className="h-4 w-4 text-accent-text" />
-            Marca d&apos;Água
+            Marca d&apos;água
           </Button>
           <Button
             type="button"
@@ -170,9 +162,61 @@ export function GalleriesManager({
             }}
           >
             <Plus className="h-4 w-4" />
-            Nova Galeria
+            Nova galeria
           </Button>
         </div>
+      </div>
+
+      {/* Abas de modo/status acima da grade (frame 12:367) */}
+      <div role="tablist" aria-label="Filtrar galerias por etapa" className="inline-flex flex-wrap gap-2">
+        {[
+          {
+            key: "all",
+            label: `Todas (${initialGalleries.length})`,
+            active: modeFilter === "ALL" && statusFilter === "ALL",
+            onClick: () => {
+              setModeFilter("ALL");
+              setStatusFilter("ALL");
+            },
+          },
+          {
+            key: "selection",
+            label: "Seleção",
+            active: modeFilter === "PROOFING_FIRST" && statusFilter !== "ARCHIVED",
+            onClick: () => {
+              setModeFilter("PROOFING_FIRST");
+              setStatusFilter("ALL");
+            },
+          },
+          {
+            key: "download",
+            label: "Download",
+            active: modeFilter === "READY_TO_DOWNLOAD" && statusFilter !== "ARCHIVED",
+            onClick: () => {
+              setModeFilter("READY_TO_DOWNLOAD");
+              setStatusFilter("ALL");
+            },
+          },
+          {
+            key: "archived",
+            label: "Arquivadas",
+            active: statusFilter === "ARCHIVED",
+            onClick: () => {
+              setModeFilter("ALL");
+              setStatusFilter("ARCHIVED");
+            },
+          },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={tab.active}
+            onClick={tab.onClick}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {actionError && (
@@ -311,7 +355,7 @@ export function GalleriesManager({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="desktop-studio-galleries grid gap-5 lg:grid-cols-2">
           {filteredGalleries.map((gallery, idx) => {
             const modeMeta = GALLERY_MODE_META[gallery.mode];
             const statusMeta = GALLERY_STATUS_META[gallery.status];
@@ -319,9 +363,9 @@ export function GalleriesManager({
 
             return (
               <Card key={gallery.id} className="overflow-hidden flex flex-col">
-                <div className="grid sm:grid-cols-[170px_1fr] flex-1">
+                <div className="desktop-studio-gallery-card grid sm:grid-cols-[170px_1fr] flex-1">
                   {/* Capa WebP 500px */}
-                  <div className="relative bg-secondary/45 min-h-[150px] sm:min-h-full flex items-center justify-center border-b sm:border-b-0 sm:border-r border-border">
+                  <div className="desktop-studio-gallery-cover relative bg-secondary/45 min-h-[150px] sm:min-h-full flex items-center justify-center border-b sm:border-b-0 sm:border-r border-border">
                     {gallery.coverThumbUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -455,6 +499,53 @@ export function GalleriesManager({
           })}
         </div>
       )}
+
+      {/* Painel de configurações abaixo da grade (frame 12:367) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="font-serif text-xl font-medium">
+            Configurações das galerias
+          </CardTitle>
+          <CardDescription>
+            Armazenamento Cloudflare R2, proteção por marca d&apos;água e regras de entrega.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-border bg-background p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-foreground inline-flex items-center gap-2">
+                <HardDrive className="h-4 w-4" />
+                Armazenamento R2
+              </p>
+              <p className="text-sm text-muted-foreground tabular-nums mt-0.5">
+                {usedGb} / {limitGb} GB em uso ({storageMode === "r2" ? "Cloudflare R2" : "Sandbox local"})
+              </p>
+            </div>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/settings">Ver plano</Link>
+            </Button>
+          </div>
+          <div className="rounded-xl border border-border bg-background p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-foreground inline-flex items-center gap-2">
+                <Shield className="h-4 w-4" />
+                Marca d&apos;água do estúdio
+              </p>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Opacidade atual: {initialWatermarkOpacity}% nas provas WebP 1600px.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setWatermarkDialogOpen(true)}
+            >
+              Configurar
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Modal Criar/Editar Galeria */}
       <GalleryFormDialog

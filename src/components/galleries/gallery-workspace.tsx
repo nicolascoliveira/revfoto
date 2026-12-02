@@ -12,10 +12,8 @@ import {
   Download,
   Eye,
   FileSpreadsheet,
-  HardDrive,
   Image as ImageIcon,
   ImagePlus,
-  Layers,
   Loader2,
   Lock,
   Send,
@@ -671,17 +669,28 @@ export function GalleryWorkspace({
   return (
     <div className="space-y-6">
       {/* Navegação & Cabeçalho */}
-      <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2.5 max-w-2xl">
-          <Link
-            href="/galleries"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar para Galerias
-          </Link>
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5 max-w-2xl">
+          <p className="text-sm text-muted-foreground inline-flex items-center gap-2">
+            <Link
+              href="/galleries"
+              className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Galerias
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-foreground font-medium">{gallery.title}</span>
+          </p>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            {gallery.title}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>
+              Cliente: <strong className="font-medium text-foreground">{gallery.clientName}</strong>
+            </span>
+            <span>·</span>
             <Badge variant="secondary">{modeMeta.code}</Badge>
             <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
             {gallery.accessPin && (
@@ -691,48 +700,21 @@ export function GalleryWorkspace({
               </Badge>
             )}
           </div>
-
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            {gallery.title}
-          </h2>
-          <p className="text-base text-muted-foreground">
-            Cliente:{" "}
-            <strong className="font-medium text-foreground">
-              {gallery.clientName}
-            </strong>{" "}
-            · {modeMeta.title}
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <CopyButton
-            text={publicUrl}
-            label="Copiar link do cliente"
-            copiedLabel="Link copiado"
-            ariaLabel={`Copiar link público da galeria ${gallery.title}`}
-          />
-
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setWatermarkDialogOpen(true)}
-          >
-            <Shield className="h-4 w-4 text-accent-text" />
-            Marca d&apos;Água ({initialWatermarkOpacity}%)
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            disabled={isUploading}
             onClick={() => {
-              setEditorialError(null);
-              setEditorialDialogOpen(true);
+              setActiveTab("proofs");
+              fileInputRef.current?.click();
             }}
           >
-            <ImageIcon className="h-4 w-4 text-accent-text" />
-            Capa &amp; Boas-vindas
+            <UploadCloud className="h-4 w-4" />
+            Subir fotos
           </Button>
 
           <Button
@@ -742,37 +724,15 @@ export function GalleryWorkspace({
             onClick={() => setEditDialogOpen(true)}
           >
             <Settings2 className="h-4 w-4" />
-            Regras &amp; Faixas
+            Regras
           </Button>
 
-          {gallery.status === "DELIVERED" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isMutating}
-              onClick={() => {
-                setArchiveError(null);
-                setArchiveDialogOpen(true);
-              }}
-            >
-              <Archive className="h-4 w-4 text-accent-text" />
-              Arquivar &amp; Liberar R2
-            </Button>
-          )}
-
-          {allowedNextStatuses.includes("AWAITING_SELECTION") && (
-            <Button
-              type="button"
-              variant="accent"
-              size="sm"
-              disabled={isMutating}
-              onClick={() => handleChangeStatus("AWAITING_SELECTION")}
-            >
-              <Send className="h-4 w-4" />
-              Liberar para Seleção
-            </Button>
-          )}
+          <CopyButton
+            text={publicUrl}
+            label="Copiar link público"
+            copiedLabel="Link copiado"
+            ariaLabel={`Copiar link público da galeria ${gallery.title}`}
+          />
         </div>
       </div>
 
@@ -818,446 +778,210 @@ export function GalleryWorkspace({
         </div>
       )}
 
-      {/* Resumo das Regras Configuradas */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Franquia Inclusa</CardDescription>
-            <CardTitle className="text-2xl tabular-nums">
-              {gallery.includedPhotosLimit} foto(s)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Incluídas no pacote contratado.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Foto Extra Base</CardDescription>
-            <CardTitle className="text-2xl text-accent-text tabular-nums">
-              {formatCurrencyBrl(gallery.baseExtraPhotoPrice)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground inline-flex items-center gap-1">
-              <Layers className="h-4 w-4 text-accent-text" />
-              {sortedTiers.length === 0
-                ? "Sem faixas progressivas"
-                : `${sortedTiers.length} faixa(s) configurada(s)`}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Proteção &amp; Marca d&apos;Água</CardDescription>
-            <CardTitle className="text-xl">
-              {gallery.applyWatermark ? "Ativa (Foto Toda)" : "Desativada"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {gallery.requireContractPaidToDownload
-                ? "Exige contrato quitado para baixar"
-                : "Download independente do contrato"}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Cota de Armazenamento</CardDescription>
-            <CardTitle className="text-xl tabular-nums inline-flex items-center gap-2">
-              <HardDrive className="h-5 w-5 text-accent-text" />
-              {formatBytesToGb(storageUsedBytes)} /{" "}
-              {formatBytesToGb(storageLimitBytes)} GB
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {storageMode === "r2"
-                ? "Bucket Cloudflare R2"
-                : "Sandbox Local Presigned R2"}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Faixas de Desconto Progressivo */}
-      {sortedTiers.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-secondary/35 px-4 py-3 text-sm">
-          <span className="font-semibold text-foreground mr-1">
-            Desconto progressivo:
-          </span>
-          {sortedTiers.map((tier) => (
-            <Badge key={tier.id} variant="outline" className="text-sm py-1 px-2.5">
-              {tier.maxExtraCount !== null
-                ? `${tier.minExtraCount} a ${tier.maxExtraCount} extras`
-                : `A partir de ${tier.minExtraCount} extras`}
-              : {formatCurrencyBrl(tier.pricePerPhoto)}/un
-            </Badge>
-          ))}
-        </div>
-      )}
-
-      {/* Briefing de Edição & Códigos Lightroom (Modo A e Modo B) */}
-      {lightroomBriefingPhotos.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground">
-              Filtro Lightroom &amp; Briefing de Edição (
-              {lightroomBriefingPhotos.length} foto(s))
-            </p>
-            <p className="text-sm text-muted-foreground truncate">
-              Códigos para filtro no Lightroom:{" "}
-              <span className="font-mono text-foreground">
-                {lightroomCopyCodes}
-              </span>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <CopyButton
-              text={lightroomCopyCodes}
-              label="Copiar Lightroom"
-              copiedLabel="Códigos copiados"
-              ariaLabel="Copiar códigos das fotos selecionadas para Lightroom"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadBriefingCsv}
-            >
-              <FileSpreadsheet className="h-4 w-4 text-accent-text" />
-              Exportar Briefing (.CSV)
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Abas Modo A vs Visualização Única Modo B */}
+      {/* Abas Modo A vs Visualização Única Modo B (frame 12:443) */}
       <Tabs
         value={isModoA ? activeTab : "proofs"}
         onValueChange={setActiveTab}
         className="space-y-6"
       >
-        {isModoA && (
-          <TabsList>
-            <TabsTrigger value="proofs">
-              Provas &amp; Upload ({photos.length})
-            </TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="proofs">
+            Provas ({photos.length})
+          </TabsTrigger>
+          {isModoA && (
             <TabsTrigger value="finals" disabled={!isFinalsTabEnabled}>
-              Fotos Finais Tratadas
+              Fotos finais
               {selectedPhotosCount > 0
                 ? ` (${treatedFinalsCount}/${selectedPhotosCount})`
-                : " (após seleção)"}
+                : ""}
             </TabsTrigger>
-          </TabsList>
-        )}
+          )}
+        </TabsList>
 
         <TabsContent value="proofs" className="space-y-6 mt-0">
-          {/* Etapa 1 & 2: Dropzone Upload Direto via Presigned URLs + Sharp WebP */}
-          <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <UploadCloud className="h-5 w-5 text-accent-text" />
-                {gallery.mode === "PROOFING_FIRST"
-                  ? "Upload de Provas em Lote (Fora da Cota)"
-                  : "Upload em Lote para Bucket Privado R2"}
-              </CardTitle>
-              <CardDescription>
-                {gallery.mode === "PROOFING_FIRST"
-                  ? "As provas sobem direto de 5 em 5 e são otimizadas em WebP (500px e 1600px) com perfil ICC preservado — sem descontar da sua cota ativa. Somente as fotos finais tratadas contam no seu espaço."
-                  : "As fotos sobem direto do navegador de 5 em 5 via Presigned PUT URLs. O Sharp processa cada arquivo em miniatura WebP (500px) e prova protegida (1600px) com perfil ICC preservado; só o original entra na cota."}
-              </CardDescription>
-            </div>
-            <Badge variant="outline">
-              {gallery.mode === "PROOFING_FIRST"
-                ? "Provas WebP · 0 GB da cota"
-                : "Originais nunca públicos"}
-            </Badge>
+          {/* Três KPIs (frame 12:443) */}
+          <div className="desktop-studio-kpis grid gap-4 md:grid-cols-3">
+            <Card tone="lime">
+              <CardHeader className="pb-2">
+                <CardDescription className="text-fg-cream-subtle font-semibold">
+                  Fotos em prova
+                </CardDescription>
+                <CardTitle className="text-3xl text-fg-cream tabular-nums">
+                  {photos.length}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-fg-cream-muted">
+                  Disponíveis na galeria · {formatBytesToGb(storageUsedBytes)} / {formatBytesToGb(storageLimitBytes)} GB ({storageMode === "r2" ? "R2" : "Local"})
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardDescription>Selecionadas</CardDescription>
+                <CardTitle className="text-3xl text-foreground tabular-nums">
+                  {selectedPhotosCount}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  De {gallery.includedPhotosLimit} incluídas no pacote
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardDescription>Fotos extras</CardDescription>
+                <CardTitle className="text-3xl text-foreground tabular-nums">
+                  {extraPhotosCount}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">
+                  Base {formatCurrencyBrl(gallery.baseExtraPhotoPrice)}/un
+                  {sortedTiers.length > 0 ? ` · ${sortedTiers.length} faixa(s)` : ""}
+                </p>
+              </CardContent>
+            </Card>
           </div>
-        </CardHeader>
 
-        <CardContent className="space-y-4">
-          {uploadError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-fg-danger-border bg-fg-danger-bg px-4 py-3 text-sm text-fg-danger-text"
-            >
-              <AlertCircle className="h-4.5 w-4.5 shrink-0 text-fg-danger-text mt-0.5" aria-hidden="true" />
-              <p>{uploadError}</p>
-            </div>
-          )}
+          {/* Provas da galeria com filtros e 4 fotos por linha (frame 12:443) */}
+          <Card>
+            <CardHeader className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <CardTitle className="font-serif text-2xl font-medium text-foreground">
+                    Provas da galeria ({photos.length})
+                  </CardTitle>
+                  <CardDescription>
+                    Miniaturas WebP (500px). Clique em qualquer imagem para inspecionar a prova 1600px.
+                  </CardDescription>
+                </div>
 
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              if (!isUploading) setIsDragOver(true);
-            }}
-            onDragLeave={() => setIsDragOver(false)}
-            onDrop={handleDrop}
-            className={`rounded-[20px] border-2 border-dashed p-6 sm:p-8 text-center transition-colors ${
-              isDragOver
-                ? "border-primary bg-fg-surface-highlight/65 dark:border-accent"
-                : "border-border bg-background/60 hover:bg-secondary/25"
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              id="gallery-photo-upload-input"
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-              onChange={handleFileInputChange}
-              disabled={isUploading}
-              className="sr-only"
-            />
-            <div className="mx-auto max-w-md space-y-3">
-              <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-accent-text">
-                <ImagePlus className="h-6 w-6" />
-              </span>
-              <p className="text-base font-medium text-foreground">
-                Arraste suas fotos JPG, PNG ou WebP aqui
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Lotes paralelos de até 5 envios simultâneos · máximo 50 MB por foto.
-              </p>
-              <div className="pt-1">
-                <Button
-                  type="button"
-                  variant="accent"
-                  disabled={isUploading}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {isUploading ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="accent"
+                    size="sm"
+                    disabled={isUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <ImagePlus className="h-4 w-4" />
+                    {isUploading ? "Enviando..." : "Enviar fotos"}
+                  </Button>
+                  {photos.length > 0 && (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Enviando e processando...
-                    </>
-                  ) : (
-                    <>
-                      <ImagePlus className="h-4 w-4" />
-                      Selecionar fotos para upload
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const visibleIds = filteredPhotos.map((p) => p.id);
+                          const allVisibleSelected =
+                            visibleIds.length > 0 &&
+                            visibleIds.every((id) => selectedBatchIds.includes(id));
+                          setSelectedBatchIds(
+                            allVisibleSelected
+                              ? selectedBatchIds.filter((id) => !visibleIds.includes(id))
+                              : Array.from(new Set([...selectedBatchIds, ...visibleIds]))
+                          );
+                        }}
+                      >
+                        <CheckSquare className="h-4 w-4 text-accent-text" />
+                        {filteredPhotos.length > 0 &&
+                        filteredPhotos.every((p) => selectedBatchIds.includes(p.id))
+                          ? "Desmarcar visíveis"
+                          : "Selecionar visíveis"}
+                      </Button>
+                      {selectedBatchIds.length > 0 && (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            setBatchDeleteError(null);
+                            setBatchDeleteOpen(true);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Excluir ({selectedBatchIds.length})
+                        </Button>
+                      )}
                     </>
                   )}
-                </Button>
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Barra de Progresso Acessível Nativa */}
-          {queueItems.length > 0 && (
-            <div className="space-y-3 rounded-lg border border-border bg-secondary/25 p-4">
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <label
-                  htmlFor="batch-upload-progress"
-                  className="font-semibold text-foreground"
-                >
-                  Progresso do lote ({doneCount} de {totalQueueCount} concluída(s))
-                </label>
-                <span className="font-semibold tabular-nums text-accent-text">
-                  {overallProgress}%
-                </span>
-              </div>
-              <progress
-                id="batch-upload-progress"
-                className="fotogem-progress h-2.5 w-full"
-                max={100}
-                value={overallProgress}
-              />
-
-              <ul className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                {queueItems.map((item) => (
-                  <li
-                    key={item.localId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { key: "ALL", label: `Todas (${photos.length})` },
+                    { key: "SELECTED", label: `Selecionadas (${selectedPhotosCount})` },
+                    { key: "COMMENTED", label: `Com observações (${commentedPhotosCount})` },
+                    { key: "EXTRA", label: `Extras (${extraPhotosCount})` },
+                  ] as const
+                ).map((item) => (
+                  <Button
+                    key={item.key}
+                    type="button"
+                    size="sm"
+                    variant={photoFilter === item.key ? "accent" : "outline"}
+                    onClick={() => setPhotoFilter(item.key)}
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-foreground truncate">
-                        {item.filename}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {formatFileSizeMb(item.sizeBytes)} ·{" "}
-                        {item.stage === "presigning" && "Gerando Presigned URL..."}
-                        {item.stage === "uploading" && "Enviando ao bucket privado..."}
-                        {item.stage === "processing" &&
-                          "Sharp gerando WebP 500px + prova 1600px..."}
-                        {item.stage === "done" && "Processada em WebP"}
-                        {item.stage === "error" && (item.error || "Erro no upload")}
-                      </p>
-                    </div>
-                    <span className="shrink-0 font-semibold tabular-nums text-sm">
-                      {item.stage === "done" ? (
-                        <CheckCircle2
-                          className="h-4.5 w-4.5 text-fg-success-text"
-                          aria-label="Concluída"
-                        />
-                      ) : item.stage === "error" ? (
-                        <AlertCircle
-                          className="h-4.5 w-4.5 text-destructive"
-                          aria-label="Erro"
-                        />
-                      ) : (
-                        `${item.progress}%`
-                      )}
-                    </span>
-                  </li>
+                    {item.label}
+                  </Button>
                 ))}
-              </ul>
-            </div>
-          )}
+              </div>
+            </CardHeader>
 
-          {/* Região viva educada anunciando conclusão do lote */}
-          <p role="status" className="text-sm text-fg-success-text font-medium min-h-5">
-            {batchAnnouncement}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Grade de Miniaturas WebP (500px) */}
-      <section className="space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h3 className="font-serif text-2xl font-medium text-foreground">
-              Fotos Processadas ({photos.length})
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Exibindo miniaturas WebP (500px). Clique em qualquer imagem para
-              inspecionar a prova WebP (1600px) com marca d&apos;água.
-            </p>
-          </div>
-
-          {photos.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const visibleIds = filteredPhotos.map((p) => p.id);
-                  const allVisibleSelected =
-                    visibleIds.length > 0 &&
-                    visibleIds.every((id) => selectedBatchIds.includes(id));
-                  setSelectedBatchIds(
-                    allVisibleSelected
-                      ? selectedBatchIds.filter(
-                          (id) => !visibleIds.includes(id)
-                        )
-                      : Array.from(
-                          new Set([...selectedBatchIds, ...visibleIds])
-                        )
-                  );
-                }}
-              >
-                <CheckSquare className="h-4 w-4 text-accent-text" />
-                {filteredPhotos.length > 0 &&
-                filteredPhotos.every((p) => selectedBatchIds.includes(p.id))
-                  ? "Desmarcar visíveis"
-                  : "Selecionar visíveis"}
-              </Button>
-              {selectedBatchIds.length > 0 && (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    setBatchDeleteError(null);
-                    setBatchDeleteOpen(true);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Excluir selecionadas ({selectedBatchIds.length})
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {photos.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { key: "ALL", label: `Todas (${photos.length})` },
-                {
-                  key: "SELECTED",
-                  label: `Selecionadas (${selectedPhotosCount})`,
-                },
-                { key: "EXTRA", label: `Extras (${extraPhotosCount})` },
-                {
-                  key: "COMMENTED",
-                  label: `Com comentários (${commentedPhotosCount})`,
-                },
-              ] as const
-            ).map((item) => (
-              <Button
-                key={item.key}
-                type="button"
-                size="sm"
-                variant={photoFilter === item.key ? "accent" : "outline"}
-                onClick={() => setPhotoFilter(item.key)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </div>
-        )}
-
-        {photos.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="py-12 text-center text-base text-muted-foreground">
-              Nenhuma foto enviada nesta galeria ainda. Utilize o painel de
-              upload acima para enviar o primeiro lote.
-            </CardContent>
-          </Card>
-        ) : filteredPhotos.length === 0 ? (
-          <Card>
-            <CardContent className="py-10 text-center space-y-2">
-              <p className="text-base font-medium text-foreground">
-                Nenhuma foto corresponde ao filtro selecionado.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setPhotoFilter("ALL")}
-              >
-                Mostrar todas as fotos
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {Array.from(
-              { length: Math.ceil(filteredPhotos.length / 16) },
-              (_, chunkIdx) => {
-                const chunkPhotos = filteredPhotos.slice(
-                  chunkIdx * 16,
-                  (chunkIdx + 1) * 16
-                );
-                return (
-                  <div
-                    key={chunkIdx}
-                    className="gallery-photo-grid-chunk grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            <CardContent>
+              {photos.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border py-12 text-center text-base text-muted-foreground">
+                  Nenhuma foto enviada nesta galeria ainda. Use o botão acima ou o painel de upload abaixo.
+                </div>
+              ) : filteredPhotos.length === 0 ? (
+                <div className="rounded-xl border border-border py-10 text-center space-y-2">
+                  <p className="text-base font-medium text-foreground">
+                    Nenhuma foto corresponde ao filtro selecionado.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPhotoFilter("ALL")}
                   >
-                    {chunkPhotos.map((photo, indexInChunk) => {
-                      const globalIndex = chunkIdx * 16 + indexInChunk;
-                      const isBatchChecked = selectedBatchIds.includes(photo.id);
+                    Mostrar todas as fotos
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {Array.from(
+                    { length: Math.ceil(filteredPhotos.length / 16) },
+                    (_, chunkIdx) => {
+                      const chunkPhotos = filteredPhotos.slice(
+                        chunkIdx * 16,
+                        (chunkIdx + 1) * 16
+                      );
                       return (
-                        <article
-                          key={photo.id}
-                          className={`gallery-photo-card group rounded-[20px] border bg-card overflow-hidden flex flex-col shadow-[var(--fg-shadow-card)] ${
-                            isBatchChecked
-                              ? "border-primary ring-[3px] ring-primary dark:border-accent dark:ring-accent"
-                              : "border-border"
-                          }`}
+                        <div
+                          key={chunkIdx}
+                          className="gallery-photo-grid-chunk grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
                         >
-                          <div className="relative aspect-[4/3] bg-secondary/45 overflow-hidden">
+                          {chunkPhotos.map((photo, indexInChunk) => {
+                            const globalIndex = chunkIdx * 16 + indexInChunk;
+                            const isBatchChecked = selectedBatchIds.includes(photo.id);
+                            return (
+                              <article
+                                key={photo.id}
+                                className={`gallery-photo-card group rounded-[20px] border bg-card overflow-hidden flex flex-col shadow-[var(--fg-shadow-card)] ${
+                                  isBatchChecked
+                                    ? "border-primary ring-[3px] ring-primary dark:border-accent dark:ring-accent"
+                                    : "border-border"
+                                }`}
+                              >
+                                <div className="relative h-[172px] bg-secondary/45 overflow-hidden">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={photo.thumbUrl}
@@ -1380,7 +1104,236 @@ export function GalleryWorkspace({
             )}
           </div>
         )}
-          </section>
+            </CardContent>
+          </Card>
+
+          {/* Publicação, Regras e Upload em Lote abaixo da grade (frame 12:443) */}
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="font-serif text-xl font-medium">
+                    Publicação e upload
+                  </CardTitle>
+                  <CardDescription>
+                    Libere a galeria para o cliente, ajuste marca d&apos;água/capa ou envie novos lotes via R2.
+                  </CardDescription>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setWatermarkDialogOpen(true)}
+                  >
+                    <Shield className="h-4 w-4 text-accent-text" />
+                    Marca d&apos;água ({initialWatermarkOpacity}%)
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditorialError(null);
+                      setEditorialDialogOpen(true);
+                    }}
+                  >
+                    <ImageIcon className="h-4 w-4 text-accent-text" />
+                    Capa e boas-vindas
+                  </Button>
+                  {gallery.status === "DELIVERED" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isMutating}
+                      onClick={() => {
+                        setArchiveError(null);
+                        setArchiveDialogOpen(true);
+                      }}
+                    >
+                      <Archive className="h-4 w-4 text-accent-text" />
+                      Arquivar e liberar R2
+                    </Button>
+                  )}
+                  {allowedNextStatuses.includes("AWAITING_SELECTION") && (
+                    <Button
+                      type="button"
+                      variant="accent"
+                      size="sm"
+                      disabled={isMutating}
+                      onClick={() => handleChangeStatus("AWAITING_SELECTION")}
+                    >
+                      <Send className="h-4 w-4" />
+                      Liberar para seleção
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {sortedTiers.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-secondary/35 px-4 py-2.5 text-sm">
+                  <span className="font-semibold text-foreground mr-1">
+                    Faixas de foto extra:
+                  </span>
+                  {sortedTiers.map((tier) => (
+                    <Badge key={tier.id} variant="outline" className="text-sm py-1 px-2.5">
+                      {tier.maxExtraCount !== null
+                        ? `${tier.minExtraCount} a ${tier.maxExtraCount}`
+                        : `${tier.minExtraCount}+`}
+                      : {formatCurrencyBrl(tier.pricePerPhoto)}/un
+                    </Badge>
+                  ))}
+                </div>
+              )}
+
+              {lightroomBriefingPhotos.length > 0 && (
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      Briefing Lightroom ({lightroomBriefingPhotos.length} foto(s))
+                    </p>
+                    <p className="text-sm text-muted-foreground truncate font-mono">
+                      {lightroomCopyCodes}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <CopyButton
+                      text={lightroomCopyCodes}
+                      label="Copiar Lightroom"
+                      copiedLabel="Copiados"
+                      ariaLabel="Copiar códigos das fotos selecionadas para Lightroom"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDownloadBriefingCsv}
+                    >
+                      <FileSpreadsheet className="h-4 w-4" />
+                      Exportar CSV
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {uploadError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-lg border border-fg-danger-border bg-fg-danger-bg px-4 py-3 text-sm text-fg-danger-text"
+                >
+                  <AlertCircle className="h-4.5 w-4.5 shrink-0 text-fg-danger-text mt-0.5" aria-hidden="true" />
+                  <p>{uploadError}</p>
+                </div>
+              )}
+
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!isUploading) setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={handleDrop}
+                className={`rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${
+                  isDragOver
+                    ? "border-primary bg-fg-surface-highlight/65"
+                    : "border-border bg-background/60 hover:bg-secondary/25"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  id="gallery-photo-upload-input"
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileInputChange}
+                  disabled={isUploading}
+                  className="sr-only"
+                />
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="text-left space-y-0.5">
+                    <p className="text-sm font-semibold text-foreground">
+                      Arraste fotos JPG, PNG ou WebP aqui ou selecione do computador
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Lotes de até 5 envios simultâneos · máximo 50 MB por foto · {gallery.applyWatermark ? "Marca d'água ativa" : "Sem marca d'água"}.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="shrink-0"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Enviando...
+                      </>
+                    ) : (
+                      <>
+                        <UploadCloud className="h-4 w-4" />
+                        Selecionar fotos
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
+              {queueItems.length > 0 && (
+                <div className="space-y-3 rounded-lg border border-border bg-secondary/25 p-4">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <label
+                      htmlFor="batch-upload-progress"
+                      className="font-semibold text-foreground"
+                    >
+                      Progresso do lote ({doneCount} de {totalQueueCount} concluída(s))
+                    </label>
+                    <span className="font-semibold tabular-nums text-accent-text">
+                      {overallProgress}%
+                    </span>
+                  </div>
+                  <progress
+                    id="batch-upload-progress"
+                    className="fotogem-progress h-2.5 w-full"
+                    max={100}
+                    value={overallProgress}
+                  />
+                  <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    {queueItems.map((item) => (
+                      <li
+                        key={item.localId}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-foreground truncate">{item.filename}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {formatFileSizeMb(item.sizeBytes)} ·{" "}
+                            {item.stage === "presigning" && "Gerando Presigned URL..."}
+                            {item.stage === "uploading" && "Enviando..."}
+                            {item.stage === "processing" && "Processando WebP..."}
+                            {item.stage === "done" && "Processada"}
+                            {item.stage === "error" && (item.error || "Erro")}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-semibold tabular-nums text-sm">
+                          {item.stage === "done" ? "100%" : item.stage === "error" ? "Erro" : `${item.progress}%`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {batchAnnouncement && (
+                <p role="status" className="text-sm text-fg-success-text font-medium">
+                  {batchAnnouncement}
+                </p>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {isModoA && (

@@ -121,6 +121,9 @@ export function ClientsManager({
   const [profileClient, setProfileClient] = useState<SerializedClient | null>(
     null
   );
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(
+    initialClients[0]?.id ?? null
+  );
   const [deleteTarget, setDeleteTarget] = useState<SerializedClient | null>(
     null
   );
@@ -149,6 +152,14 @@ export function ClientsManager({
       );
     });
   }, [initialClients, search]);
+
+  const selectedClient = useMemo(
+    () =>
+      filteredClients.find((c) => c.id === selectedClientId) ??
+      filteredClients[0] ??
+      null,
+    [filteredClients, selectedClientId]
+  );
 
   function openCreateDialog() {
     setEditingClient(null);
@@ -262,29 +273,32 @@ export function ClientsManager({
   return (
     <div className="space-y-6">
       {/* Cabeçalho */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-border pb-6">
-        <div className="space-y-2 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            CRM do Estúdio
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Clientes cadastrados
-          </h2>
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-border pb-5">
+        <div className="space-y-1.5 max-w-2xl">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Clientes
+          </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Cadastre dados completos dos contratantes (CPF, RG, endereço e
-            WhatsApp) para preencher automaticamente orçamentos e contratos.
+            Consulte contatos e os dados de cada cliente.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Button asChild variant="outline">
-            <Link href="/proposals">Pacotes de Serviço</Link>
+            <Link href="/proposals?tab=packages">Pacotes de serviço</Link>
           </Button>
           <Button type="button" variant="accent" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" />
-            Novo Cliente
+            Novo cliente
           </Button>
         </div>
+      </div>
+
+      {/* Aba única de identificação (frame 12:136) */}
+      <div role="tablist" aria-label="Visão de clientes" className="inline-flex">
+        <button type="button" role="tab" aria-selected={true}>
+          Clientes ({initialClients.length})
+        </button>
       </div>
 
       {/* Barra de Busca e Totalizador */}
@@ -364,10 +378,17 @@ export function ClientsManager({
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y divide-border">
-                {filteredClients.map((client) => (
+                {filteredClients.map((client) => {
+                  const isSelected = selectedClient?.id === client.id;
+                  return (
                   <TableRow
                     key={client.id}
-                    className="hover:bg-secondary/25"
+                    onClick={() => setSelectedClientId(client.id)}
+                    className={
+                      isSelected
+                        ? "bg-secondary/45 hover:bg-secondary/50 cursor-pointer"
+                        : "hover:bg-secondary/25 cursor-pointer"
+                    }
                   >
                     <TableCell className="py-4 px-5 align-top">
                       <p className="font-semibold text-base text-foreground">
@@ -413,15 +434,21 @@ export function ClientsManager({
                       </div>
                     </TableCell>
                     <TableCell className="py-4 px-5 align-top text-right">
-                      <div className="inline-flex flex-nowrap items-center justify-end gap-1">
+                      <div
+                        className="inline-flex flex-nowrap items-center justify-end gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <Button
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => setProfileClient(client)}
+                          onClick={() => {
+                            setSelectedClientId(client.id);
+                            setProfileClient(client);
+                          }}
                         >
                           <Eye className="h-4 w-4 text-accent-text" />
-                          Ficha 360°
+                          Ver detalhes
                         </Button>
                         <Button asChild variant="outline" size="sm">
                           <Link href={`/proposals?new=1&clientId=${client.id}`}>
@@ -454,10 +481,122 @@ export function ClientsManager({
                       </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           </Card>
+
+          {/* Painel Dados do cliente selecionado abaixo da tabela (frame 12:136) */}
+          {selectedClient && (
+            <Card className="hidden md:block">
+              <CardHeader className="pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <CardTitle className="font-serif text-2xl font-medium">
+                      Dados do cliente · {selectedClient.name}
+                    </CardTitle>
+                    <CardDescription>
+                      Cadastro completo e histórico de orçamentos, contratos e galerias.
+                    </CardDescription>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditDialog(selectedClient)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                      Editar cadastro
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setProfileClient(selectedClient)}
+                    >
+                      <Eye className="h-4 w-4" />
+                      Abrir Ficha 360° e LGPD
+                    </Button>
+                    <Button asChild variant="accent" size="sm">
+                      <Link href={`/proposals?new=1&clientId=${selectedClient.id}`}>
+                        <ReceiptText className="h-4 w-4" />
+                        Novo orçamento
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div className="rounded-xl border border-border bg-background p-4 space-y-2 text-sm">
+                    <p className="font-semibold text-foreground">Cadastro</p>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-muted-foreground">
+                      <div>
+                        <span className="block text-foreground font-medium">WhatsApp</span>
+                        <span className="tabular-nums">
+                          {formatBrazilPhoneFromE164(selectedClient.phone)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-foreground font-medium">E-mail</span>
+                        <span>{selectedClient.email || "Não informado"}</span>
+                      </div>
+                      <div>
+                        <span className="block text-foreground font-medium">CPF / RG</span>
+                        <span className="tabular-nums">
+                          {selectedClient.cpf ? formatCpfCnpj(selectedClient.cpf) : "Não informado"}
+                          {selectedClient.rg ? ` · RG ${selectedClient.rg}` : ""}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-foreground font-medium">Endereço</span>
+                        <span>
+                          {[
+                            selectedClient.address,
+                            selectedClient.city,
+                            selectedClient.state,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "Não informado"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-background p-4 space-y-2 text-sm">
+                    <p className="font-semibold text-foreground">Histórico</p>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="rounded-lg border border-border bg-card p-3">
+                        <span className="block text-muted-foreground">LTV acumulado</span>
+                        <span className="text-lg font-bold text-foreground tabular-nums">
+                          {formatCurrencyBrl(selectedClient.totalLtvBrl)}
+                        </span>
+                      </div>
+                      <div className="rounded-lg border border-border bg-card p-3">
+                        <span className="block text-muted-foreground">Orçamentos</span>
+                        <span className="text-lg font-bold text-foreground tabular-nums">
+                          {selectedClient.proposalsCount}
+                        </span>
+                      </div>
+                      <div className="rounded-lg border border-border bg-card p-3">
+                        <span className="block text-muted-foreground">Galerias</span>
+                        <span className="text-lg font-bold text-foreground tabular-nums">
+                          {selectedClient.galleriesCount}
+                        </span>
+                      </div>
+                    </div>
+                    {selectedClient.notes && (
+                      <p className="text-muted-foreground pt-1">
+                        Observações: {selectedClient.notes}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Cards Mobile (< md) */}
           <div className="grid gap-4 md:hidden">

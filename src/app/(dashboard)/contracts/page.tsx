@@ -19,7 +19,7 @@ export default async function ContractsPage({
   const { photographerId } = await requirePhotographerSession();
   const resolvedParams = searchParams ? await searchParams : undefined;
   const defaultTab =
-    resolvedParams?.tab === "contracts" ? "contracts" : "templates";
+    resolvedParams?.tab === "templates" ? "templates" : "contracts";
 
   const [templates, contracts, packages] = await Promise.all([
     db.contractTemplate.findMany({

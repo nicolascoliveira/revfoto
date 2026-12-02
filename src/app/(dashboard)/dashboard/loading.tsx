@@ -1,5 +1,5 @@
-import { RouteLoadingSkeleton } from "@/components/dashboard/route-loading-skeleton";
+import { DashboardProductionSkeleton } from "@/modules/dashboard/impl";
 
 export default function DashboardOverviewLoading() {
-  return <RouteLoadingSkeleton variant="overview" />;
+  return <DashboardProductionSkeleton />;
 }

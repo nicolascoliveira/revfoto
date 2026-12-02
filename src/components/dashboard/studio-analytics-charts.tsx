@@ -3,7 +3,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { BarChart3, Sparkles, TrendingUp } from "lucide-react";
 import { formatCurrencyBrl } from "@/lib/utils";
-import type { StudioDashboardAnalytics } from "@/services/dashboard.service";
+import type { StudioDashboardAnalytics } from "@/modules/dashboard/api";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,

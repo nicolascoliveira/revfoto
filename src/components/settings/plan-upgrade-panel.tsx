@@ -20,7 +20,7 @@ import {
   FOUNDER_ADDON_OFFERS,
   PLAN_HIGH_RES_RETENTION_LABELS,
 } from "@/lib/plan-retention";
-import type { SerializedSaasPlan } from "@/services/admin.service";
+import type { SerializedSaasPlan } from "@/modules/admin/api";
 import { formatBytesToGb, formatCurrencyBrl } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -138,6 +138,7 @@ export function StudioAgendaManager({
   const [showBlockForm, setShowBlockForm] = useState(false);
   const [scopeFilter, setScopeFilter] = useState<"MONTH" | "ALL">("MONTH");
   const [kindFilter, setKindFilter] = useState<string>("ALL");
+  const [agendaTab, setAgendaTab] = useState<"agenda" | "availability" | "blocks">("agenda");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -382,17 +383,13 @@ export function StudioAgendaManager({
   return (
     <div className="space-y-6">
       {/* Cabeçalho */}
-      <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Calendário &amp; Disponibilidade
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Agenda do Estúdio
-          </h2>
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5 max-w-2xl">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Agenda
+          </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Acompanhe ensaios confirmados, bloqueios de atendimento, prazos de
-            seleção e vencimentos diretamente no calendário mensal.
+            Ensaios, vencimentos e bloqueios do estúdio.
           </p>
         </div>
 
@@ -441,13 +438,49 @@ export function StudioAgendaManager({
             </DialogContent>
           </Dialog>
 
-          <Button asChild variant="accent" className="min-h-11">
+          <Button asChild variant="outline" className="min-h-11">
             <Link href={`/proposals?new=1&date=${selectedIsoDay}`}>
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-              Novo Orçamento
+              Novo orçamento
             </Link>
           </Button>
+
+          <Button
+            type="button"
+            variant="accent"
+            className="min-h-11"
+            onClick={() => {
+              setAgendaTab("agenda");
+              setShowBlockForm(true);
+            }}
+          >
+            <CalendarOff className="h-4 w-4" aria-hidden="true" />
+            Bloquear horário
+          </Button>
         </div>
+      </div>
+
+      {/* Abas principais (frame 12:4) */}
+      <div role="tablist" aria-label="Visões da agenda" className="inline-flex flex-wrap gap-2">
+        {[
+          { key: "agenda" as const, label: "Agenda" },
+          { key: "availability" as const, label: "Disponibilidade" },
+          { key: "blocks" as const, label: `Bloqueios (${blockedDates.length})` },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={agendaTab === tab.key}
+            onClick={() => {
+              setAgendaTab(tab.key);
+              if (tab.key === "blocks") setKindFilter("BLOCKED");
+              else if (tab.key === "agenda" && kindFilter === "BLOCKED") setKindFilter("ALL");
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {conflictEntries.length > 0 && (
@@ -505,7 +538,7 @@ export function StudioAgendaManager({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
+      <div className="desktop-studio-calendar grid gap-6 lg:grid-cols-12 items-start">
         {/* Calendário Mensal shadcn/ui */}
         <Card className="lg:col-span-6 xl:col-span-5">
           <CardHeader className="pb-3">
@@ -750,154 +783,158 @@ export function StudioAgendaManager({
               )}
             </CardContent>
           </Card>
-
-          {/* Linha do Tempo Unificada */}
-          <Card>
-            <CardHeader className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="font-serif text-2xl font-medium">
-                  Compromissos &amp; Marcos ({visibleTimelineEvents.length})
-                </CardTitle>
-
-                <div className="inline-flex rounded-full border border-border bg-background p-1">
-                  <button
-                    type="button"
-                    translate="no"
-                    onClick={() => setScopeFilter("MONTH")}
-                    className={cn(
-                      "rounded-full px-3 py-1 text-sm font-medium capitalize transition-colors cursor-pointer",
-                      scopeFilter === "MONTH"
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {formatMonthLabelPt(visibleMonth)} ({monthEventsCount})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScopeFilter("ALL")}
-                    className={cn(
-                      "rounded-full px-3 py-1 text-sm font-medium transition-colors cursor-pointer",
-                      scopeFilter === "ALL"
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    Todos ({allEvents.length})
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { key: "ALL", label: "Todos" },
-                  { key: "SHOOT", label: "Ensaios" },
-                  { key: "PROPOSAL_HOLD", label: "Propostas" },
-                  { key: "GALLERY_DEADLINE", label: "Prazos de seleção" },
-                  { key: "PAYMENT_DUE", label: "Cobranças" },
-                  { key: "BLOCKED", label: "Bloqueios" },
-                ].map((item) => (
-                  <Button
-                    key={item.key}
-                    type="button"
-                    size="sm"
-                    variant={kindFilter === item.key ? "accent" : "outline"}
-                    onClick={() => setKindFilter(item.key)}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
-              </div>
-            </CardHeader>
-
-            <CardContent>
-              {visibleTimelineEvents.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                  Nenhum evento ou marco encontrado para este período/filtro.
-                </div>
-              ) : (
-                <ul className="space-y-3">
-                  {visibleTimelineEvents.map((evt) => {
-                    const meta = KIND_META[evt.kind];
-                    const hasConflict = Boolean(conflictsByDate[evt.date]);
-                    const isFocused = evt.date === selectedIsoDay;
-                    return (
-                      <li
-                        key={`${evt.kind}-${evt.id}`}
-                        className={cn(
-                          "rounded-xl border p-4 text-sm transition-colors",
-                          hasConflict
-                            ? "border-fg-warning-border bg-fg-warning-bg/50"
-                            : isFocused
-                              ? "border-foreground/45 bg-secondary/40"
-                              : "border-border bg-background"
-                        )}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1 space-y-1 min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <button
-                                type="button"
-                                translate="no"
-                                onClick={() => focusIsoDay(evt.date)}
-                                className="font-semibold text-foreground inline-flex items-center gap-1.5 hover:underline underline-offset-2 cursor-pointer"
-                              >
-                                {evt.kind === "PAYMENT_DUE" ? (
-                                  <CircleDollarSign className="h-4 w-4 text-accent-text" />
-                                ) : evt.kind === "GALLERY_DEADLINE" ? (
-                                  <Clock className="h-4 w-4 text-accent-text" />
-                                ) : (
-                                  <CalendarIcon className="h-4 w-4 text-accent-text" />
-                                )}
-                                {formatPlainIsoDayBr(evt.date, {
-                                  includeWeekday: true,
-                                })}
-                              </button>
-                              <Badge variant={meta.variant}>{meta.label}</Badge>
-                              {hasConflict && (
-                                <Badge variant="warning">Conflito</Badge>
-                              )}
-                            </div>
-                            <p className="text-base font-semibold text-foreground">
-                              {evt.title}
-                            </p>
-                            <p className="text-muted-foreground">
-                              {evt.subtitle}
-                            </p>
-                          </div>
-
-                          {evt.kind === "BLOCKED" ? (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              disabled={busy}
-                              aria-label={`Remover bloqueio de ${evt.date}`}
-                              className="text-destructive hover:text-destructive shrink-0"
-                              onClick={() => void handleRemoveBlock(evt.date)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          ) : evt.href ? (
-                            <Button
-                              asChild
-                              variant="outline"
-                              size="sm"
-                              className="shrink-0"
-                            >
-                              <Link href={evt.href}>Abrir</Link>
-                            </Button>
-                          ) : null}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
+
+      {/* Linha do Tempo / Bloqueios em largura total abaixo do calendário (frame 12:4) */}
+      <Card>
+        <CardHeader className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="font-serif text-2xl font-medium">
+              {agendaTab === "blocks"
+                ? `Bloqueios da agenda (${blockedDates.length})`
+                : agendaTab === "availability"
+                  ? `Disponibilidade e marcos (${visibleTimelineEvents.length})`
+                  : `Compromissos & bloqueios (${visibleTimelineEvents.length})`}
+            </CardTitle>
+
+            <div className="inline-flex rounded-full border border-border bg-background p-1">
+              <button
+                type="button"
+                translate="no"
+                onClick={() => setScopeFilter("MONTH")}
+                className={cn(
+                  "rounded-full px-3 py-1 text-sm font-medium capitalize transition-colors cursor-pointer",
+                  scopeFilter === "MONTH"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {formatMonthLabelPt(visibleMonth)} ({monthEventsCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setScopeFilter("ALL")}
+                className={cn(
+                  "rounded-full px-3 py-1 text-sm font-medium transition-colors cursor-pointer",
+                  scopeFilter === "ALL"
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Todos ({allEvents.length})
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { key: "ALL", label: "Todos" },
+              { key: "SHOOT", label: "Ensaios" },
+              { key: "PROPOSAL_HOLD", label: "Propostas" },
+              { key: "GALLERY_DEADLINE", label: "Prazos de seleção" },
+              { key: "PAYMENT_DUE", label: "Cobranças" },
+              { key: "BLOCKED", label: "Bloqueios" },
+            ].map((item) => (
+              <Button
+                key={item.key}
+                type="button"
+                size="sm"
+                variant={kindFilter === item.key ? "accent" : "outline"}
+                onClick={() => setKindFilter(item.key)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          {visibleTimelineEvents.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              Nenhum evento ou marco encontrado para este período/filtro.
+            </div>
+          ) : (
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {visibleTimelineEvents.map((evt) => {
+                const meta = KIND_META[evt.kind];
+                const hasConflict = Boolean(conflictsByDate[evt.date]);
+                const isFocused = evt.date === selectedIsoDay;
+                return (
+                  <li
+                    key={`${evt.kind}-${evt.id}`}
+                    className={cn(
+                      "rounded-xl border p-4 text-sm transition-colors",
+                      hasConflict
+                        ? "border-fg-warning-border bg-fg-warning-bg/50"
+                        : isFocused
+                          ? "border-foreground/45 bg-secondary/40"
+                          : "border-border bg-background"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            translate="no"
+                            onClick={() => focusIsoDay(evt.date)}
+                            className="font-semibold text-foreground inline-flex items-center gap-1.5 hover:underline underline-offset-2 cursor-pointer"
+                          >
+                            {evt.kind === "PAYMENT_DUE" ? (
+                              <CircleDollarSign className="h-4 w-4 text-accent-text" />
+                            ) : evt.kind === "GALLERY_DEADLINE" ? (
+                              <Clock className="h-4 w-4 text-accent-text" />
+                            ) : (
+                              <CalendarIcon className="h-4 w-4 text-accent-text" />
+                            )}
+                            {formatPlainIsoDayBr(evt.date, {
+                              includeWeekday: true,
+                            })}
+                          </button>
+                          <Badge variant={meta.variant}>{meta.label}</Badge>
+                          {hasConflict && (
+                            <Badge variant="warning">Conflito</Badge>
+                          )}
+                        </div>
+                        <p className="text-base font-semibold text-foreground">
+                          {evt.title}
+                        </p>
+                        <p className="text-muted-foreground">
+                          {evt.subtitle}
+                        </p>
+                      </div>
+
+                      {evt.kind === "BLOCKED" ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={busy}
+                          aria-label={`Remover bloqueio de ${evt.date}`}
+                          className="text-destructive hover:text-destructive shrink-0"
+                          onClick={() => void handleRemoveBlock(evt.date)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      ) : evt.href ? (
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="shrink-0"
+                        >
+                          <Link href={evt.href}>Abrir</Link>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -15,10 +15,14 @@ import {
   ArrowRight,
   Calendar,
   ChevronDown,
+  FileCheck2,
   FileSignature,
+  FileText,
   HardDrive,
+  Image as ImageIcon,
   Images,
   LayoutDashboard,
+  LayoutGrid,
   Loader2,
   LogOut,
   Menu,
@@ -26,6 +30,7 @@ import {
   ReceiptText,
   Search,
   Settings,
+  SlidersHorizontal,
   Users,
   Wallet,
 } from "lucide-react";
@@ -98,6 +103,21 @@ const ICONS = {
   Wallet,
   Settings,
 } as const;
+
+const DESK_ICONS = {
+  LayoutDashboard: LayoutGrid,
+  Calendar,
+  Users,
+  ReceiptText: FileText,
+  FileSignature: FileCheck2,
+  Images: ImageIcon,
+  Wallet,
+  Settings: SlidersHorizontal,
+} as const;
+
+const DESK_LABELS: Record<string, string> = {
+  "/dashboard": "Visão geral",
+};
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -352,6 +372,184 @@ function SidebarContent({
   );
 }
 
+function ProductionDeskSidebar({
+  photographer,
+  activePath,
+  onNavigate,
+  onStartNavigate,
+  onLinkPendingChange,
+  onIntentPrefetch,
+  onCancelIntentPrefetch,
+  onOpenCommand,
+  onLogout,
+  isLoggingOut,
+}: {
+  photographer: DashboardPhotographerProps;
+  activePath: string;
+  onNavigate?: () => void;
+  onStartNavigate?: (href: string) => void;
+  onLinkPendingChange?: (href: string, pending: boolean) => void;
+  onIntentPrefetch?: (href: string) => void;
+  onCancelIntentPrefetch?: () => void;
+  onOpenCommand: () => void;
+  onLogout: () => void;
+  isLoggingOut: boolean;
+}) {
+  return (
+    <div className="flex h-full flex-col bg-[#F8F8F8] text-[#111111]">
+      {/* Marca Fotogem */}
+      <div className="px-[19px] pt-[23px]">
+        <Link
+          href="/dashboard"
+          onClick={() => {
+            onStartNavigate?.("/dashboard");
+            onNavigate?.();
+          }}
+          className="inline-flex items-center gap-[10px] pl-[4px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#111111] text-[23px] font-bold leading-none text-white"
+          >
+            f
+          </span>
+          <span className="text-[23px] font-bold leading-none tracking-[-0.01em] text-[#111111]">
+            Fotogem
+          </span>
+        </Link>
+
+        <div className="mt-[25px] h-px w-full bg-[#DDDDDD]" />
+
+        {/* Bloco do Estúdio (abre menu da conta/logout sob demanda) */}
+        <div className="mt-[20px] px-[4px]">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Menu da conta ${photographer.studioName || photographer.name}`}
+                className="group w-full cursor-pointer rounded-xl py-0.5 text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+              >
+                <p className="truncate text-[16px] font-bold leading-snug text-[#111111]">
+                  {photographer.studioName || photographer.name}
+                </p>
+                <p className="mt-[2px] truncate text-[13px] font-normal leading-normal text-[#5B5B5B]">
+                  Área do fotógrafo
+                </p>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-60">
+              <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col space-y-0.5">
+                  <p className="truncate text-sm font-semibold text-[#111111]">
+                    {photographer.name}
+                  </p>
+                  <p className="truncate text-sm text-[#5B5B5B]">
+                    {photographer.email}
+                  </p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onOpenCommand}>
+                <Search className="h-4 w-4 text-[#5B5B5B]" />
+                Navegação rápida (Ctrl+K)
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/settings">
+                  <Settings className="h-4 w-4 text-[#5B5B5B]" />
+                  Configurações do estúdio
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/finance">
+                  <Wallet className="h-4 w-4 text-[#5B5B5B]" />
+                  Carteira e saques
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={onLogout}
+                disabled={isLoggingOut}
+                className="text-destructive focus:text-destructive"
+              >
+                <LogOut className="h-4 w-4" />
+                {isLoggingOut ? "Saindo..." : "Sair da conta"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Navegação Principal */}
+      <nav
+        aria-label="Navegação do Fotogem"
+        className="mt-[28px] flex-1 space-y-[6px] overflow-y-auto px-[15px]"
+      >
+        {DASHBOARD_NAV_ITEMS.map((item) => {
+          const isActive = isNavPathMatch(activePath, item.href);
+          const DeskIcon = DESK_ICONS[item.iconName];
+          const label = DESK_LABELS[item.href] ?? item.label;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={true}
+              onMouseEnter={() => onIntentPrefetch?.(item.href)}
+              onFocus={() => onIntentPrefetch?.(item.href)}
+              onMouseLeave={onCancelIntentPrefetch}
+              onClick={() => {
+                onStartNavigate?.(item.href);
+                onNavigate?.();
+              }}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "flex h-[40px] items-center gap-[10px] rounded-full px-[12px] text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]",
+                isActive
+                  ? "bg-[#111111] text-white"
+                  : "text-[#111111] hover:bg-[#ECECEC]"
+              )}
+            >
+              <DeskIcon
+                className="h-[20px] w-[20px] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span className="truncate">{label}</span>
+              <NavLinkPendingIndicator
+                href={item.href}
+                onPendingChange={onLinkPendingChange}
+              />
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Rodapé: Status WhatsApp + Revisar disparos */}
+      <div className="mt-auto px-[19px] pb-[24px] pt-4">
+        <div className="mb-[18px] h-px w-full bg-[#DDDDDD]" />
+        <div className="px-[4px]">
+          <p className="truncate text-[14px] font-semibold leading-snug text-[#111111]">
+            {photographer.evolutionConnected
+              ? "WhatsApp conectado"
+              : "WhatsApp desconectado"}
+          </p>
+          <Link
+            href="/settings"
+            onClick={() => {
+              onStartNavigate?.("/settings");
+              onNavigate?.();
+            }}
+            className="mt-[4px] inline-flex items-center gap-1 rounded text-[13px] font-normal text-[#5B5B5B] transition-colors hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+          >
+            <span>Revisar disparos</span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface QuickCommandItem {
   label: string;
   hint: string;
@@ -509,6 +707,10 @@ export function DashboardShell({
       isNavPathMatch(effectiveActivePath, item.href)
     ) ?? DASHBOARD_NAV_ITEMS[0];
 
+  // Todas as rotas do painel do fotógrafo usam a Mesa de Produção no desktop (>= 1024px).
+  // Mobile (Fase 2) mantém o Drawer e Topbar originais via `lg:hidden`.
+  const isProductionDesk = true;
+
   function handleLogout() {
     startLogout(async () => {
       await logoutPhotographerAction();
@@ -517,7 +719,14 @@ export function DashboardShell({
 
   return (
     <StudioToastProvider>
-      <div className="min-h-screen flex bg-background text-foreground">
+      <div
+        className={cn(
+          "min-h-screen flex",
+          isProductionDesk
+            ? "fg-mesa-desk bg-[#F1F1F1] text-[#111111]"
+            : "bg-background text-foreground"
+        )}
+      >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
@@ -525,25 +734,60 @@ export function DashboardShell({
         Pular para o conteúdo principal
       </a>
       {/* Sidebar Desktop Fixa */}
-      <aside className="hidden lg:block w-[272px] shrink-0 border-r border-border">
+      <aside
+        className={cn(
+          "hidden lg:block shrink-0 border-r",
+          isProductionDesk
+            ? "w-[232px] border-[#DDDDDD] bg-[#F8F8F8]"
+            : "w-[272px] border-border"
+        )}
+      >
         <div className="sticky top-0 h-screen">
-          <SidebarContent
-            photographer={photographer}
-            activePath={effectiveActivePath}
-            onStartNavigate={handleStartNavigate}
-            onLinkPendingChange={handleLinkPendingChange}
-            onIntentPrefetch={handleIntentPrefetch}
-            onCancelIntentPrefetch={handleCancelIntentPrefetch}
-            onLogout={handleLogout}
-            isLoggingOut={isLoggingOut}
-          />
+          {isProductionDesk ? (
+            <ProductionDeskSidebar
+              photographer={photographer}
+              activePath={effectiveActivePath}
+              onStartNavigate={handleStartNavigate}
+              onLinkPendingChange={handleLinkPendingChange}
+              onIntentPrefetch={handleIntentPrefetch}
+              onCancelIntentPrefetch={handleCancelIntentPrefetch}
+              onOpenCommand={() => {
+                setCommandQuery("");
+                setCommandOpen(true);
+              }}
+              onLogout={handleLogout}
+              isLoggingOut={isLoggingOut}
+            />
+          ) : (
+            <SidebarContent
+              photographer={photographer}
+              activePath={effectiveActivePath}
+              onStartNavigate={handleStartNavigate}
+              onLinkPendingChange={handleLinkPendingChange}
+              onIntentPrefetch={handleIntentPrefetch}
+              onCancelIntentPrefetch={handleCancelIntentPrefetch}
+              onLogout={handleLogout}
+              isLoggingOut={isLoggingOut}
+            />
+          )}
         </div>
       </aside>
 
       {/* Área Principal */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Topbar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <div className="flex-1 min-w-0 flex flex-col relative">
+        {isProductionDesk && isNavigating && (
+          <progress
+            aria-label="Carregando página"
+            className="enquadra-nav-progress fixed inset-x-0 top-0 z-40"
+          />
+        )}
+        {/* Topbar (oculta no desktop em /dashboard conforme Mesa de Produção 5:2) */}
+        <header
+          className={cn(
+            "sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3",
+            isProductionDesk && "lg:hidden"
+          )}
+        >
           {isNavigating && (
             <progress
               aria-label="Carregando página"
@@ -719,7 +963,9 @@ export function DashboardShell({
           id="main-content"
           tabIndex={-1}
           className={cn(
-            "flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto focus:outline-none transition-opacity duration-150",
+            isProductionDesk
+              ? "flex-1 w-full max-w-[1208px] mx-auto px-4 py-6 sm:px-6 lg:px-7 lg:pt-[29px] lg:pb-12 focus:outline-none transition-opacity duration-150"
+              : "flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto focus:outline-none transition-opacity duration-150",
             isNavigating && "opacity-75"
           )}
         >

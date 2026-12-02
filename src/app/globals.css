@@ -6,6 +6,7 @@
 @theme inline {
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Newsreader Variable", "Newsreader", Georgia, Cambria, serif;
+  --font-desk: "Urbanist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
@@ -1007,4 +1008,223 @@ dialog::backdrop {
 .enquadra-nav-progress::-moz-progress-bar {
   background: var(--foreground);
   animation: var(--enquadra-nav-progress-animation, revert-rule);
+}
+
+/* ==========================================================================
+   Mesa de Produção (Preto e Branco) — Tokens do Redesign Desktop (Figma 5:2)
+   Escopado em .fg-mesa-desk para não afetar rotas ainda não revisadas no Figma.
+   ========================================================================== */
+.fg-mesa-desk {
+  color-scheme: light;
+  font-family: var(--font-desk);
+  --desk-canvas: #F1F1F1;
+  --desk-sidebar: #F8F8F8;
+  --desk-surface: #FFFFFF;
+  --desk-ink: #111111;
+  --desk-muted: #5B5B5B;
+  --desk-border: #DDDDDD;
+  --desk-seg-bg: #E5E5E5;
+  --desk-bar-muted: #B0B0B0;
+  --desk-inverse-muted: #DADADA;
+  --desk-inverse-subtle: #E8E8E8;
+  --desk-inverse-kpi: #E5E5E5;
+  --desk-meter-inverse: #535353;
+
+  /* Harmoniza componentes shadcn/ui dentro da Mesa de Produção */
+  --background: #F1F1F1;
+  --foreground: #111111;
+  --sidebar: #F8F8F8;
+  --card: #FFFFFF;
+  --card-foreground: #111111;
+  --popover: #FFFFFF;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-hover: #262626;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E5E5E5;
+  --secondary-foreground: #111111;
+  --muted: #E5E5E5;
+  --muted-foreground: #5B5B5B;
+  --accent: #111111;
+  --accent-hover: #262626;
+  --accent-foreground: #FFFFFF;
+  --accent-text: #111111;
+  --destructive: #111111;
+  --destructive-hover: #262626;
+  --destructive-foreground: #FFFFFF;
+  --border: #DDDDDD;
+  --input: #DDDDDD;
+  --ring: #111111;
+  --radius: 1.5rem;
+  --card-radius: 1.5rem;
+  --fg-shadow-card: none;
+  --fg-canvas: #F1F1F1;
+  --fg-canvas-subtle: #F8F8F8;
+  --fg-surface-highlight: #F5F5F5;
+  --fg-ink: #111111;
+  --fg-ink-secondary: #3F3F46;
+  --fg-ink-muted: #5B5B5B;
+  --fg-ink-twotone: #5B5B5B;
+  --fg-chart-secondary: #5B5B5B;
+  --fg-chart-tertiary: #D4D4D4;
+  --fg-success-bg: #EDEDED;
+  --fg-success-border: #CCCCCC;
+  --fg-success-text: #111111;
+  --fg-warning-bg: #F5F5F5;
+  --fg-warning-border: #BBBBBB;
+  --fg-warning-text: #252525;
+  --fg-danger-bg: #EEEEEE;
+  --fg-danger-border: #737373;
+  --fg-danger-text: #111111;
+  --fg-info-bg: #F4F4F4;
+  --fg-info-border: #CCCCCC;
+  --fg-info-text: #454545;
+  --fg-pine: #111111;
+  --fg-pine-soft: #242424;
+  --fg-pine-border: #323232;
+  --fg-darkroom: #111111;
+  --fg-cream: #FFFFFF;
+  --fg-cream-subtle: #E5E5E5;
+  --fg-cream-muted: #CCCCCC;
+  --fg-cream-dim: #AAAAAA;
+}
+
+.fg-mesa-desk .font-serif,
+.fg-mesa-desk .font-sans {
+  font-family: var(--font-desk);
+}
+
+.fg-mesa-desk .fg-darkroom-surface,
+.fg-mesa-desk .bg-fg-pine {
+  --foreground: #FFFFFF;
+  --card-foreground: #FFFFFF;
+  --muted-foreground: #DADADA;
+  --secondary: #262626;
+  --secondary-foreground: #FFFFFF;
+  --accent: #FFFFFF;
+  --accent-foreground: #111111;
+  --accent-text: #FFFFFF;
+  --border: #2C2C2C;
+  --ring: #FFFFFF;
+}
+
+@media (min-width: 1024px) {
+  .fg-mesa-desk h1:is(.text-3xl, .text-4xl),
+  .fg-mesa-desk h2:is(.text-3xl, .text-4xl) {
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .fg-mesa-desk :is(h2, h3).font-serif:not(.text-3xl, .text-4xl) {
+    font-weight: 650;
+  }
+
+  .fg-mesa-desk [role="tablist"]:not([data-desk-seg]) {
+    width: fit-content;
+    gap: 8px;
+    padding: 4px;
+    border-radius: 9999px;
+    background: #E5E5E5;
+    border: 1px solid #DDDDDD;
+  }
+
+  .fg-mesa-desk [role="tablist"]:not([data-desk-seg]) > [role="tab"] {
+    min-height: 32px;
+    padding: 5px 16px;
+    border: 0;
+    border-radius: 9999px;
+    font-weight: 600;
+    color: #5B5B5B;
+  }
+
+  .fg-mesa-desk [role="tablist"]:not([data-desk-seg]) > [role="tab"][aria-selected="true"],
+  .fg-mesa-desk [role="tablist"]:not([data-desk-seg]) > [role="tab"][data-state="active"] {
+    background: #111111;
+    color: #FFFFFF;
+    box-shadow: none;
+  }
+
+  .fg-mesa-desk :is(.bg-card, .fg-darkroom-surface)[class~="rounded-[20px]"] {
+    border-radius: 24px;
+  }
+
+  .fg-mesa-desk input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  .fg-mesa-desk select {
+    min-height: 44px;
+    border-radius: 12px;
+  }
+
+  .fg-mesa-desk textarea {
+    border-radius: 12px;
+  }
+
+  .fg-mesa-desk table thead {
+    background: #F8F8F8;
+  }
+
+  .fg-mesa-desk table thead th {
+    height: 36px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-weight: 600;
+    color: #5B5B5B;
+    border-bottom: 1px solid #DDDDDD;
+  }
+
+  .fg-mesa-desk table tbody tr {
+    min-height: 65px;
+    background: #FFFFFF;
+  }
+
+  .fg-mesa-desk table tbody td,
+  .fg-mesa-desk table tbody th {
+    border-bottom: 1px solid #DDDDDD;
+  }
+
+  .fg-mesa-desk :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  .fg-mesa-desk .desktop-studio-calendar {
+    grid-template-columns: minmax(0, 796fr) minmax(0, 340fr);
+    gap: 16px;
+  }
+
+  .fg-mesa-desk .desktop-studio-calendar > * {
+    grid-column: auto;
+  }
+
+  .fg-mesa-desk .desktop-studio-kpis {
+    gap: 16px;
+  }
+
+  .fg-mesa-desk .desktop-studio-kpis > * {
+    min-height: 124px;
+  }
+
+  .fg-mesa-desk .desktop-studio-onboarding {
+    grid-template-columns: minmax(0, 784fr) minmax(0, 352fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .fg-mesa-desk .desktop-studio-galleries {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .fg-mesa-desk .desktop-studio-galleries .desktop-studio-gallery-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fg-mesa-desk .desktop-studio-galleries .desktop-studio-gallery-cover {
+    height: 186px;
+    min-height: 186px;
+    border-right: 0;
+    border-bottom: 1px solid #DDDDDD;
+  }
 }

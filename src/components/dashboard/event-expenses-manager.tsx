@@ -9,7 +9,7 @@ import type { ExpenseCategoryValue } from "@/lib/validators";
 import type {
   ContractProfitabilitySummary,
   SerializedEventExpense,
-} from "@/services/dashboard.service";
+} from "@/modules/dashboard/api";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -428,9 +428,9 @@ export function EventExpensesManager({
                               size="sm"
                               onClick={() => setDeleteTarget(item)}
                               aria-label={`Excluir despesa ${item.description}`}
-                              className="min-h-[44px] text-destructive hover:text-destructive"
+                              className="min-h-[44px] border-[#DDDDDD] bg-white text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white focus-visible:ring-2 focus-visible:ring-[#111111]"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
                               Excluir
                             </Button>
                           </div>
@@ -693,10 +693,10 @@ export function EventExpensesManager({
             </Button>
             <Button
               type="button"
-              variant="destructive"
+              variant="default"
               onClick={handleConfirmDelete}
               disabled={deleting}
-              className="min-h-[44px]"
+              className="min-h-[44px] bg-[#111111] text-white hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#111111]"
             >
               {deleting ? "Excluindo..." : "Confirmar Exclusão"}
             </Button>

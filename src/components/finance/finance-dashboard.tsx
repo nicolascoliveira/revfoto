@@ -8,7 +8,6 @@ import {
   Download,
   ExternalLink,
   ImagePlus,
-  Landmark,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -215,40 +214,18 @@ export function FinanceDashboard({
 
   return (
     <div className="space-y-6">
-      {/* Cabeçalho editorial com ações principais */}
-      <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p className="text-sm font-semibold text-accent-text">
-              /Carteira Digital · Mercado Pago
-            </p>
-            <Badge variant={isMpConnected ? "success" : "warning"}>
-              {isMpConnected
-                ? isMpSandbox
-                  ? "Mercado Pago Sandbox"
-                  : "Mercado Pago Conectado"
-                : "Mercado Pago Pendente"}
-            </Badge>
-            <Badge variant="outline">
-              Split {photographer.platformFeePercent.toFixed(2)}% (repasse ao cliente)
-            </Badge>
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Financeiro & Recebimentos
-          </h2>
+      {/* Cabeçalho editorial com ações principais (frame 12:537) */}
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Financeiro
+          </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Acompanhe entradas de contratos, parcelas restantes e vendas de
-            fotos extras recebidas diretamente na sua conta Mercado Pago.
+            Saldo, repasses e movimentações do estúdio.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" asChild className="min-h-[44px]">
-            <Link href="/finance/onboarding">
-              <Wallet className="h-4 w-4" />
-              Configurar Mercado Pago
-            </Link>
-          </Button>
           <Button
             type="button"
             variant="outline"
@@ -261,65 +238,14 @@ export function FinanceDashboard({
             />
             Atualizar
           </Button>
-        </div>
-      </div>
-
-      {/* Alertas de status ou onboarding */}
-      {isMpConnected ? (
-        <div className="flex flex-col gap-3 rounded-[20px] border border-fg-success-border bg-fg-surface-highlight/65 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent-text" aria-hidden="true" />
-            <div className="space-y-1 text-sm">
-              <p className="font-semibold text-foreground">
-                {isMpSandbox
-                  ? "Mercado Pago Sandbox Local ativo para testes"
-                  : "Recebimento direto na sua conta Mercado Pago ativo"}
-              </p>
-              <p className="text-muted-foreground">
-                {isMpSandbox
-                  ? "Ambiente de desenvolvimento pronto para simular cobranças e checkouts sem sair da máquina."
-                  : `Novos pagamentos caem diretamente na sua conta Mercado Pago (${gatewayOverview?.mercadopago.externalEmail ?? "conectada"}), já com repasse exato de taxas ao comprador.`}
-              </p>
-            </div>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-[44px] shrink-0"
-            onClick={() => setActiveTab("onboarding")}
-          >
-            Gerenciar Mercado Pago
+          <Button variant="accent" asChild className="min-h-[44px]">
+            <Link href="/finance/onboarding">
+              <Wallet className="h-4 w-4" />
+              Configuração financeira
+            </Link>
           </Button>
         </div>
-      ) : (
-        <div className="flex flex-col gap-3 rounded-xl border border-fg-warning-border bg-fg-warning-bg/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <Landmark className="mt-0.5 h-5 w-5 shrink-0 text-fg-warning-text" aria-hidden="true" />
-            <div className="space-y-1 text-sm">
-              <p className="font-semibold text-foreground">
-                Conecte sua conta Mercado Pago para receber online
-              </p>
-              <p className="text-muted-foreground">
-                Sem conta conectada, cobranças operam em modo demonstrativo
-                local.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-[44px]"
-              onClick={() => setActiveTab("onboarding")}
-            >
-              Configurar aqui
-            </Button>
-            <Button asChild className="min-h-[44px]">
-              <Link href="/finance/onboarding">Conectar agora</Link>
-            </Button>
-          </div>
-        </div>
-      )}
+      </div>
 
       {refreshError ? (
         <Alert variant="destructive">
@@ -328,8 +254,21 @@ export function FinanceDashboard({
         </Alert>
       ) : null}
 
+      {/* Abas no topo conforme frame 12:537 */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="extrato" className="min-h-[40px]">
+            Extrato ({transactions.length})
+          </TabsTrigger>
+          <TabsTrigger value="onboarding" className="min-h-[40px]">
+            Configuração financeira
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Tab 1: Quatro KPIs + Extrato imediatamente abaixo */}
+        <TabsContent value="extrato" className="space-y-5 mt-0">
       {/* 4 KPIs obrigatórios da Seção 3.5 do PRD */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="desktop-studio-kpis grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card tone="lime">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between gap-2">
@@ -445,77 +384,6 @@ export function FinanceDashboard({
         </Card>
       </div>
 
-      {/* Resumo compacto da conta recebedora e split */}
-      <Card>
-        <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">Conta Recebedora</p>
-            <p className="text-sm font-semibold text-foreground break-all">
-              {gatewayOverview?.mercadopago.externalEmail ??
-                (isMpConnected
-                  ? isMpSandbox
-                    ? "Sandbox Local (Dev)"
-                    : "Conta Mercado Pago conectada"
-                  : "Não conectada")}
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">
-              Seller ID Mercado Pago
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-mono text-sm text-foreground break-all">
-                {gatewayOverview?.mercadopago.externalAccountId ??
-                  "Aguardando conexão"}
-              </p>
-              {gatewayOverview?.mercadopago.externalAccountId ? (
-                <CopyButton
-                  text={gatewayOverview.mercadopago.externalAccountId}
-                  label="Copiar"
-                  ariaLabel="Copiar Seller ID Mercado Pago"
-                />
-              ) : null}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">
-              Split acumulado da plataforma
-            </p>
-            <p className="text-sm font-semibold text-foreground">
-              {formatCurrencyBrl(kpis.totalPlatformSplit)} (
-              {photographer.platformFeePercent.toFixed(1)}% por liquidação)
-            </p>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">Modo operacional</p>
-            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-              <ShieldCheck className="h-4 w-4 text-accent-text" />
-              {isMpConnected
-                ? isMpSandbox
-                  ? "Mercado Pago Sandbox Local"
-                  : "Mercado Pago Conectado"
-                : "Modo local / aguardando conexão"}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Abas: Extrato e Conexão Mercado Pago */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="extrato" className="min-h-[44px]">
-            Extrato de Lançamentos ({transactions.length})
-          </TabsTrigger>
-          <TabsTrigger value="onboarding" className="min-h-[44px]">
-            Conexão Mercado Pago
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Tab 1: Extrato */}
-        <TabsContent value="extrato" className="space-y-4">
           <Card>
             <CardHeader className="pb-4">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -739,8 +607,65 @@ export function FinanceDashboard({
           </Card>
         </TabsContent>
 
-        {/* Tab 2: Conexão Mercado Pago */}
-        <TabsContent value="onboarding">
+        {/* Tab 2: Configuração financeira (detalhes da conta + conexão Mercado Pago) */}
+        <TabsContent value="onboarding" className="space-y-5 mt-0">
+          <Card>
+            <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Conta Recebedora</p>
+                <p className="text-sm font-semibold text-foreground break-all">
+                  {gatewayOverview?.mercadopago.externalEmail ??
+                    (isMpConnected
+                      ? isMpSandbox
+                        ? "Sandbox Local (Dev)"
+                        : "Conta Mercado Pago conectada"
+                      : "Não conectada")}
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">
+                  Seller ID Mercado Pago
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-mono text-sm text-foreground break-all">
+                    {gatewayOverview?.mercadopago.externalAccountId ??
+                      "Aguardando conexão"}
+                  </p>
+                  {gatewayOverview?.mercadopago.externalAccountId ? (
+                    <CopyButton
+                      text={gatewayOverview.mercadopago.externalAccountId}
+                      label="Copiar"
+                      ariaLabel="Copiar Seller ID Mercado Pago"
+                    />
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">
+                  Split acumulado da plataforma
+                </p>
+                <p className="text-sm font-semibold text-foreground">
+                  {formatCurrencyBrl(kpis.totalPlatformSplit)} (
+                  {photographer.platformFeePercent.toFixed(1)}% por liquidação)
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">Modo operacional</p>
+                <p className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                  <ShieldCheck className="h-4 w-4 text-accent-text" />
+                  {isMpConnected
+                    ? isMpSandbox
+                      ? "Mercado Pago Sandbox Local"
+                      : "Mercado Pago Conectado"
+                    : "Modo local / aguardando conexão"}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
           {gatewayOverview ? (
             <PaymentConnectionsManager
               initialOverview={gatewayOverview}

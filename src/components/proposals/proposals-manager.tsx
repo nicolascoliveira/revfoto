@@ -67,6 +67,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface ProposalFormState {
   clientId: string;
@@ -621,7 +629,202 @@ export function ProposalsManager({
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <>
+          {/* Tabela Desktop (frame 12:207) */}
+          <Card className="hidden md:block overflow-hidden">
+            <Table className="text-left">
+              <TableHeader>
+                <TableRow className="bg-secondary/50 hover:bg-secondary/50">
+                  <TableHead className="py-3.5 px-5 text-foreground">Proposta</TableHead>
+                  <TableHead className="py-3.5 px-4 text-foreground">Cliente</TableHead>
+                  <TableHead className="py-3.5 px-4 text-foreground">Validade</TableHead>
+                  <TableHead className="py-3.5 px-4 text-foreground">Total</TableHead>
+                  <TableHead className="py-3.5 px-4 text-foreground">Status</TableHead>
+                  <TableHead className="py-3.5 px-5 text-right text-foreground">Ações</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border">
+                {filteredProposals.map((proposal) => {
+                  const statusMeta = PROPOSAL_STATUS_META[proposal.status];
+                  const contractMeta = proposal.contractStatus
+                    ? CONTRACT_STATUS_META[proposal.contractStatus]
+                    : null;
+                  const publicUrl = origin
+                    ? `${origin}/p/${proposal.publicToken}`
+                    : `/p/${proposal.publicToken}`;
+
+                  return (
+                    <TableRow key={proposal.id} className="hover:bg-secondary/25">
+                      <TableCell className="py-4 px-5 align-top">
+                        <p className="font-semibold text-base text-foreground">
+                          {proposal.title}
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-0.5">
+                          Ensaio: {formatBrDate(proposal.eventDate)} · {proposal.includedPhotosCount} fotos
+                        </p>
+                      </TableCell>
+                      <TableCell className="py-4 px-4 align-top">
+                        <p className="font-medium text-foreground">{proposal.clientName}</p>
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                          {formatBrazilPhoneFromE164(proposal.clientPhone)}
+                        </p>
+                      </TableCell>
+                      <TableCell className="py-4 px-4 align-top whitespace-nowrap tabular-nums text-foreground">
+                        {formatBrDate(proposal.validUntil)}
+                      </TableCell>
+                      <TableCell className="py-4 px-4 align-top whitespace-nowrap">
+                        <p className="font-semibold text-foreground tabular-nums">
+                          {formatCurrencyBrl(proposal.totalAmount)}
+                        </p>
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                          Entrada: {formatCurrencyBrl(proposal.calculatedEntryAmount)}
+                        </p>
+                      </TableCell>
+                      <TableCell className="py-4 px-4 align-top">
+                        <div className="flex flex-wrap gap-1.5">
+                          <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
+                          {contractMeta && (
+                            <Badge variant={contractMeta.variant}>{contractMeta.label}</Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-4 px-5 align-top text-right">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                          <CopyButton
+                            text={publicUrl}
+                            label="Link"
+                            copiedLabel="Copiado"
+                            ariaLabel={`Copiar link da proposta ${proposal.title}`}
+                          />
+                          <Button asChild variant="outline" size="sm">
+                            <Link
+                              href={`/p/${proposal.publicToken}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                              Abrir
+                            </Link>
+                          </Button>
+                          {proposal.contractId ? (
+                            <Button asChild variant="secondary" size="sm">
+                              <Link href="/contracts?tab=contracts">
+                                <FileSignature className="h-4 w-4" />
+                                Contrato
+                              </Link>
+                            </Button>
+                          ) : (
+                            <>
+                              {proposal.status !== "CANCELED" &&
+                                proposal.status !== "ACCEPTED" &&
+                                proposal.status !== "EXPIRED" && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={`Reenviar notificação da proposta ${proposal.title}`}
+                                    disabled={isPending || resendingId === proposal.id}
+                                    onClick={() => handleResendProposal(proposal)}
+                                  >
+                                    <Send className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                aria-label={`Editar ${proposal.title}`}
+                                onClick={() => {
+                                  onEditProposal(proposal);
+                                  onDialogOpenChange(true);
+                                }}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              {proposal.status !== "CANCELED" && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={`Cancelar ${proposal.title}`}
+                                  onClick={() => handleCancelProposal(proposal)}
+                                  disabled={isPending}
+                                >
+                                  <Ban className="h-4 w-4" />
+                                </Button>
+                              )}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                aria-label={`Excluir ${proposal.title}`}
+                                className="text-destructive hover:text-destructive hover:bg-fg-danger-bg"
+                                onClick={() => {
+                                  setDeleteError(null);
+                                  setDeleteTarget(proposal);
+                                }}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </>
+                          )}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Duplicar ${proposal.title}`}
+                            disabled={isPending}
+                            onClick={() => handleDuplicateProposal(proposal)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Card>
+
+          {/* Painel Gerenciamento abaixo da tabela (frame 12:207) */}
+          <Card className="hidden md:block">
+            <CardHeader className="pb-3">
+              <CardTitle className="font-serif text-xl font-medium">
+                Gerenciamento
+              </CardTitle>
+              <CardDescription>
+                Pacotes e adicionais configurados para agilizar a emissão de novas propostas.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-border bg-background p-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-foreground">Pacotes de serviço</p>
+                  <p className="text-sm text-muted-foreground">
+                    {packages.filter((p) => p.active).length} pacote(s) ativo(s) disponíveis na aba Pacotes.
+                  </p>
+                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/proposals?tab=packages">Abrir pacotes</Link>
+                </Button>
+              </div>
+              <div className="rounded-xl border border-border bg-background p-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-foreground">Adicionais opcionais</p>
+                  <p className="text-sm text-muted-foreground">
+                    Álbuns, impressões e fotos extras vinculados aos pacotes.
+                  </p>
+                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/contracts?tab=templates">Ver contratos</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Cards Mobile (< md) */}
+          <div className="grid gap-5 md:hidden">
           {filteredProposals.map((proposal) => {
             const statusMeta = PROPOSAL_STATUS_META[proposal.status];
             const contractMeta = proposal.contractStatus
@@ -824,7 +1027,8 @@ export function ProposalsManager({
               </Card>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
 
       {/* Dialog Criar / Editar Orçamento */}

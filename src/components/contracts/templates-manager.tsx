@@ -19,6 +19,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Search,
   ShieldCheck,
   Sparkles,
   Star,
@@ -66,6 +67,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -103,7 +112,7 @@ export function TemplatesManager({
   initialTemplates,
   initialContracts,
   previewPackages = [],
-  defaultTab = "templates",
+  defaultTab = "contracts",
 }: {
   initialTemplates: SerializedContractTemplate[];
   initialContracts: SerializedContractRecord[];
@@ -114,6 +123,17 @@ export function TemplatesManager({
   const [activeTab, setActiveTab] = useState<"templates" | "contracts">(
     defaultTab
   );
+  const [contractSearch, setContractSearch] = useState("");
+  const filteredContracts = useMemo(() => {
+    const q = contractSearch.trim().toLowerCase();
+    if (!q) return initialContracts;
+    return initialContracts.filter(
+      (c) =>
+        c.proposalTitle.toLowerCase().includes(q) ||
+        c.clientName.toLowerCase().includes(q) ||
+        (c.clientCpf ?? "").includes(q)
+    );
+  }, [initialContracts, contractSearch]);
   const [viewingContract, setViewingContract] =
     useState<SerializedContractRecord | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -582,23 +602,19 @@ export function TemplatesManager({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-border pb-6">
-        <div className="space-y-2 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Jurídico & Assinatura Digital
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Templates & Contratos
-          </h2>
+        <div className="space-y-1.5 max-w-2xl">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Contratos
+          </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Crie modelos com variáveis dinâmicas e pré-visualize o contrato
-            renderizado com hash criptográfico SHA-256 antes do envio.
+            Gerencie modelos e acompanhe assinaturas.
           </p>
         </div>
 
         <div className="shrink-0">
           <Button type="button" variant="accent" onClick={openNewEditor}>
             <Plus className="h-4 w-4" />
-            Novo Template
+            Novo modelo
           </Button>
         </div>
       </div>
@@ -606,17 +622,17 @@ export function TemplatesManager({
       <Tabs
         value={activeTab}
         onValueChange={(value) =>
-          setActiveTab(value === "contracts" ? "contracts" : "templates")
+          setActiveTab(value === "templates" ? "templates" : "contracts")
         }
       >
         <TabsList>
-          <TabsTrigger value="templates">
-            <FileText className="h-4 w-4" />
-            Templates de Contrato ({initialTemplates.length})
-          </TabsTrigger>
           <TabsTrigger value="contracts">
             <FileSignature className="h-4 w-4" />
-            Contratos Assinados ({initialContracts.length})
+            Contratos ({initialContracts.length})
+          </TabsTrigger>
+          <TabsTrigger value="templates">
+            <FileText className="h-4 w-4" />
+            Modelos ({initialTemplates.length})
           </TabsTrigger>
         </TabsList>
 
@@ -752,8 +768,208 @@ export function TemplatesManager({
               </CardHeader>
             </Card>
           ) : (
-            <div className="grid gap-5 lg:grid-cols-2">
-              {initialContracts.map((contract) => {
+            <>
+              {/* Busca rápida de contratos */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="relative w-full sm:max-w-md">
+                  <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    type="search"
+                    value={contractSearch}
+                    onChange={(e) => setContractSearch(e.target.value)}
+                    placeholder="Buscar contrato ou cliente..."
+                    aria-label="Buscar contratos"
+                    className="pl-10"
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Exibindo{" "}
+                  <strong className="text-foreground tabular-nums">
+                    {filteredContracts.length}
+                  </strong>{" "}
+                  de {initialContracts.length} contrato(s)
+                </p>
+              </div>
+
+              {filteredContracts.length === 0 ? (
+                <Card>
+                  <CardContent className="py-10 text-center space-y-2">
+                    <p className="text-base font-medium text-foreground">
+                      Nenhum contrato corresponde à busca &ldquo;{contractSearch}&rdquo;.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setContractSearch("")}
+                    >
+                      Limpar busca
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                <>
+                  {/* Tabela Desktop (frame 12:287) */}
+                  <Card className="hidden md:block overflow-hidden">
+                    <Table className="text-left">
+                      <TableHeader>
+                        <TableRow className="bg-secondary/50 hover:bg-secondary/50">
+                          <TableHead className="py-3.5 px-5 text-foreground">Contrato</TableHead>
+                          <TableHead className="py-3.5 px-4 text-foreground">Cliente</TableHead>
+                          <TableHead className="py-3.5 px-4 text-foreground">Data</TableHead>
+                          <TableHead className="py-3.5 px-4 text-foreground">Status</TableHead>
+                          <TableHead className="py-3.5 px-5 text-right text-foreground">Ações</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody className="divide-y divide-border">
+                        {filteredContracts.map((contract) => {
+                          const badge = CONTRACT_STATUS_INFO[contract.status];
+                          const dateStr = contract.signedAt
+                            ? new Date(contract.signedAt).toLocaleDateString("pt-BR")
+                            : new Date(contract.createdAt).toLocaleDateString("pt-BR");
+                          return (
+                            <TableRow key={contract.id} className="hover:bg-secondary/25">
+                              <TableCell className="py-4 px-5 align-top">
+                                <p className="font-semibold text-base text-foreground">
+                                  {contract.proposalTitle}
+                                </p>
+                                <p className="text-sm text-muted-foreground tabular-nums mt-0.5">
+                                  Total: {formatCurrencyBrl(contract.totalAmount)} · Pago:{" "}
+                                  {formatCurrencyBrl(contract.paidAmount)}
+                                </p>
+                              </TableCell>
+                              <TableCell className="py-4 px-4 align-top">
+                                <p className="font-medium text-foreground">
+                                  {contract.clientName}
+                                </p>
+                                <p className="text-sm text-muted-foreground tabular-nums">
+                                  {contract.clientCpf
+                                    ? `CPF ${formatCpfCnpj(contract.clientCpf)}`
+                                    : contract.clientEmail || "Sem CPF"}
+                                </p>
+                              </TableCell>
+                              <TableCell className="py-4 px-4 align-top whitespace-nowrap tabular-nums text-foreground">
+                                {dateStr}
+                              </TableCell>
+                              <TableCell className="py-4 px-4 align-top">
+                                <Badge variant={badge.variant}>{badge.label}</Badge>
+                              </TableCell>
+                              <TableCell className="py-4 px-5 align-top text-right">
+                                <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setViewingContract(contract)}
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                    Ver contrato
+                                  </Button>
+                                  <Button asChild variant="accent" size="sm">
+                                    <a href={`/api/contracts/${contract.id}/pdf`} download>
+                                      <Download className="h-4 w-4" />
+                                      PDF
+                                    </a>
+                                  </Button>
+                                  {contract.status !== "CANCELED" && (
+                                    <Button asChild variant="outline" size="sm">
+                                      <Link href={`/galleries?new=1&contractId=${contract.id}`}>
+                                        <Images className="h-4 w-4" />
+                                        Galeria
+                                      </Link>
+                                    </Button>
+                                  )}
+                                  {contract.status === "ACTIVE" &&
+                                    contract.paidAmount + 0.01 >= contract.totalAmount && (
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => {
+                                          setContractActionError(null);
+                                          setContractActionTarget({
+                                            contract,
+                                            nextStatus: "COMPLETED",
+                                          });
+                                        }}
+                                      >
+                                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                        Concluir
+                                      </Button>
+                                    )}
+                                  {(contract.status === "PENDING_SIGNATURE" ||
+                                    contract.status === "AWAITING_ENTRY_PAYMENT" ||
+                                    contract.status === "ACTIVE") && (
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      size="sm"
+                                      aria-label={`Cancelar ${contract.proposalTitle}`}
+                                      className="text-destructive hover:text-destructive hover:bg-fg-danger-bg"
+                                      onClick={() => {
+                                        setContractActionError(null);
+                                        setContractActionTarget({
+                                          contract,
+                                          nextStatus: "CANCELED",
+                                        });
+                                      }}
+                                    >
+                                      <Ban className="h-4 w-4" />
+                                    </Button>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </Card>
+
+                  {/* Painel Gerenciamento abaixo da tabela (frame 12:287) */}
+                  <Card className="hidden md:block">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="font-serif text-xl font-medium">
+                        Gerenciamento
+                      </CardTitle>
+                      <CardDescription>
+                        Modelos com variáveis dinâmicas e certificação SHA-256 dos contratos assinados.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="rounded-xl border border-border bg-background p-4 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-foreground">Modelos de contrato</p>
+                          <p className="text-sm text-muted-foreground">
+                            {initialTemplates.length} modelo(s) cadastrados na aba Modelos.
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setActiveTab("templates")}
+                        >
+                          Abrir modelos
+                        </Button>
+                      </div>
+                      <div className="rounded-xl border border-border bg-background p-4 flex items-center justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-foreground">PDF e assinatura</p>
+                          <p className="text-sm text-muted-foreground">
+                            Cada contrato mantém via em PDF, IP, UTC e hash criptográfico SHA-256.
+                          </p>
+                        </div>
+                        <Button type="button" variant="outline" size="sm" onClick={openNewEditor}>
+                          Novo modelo
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Cards Mobile (< md) */}
+                  <div className="grid gap-5 md:hidden">
+                    {filteredContracts.map((contract) => {
                 const badge = CONTRACT_STATUS_INFO[contract.status];
                 return (
                   <Card
@@ -911,7 +1127,10 @@ export function TemplatesManager({
                   </Card>
                 );
               })}
-            </div>
+                  </div>
+                </>
+              )}
+            </>
           )}
         </TabsContent>
       </Tabs>

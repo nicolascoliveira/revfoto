@@ -234,27 +234,23 @@ export function PackagesManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-border pb-6">
-        <div className="space-y-2 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Comercial & Catálogo
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Pacotes de Serviço & Orçamentos
-          </h2>
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between border-b border-border pb-5">
+        <div className="space-y-1.5 max-w-2xl">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Orçamentos
+          </h1>
           <p className="text-base text-muted-foreground leading-relaxed">
-            Estruture seu catálogo de pacotes com preço base, franquia de fotos
-            inclusas e valor padrão de foto adicional para usar nos orçamentos.
+            Acompanhe propostas enviadas, aceites e prazos.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Button asChild variant="outline">
-            <Link href="/contracts">Templates de Contrato</Link>
+            <Link href="/contracts?tab=templates">Modelos de contrato</Link>
           </Button>
           <Button type="button" variant="outline" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" />
-            Novo Pacote
+            Novo pacote
           </Button>
           <Button
             type="button"
@@ -266,7 +262,7 @@ export function PackagesManager({
             }}
           >
             <Plus className="h-4 w-4" />
-            Novo Orçamento
+            Novo orçamento
           </Button>
         </div>
       </div>
@@ -280,11 +276,11 @@ export function PackagesManager({
         <TabsList>
           <TabsTrigger value="proposals">
             <ReceiptText className="h-4 w-4" />
-            Orçamentos Emitidos ({initialProposals.length})
+            Orçamentos ({initialProposals.length})
           </TabsTrigger>
           <TabsTrigger value="packages">
             <Package className="h-4 w-4" />
-            Catálogo de Pacotes ({initialPackages.length})
+            Pacotes ({initialPackages.length})
           </TabsTrigger>
         </TabsList>
 

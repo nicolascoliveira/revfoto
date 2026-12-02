@@ -29,6 +29,7 @@ import { NotificationPreferencesCard } from "@/components/settings/notification-
 import { NotificationTemplatesEditor } from "@/components/settings/notification-templates-editor";
 import { PhotographerTwoFactorCard } from "@/components/settings/photographer-two-factor-card";
 import { PlanUpgradePanel } from "@/components/settings/plan-upgrade-panel";
+import { SettingsTabsShell } from "@/components/settings/settings-tabs-shell";
 import { StudioProfileCard } from "@/components/settings/studio-profile-card";
 import { WhatsAppConnectionPanel } from "@/components/settings/whatsapp-connection-panel";
 import { Badge } from "@/components/ui/badge";
@@ -155,55 +156,61 @@ async function SettingsContent({
     : "";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-        <StudioProfileCard
-          initialProfile={{
-            name: photographer.name,
-            studioName: photographer.studioName,
-            email: photographer.email,
-            cpfCnpj: photographer.cpfCnpj,
-            phone: photographer.phone,
-            planTier: photographer.planTier,
-            logoUrl: billingDetails?.logoUrl ?? photographer.logoUrl ?? null,
-            bankCode: billingDetails?.bankCode ?? null,
-            bankAgency: billingDetails?.bankAgency ?? null,
-            bankAccount: billingDetails?.bankAccount ?? null,
-            bankAccountDigit: billingDetails?.bankAccountDigit ?? null,
-          }}
-          supportEmail={supportEmail}
-          supportWhatsapp={supportWhatsapp}
-        />
-
-        {/* Integrações e Infraestrutura */}
+    <SettingsTabsShell
+      studioTab={
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <CardTitle className="inline-flex items-center gap-2.5 min-w-0">
-                  <HardDrive className="h-5 w-5 shrink-0 text-accent-text" />
-                  Armazenamento &amp; Marca d&apos;Água
-                </CardTitle>
-                <Badge variant="secondary" className="whitespace-nowrap shrink-0">
-                  {usedGb} / {limitGb} GB
-                </Badge>
-              </div>
-              <CardDescription>
-                Provas WebP do Modo A não consomem sua cota ativa. Perfil de
-                cor ICC preservado automaticamente via Sharp e entrega global
-                pelo Cloudflare R2.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <WatermarkSettingsPanel
-                initialWatermarkUrl={photographer.watermarkImageUrl}
-                initialOpacity={photographer.watermarkOpacity}
-                initialPatternMode={photographer.watermarkPatternMode}
-                initialScale={photographer.watermarkScale}
-                studioLabel={photographer.studioName || photographer.name}
-              />
-            </CardContent>
-          </Card>
+          <div className="grid gap-6 lg:grid-cols-2 items-start">
+            <StudioProfileCard
+              initialProfile={{
+                name: photographer.name,
+                studioName: photographer.studioName,
+                email: photographer.email,
+                cpfCnpj: photographer.cpfCnpj,
+                phone: photographer.phone,
+                planTier: photographer.planTier,
+                logoUrl: billingDetails?.logoUrl ?? photographer.logoUrl ?? null,
+                bankCode: billingDetails?.bankCode ?? null,
+                bankAgency: billingDetails?.bankAgency ?? null,
+                bankAccount: billingDetails?.bankAccount ?? null,
+                bankAccountDigit: billingDetails?.bankAccountDigit ?? null,
+              }}
+              supportEmail={supportEmail}
+              supportWhatsapp={supportWhatsapp}
+            />
 
+            <PhotographerTwoFactorCard
+              initialEnabled={Boolean(billingDetails?.twoFactorEnabled)}
+              email={photographer.email}
+            />
+          </div>
+
+          <PlanUpgradePanel
+            currentPlanTier={photographer.planTier}
+            storageUsedBytes={Number(photographer.storageUsedBytes)}
+            storageLimitBytes={Number(photographer.storageLimitBytes)}
+            platformFeePercent={Number(billingDetails?.platformFeePercent ?? 0)}
+            monthlyGalleriesUsed={monthlyGalleriesUsed}
+            plans={platformDefaults.plans}
+            subscription={{
+              status: billingDetails?.planSubscriptionStatus ?? "ACTIVE",
+              billingMethod: billingDetails?.planBillingMethod ?? "PIX",
+              currentPeriodEnd: billingDetails?.planCurrentPeriodEnd
+                ? billingDetails.planCurrentPeriodEnd.toISOString()
+                : null,
+              lastInvoiceAmount:
+                billingDetails?.planLastInvoiceAmount !== null &&
+                billingDetails?.planLastInvoiceAmount !== undefined
+                  ? Number(billingDetails.planLastInvoiceAmount)
+                  : null,
+              lastInvoicePaidAt: billingDetails?.planLastInvoicePaidAt
+                ? billingDetails.planLastInvoicePaidAt.toISOString()
+                : null,
+            }}
+          />
+        </div>
+      }
+      integrationsTab={
+        <div className="space-y-6">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -266,38 +273,7 @@ async function SettingsContent({
               </div>
             </CardContent>
           </Card>
-        </div>
 
-        <PlanUpgradePanel
-          currentPlanTier={photographer.planTier}
-          storageUsedBytes={Number(photographer.storageUsedBytes)}
-          storageLimitBytes={Number(photographer.storageLimitBytes)}
-          platformFeePercent={Number(billingDetails?.platformFeePercent ?? 0)}
-          monthlyGalleriesUsed={monthlyGalleriesUsed}
-          plans={platformDefaults.plans}
-          subscription={{
-            status: billingDetails?.planSubscriptionStatus ?? "ACTIVE",
-            billingMethod: billingDetails?.planBillingMethod ?? "PIX",
-            currentPeriodEnd: billingDetails?.planCurrentPeriodEnd
-              ? billingDetails.planCurrentPeriodEnd.toISOString()
-              : null,
-            lastInvoiceAmount:
-              billingDetails?.planLastInvoiceAmount !== null &&
-              billingDetails?.planLastInvoiceAmount !== undefined
-                ? Number(billingDetails.planLastInvoiceAmount)
-                : null,
-            lastInvoicePaidAt: billingDetails?.planLastInvoicePaidAt
-              ? billingDetails.planLastInvoicePaidAt.toISOString()
-              : null,
-          }}
-        />
-
-        <PhotographerTwoFactorCard
-          initialEnabled={Boolean(billingDetails?.twoFactorEnabled)}
-          email={photographer.email}
-        />
-
-        <div className="lg:col-span-2">
           <WhatsAppConnectionPanel
             photographerId={photographer.photographerId}
             initialConnected={photographer.evolutionConnected}
@@ -306,82 +282,112 @@ async function SettingsContent({
             sandboxAllowed={process.env.NODE_ENV !== "production"}
             initialLogs={serializedLogs}
           />
-        </div>
 
-        <div className="lg:col-span-2">
           <NotificationPreferencesCard
             initialPreferences={parsePhotographerNotificationPreferences(
               billingDetails?.notificationPreferencesJson
             )}
           />
-        </div>
 
-        <div className="lg:col-span-2">
           <NotificationTemplatesEditor
             initialTemplates={parseNotificationTemplatesJson(
               billingDetails?.notificationTemplatesJson
             )}
           />
         </div>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2.5">
-              <Palette className="h-5 w-5 text-accent-text" />
-              <CardTitle>Aparência do Painel</CardTitle>
-            </div>
-            <CardDescription>
-              Escolha entre o tema claro editorial (Papel Quente) e o tema
-              escuro (Câmara Escura) ou siga a preferência do seu dispositivo.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ThemeSelectorCards />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2.5">
-              <LifeBuoy className="h-5 w-5 text-accent-text" />
-              <CardTitle>Suporte da Plataforma</CardTitle>
-            </div>
-            <CardDescription>
-              Canais oficiais da administração {platformDefaults.config.platformName} para dúvidas cadastrais, fiscais ou técnicas.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {supportEmail || supportWhatsapp ? (
-              <div className="flex flex-wrap gap-2.5">
-                {supportEmail && (
-                  <Button asChild variant="outline" className="min-h-11">
-                    <a href={`mailto:${supportEmail}`}>
-                      <Mail className="h-4 w-4 text-accent-text" />
-                      {supportEmail}
-                    </a>
-                  </Button>
-                )}
-                {supportWhatsapp && (
-                  <Button asChild variant="outline" className="min-h-11">
-                    <a
-                      href={`https://wa.me/${supportWhatsappDigits}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <MessageCircle className="h-4 w-4 text-accent-text" />
-                      WhatsApp {supportWhatsapp}
-                    </a>
-                  </Button>
-                )}
+      }
+      appearanceTab={
+        <div className="grid gap-6 lg:grid-cols-2 items-start">
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <CardTitle className="inline-flex items-center gap-2.5 min-w-0">
+                  <HardDrive className="h-5 w-5 shrink-0 text-accent-text" />
+                  Armazenamento &amp; Marca d&apos;Água
+                </CardTitle>
+                <Badge variant="secondary" className="whitespace-nowrap shrink-0">
+                  {usedGb} / {limitGb} GB
+                </Badge>
               </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nenhum canal externo de suporte configurado pela administração no momento.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+              <CardDescription>
+                Provas WebP do Modo A não consomem sua cota ativa. Perfil de
+                cor ICC preservado automaticamente via Sharp e entrega global
+                pelo Cloudflare R2.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <WatermarkSettingsPanel
+                initialWatermarkUrl={photographer.watermarkImageUrl}
+                initialOpacity={photographer.watermarkOpacity}
+                initialPatternMode={photographer.watermarkPatternMode}
+                initialScale={photographer.watermarkScale}
+                studioLabel={photographer.studioName || photographer.name}
+              />
+            </CardContent>
+          </Card>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2.5">
+                  <Palette className="h-5 w-5 text-accent-text" />
+                  <CardTitle>Aparência do Painel</CardTitle>
+                </div>
+                <CardDescription>
+                  Escolha entre o tema claro editorial e o tema escuro ou siga a
+                  preferência do seu dispositivo.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ThemeSelectorCards />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2.5">
+                  <LifeBuoy className="h-5 w-5 text-accent-text" />
+                  <CardTitle>Suporte da Plataforma</CardTitle>
+                </div>
+                <CardDescription>
+                  Canais oficiais da administração {platformDefaults.config.platformName} para dúvidas cadastrais, fiscais ou técnicas.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {supportEmail || supportWhatsapp ? (
+                  <div className="flex flex-wrap gap-2.5">
+                    {supportEmail && (
+                      <Button asChild variant="outline" className="min-h-11">
+                        <a href={`mailto:${supportEmail}`}>
+                          <Mail className="h-4 w-4 text-accent-text" />
+                          {supportEmail}
+                        </a>
+                      </Button>
+                    )}
+                    {supportWhatsapp && (
+                      <Button asChild variant="outline" className="min-h-11">
+                        <a
+                          href={`https://wa.me/${supportWhatsappDigits}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <MessageCircle className="h-4 w-4 text-accent-text" />
+                          WhatsApp {supportWhatsapp}
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Nenhum canal externo de suporte configurado pela administração no momento.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      }
+    />
   );
 }
 
@@ -390,16 +396,12 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2 border-b border-border pb-6">
-        <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-          Identidade & Integrações
-        </p>
-        <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-          Configurações do Estúdio
-        </h2>
+      <div className="space-y-1.5 border-b border-border pb-5">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+          Configurações
+        </h1>
         <p className="text-base text-muted-foreground max-w-2xl leading-relaxed">
-          Dados cadastrais da sua conta multi-tenant, plano de assinatura, cota
-          de armazenamento R2, gateway de pagamentos e conexão do WhatsApp.
+          Atualize os dados e as preferências do estúdio.
         </p>
       </div>
 
