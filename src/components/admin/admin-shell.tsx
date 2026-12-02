@@ -327,22 +327,22 @@ function AdminProductionSidebar({
 }) {
   return (
     <div className="flex h-full flex-col bg-[#F8F8F8] text-[#111111]">
-      {/* Marca Fotogem */}
+      {/* Marca Rev */}
       <div className="px-[19px] pt-[23px]">
         <Link
           href="/admin"
+          aria-label="Rev — Ir para visão global"
           onClick={() => onNavigate?.("/admin")}
-          className="inline-flex items-center gap-[10px] pl-[4px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+          className="inline-flex items-center pl-[4px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
         >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#111111] text-[23px] font-bold leading-none text-white"
-          >
-            f
-          </span>
-          <span className="text-[23px] font-bold leading-none tracking-[-0.01em] text-[#111111]">
-            Fotogem
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/rev-logo.svg"
+            alt="Rev"
+            width={326}
+            height={156}
+            className="block h-[30px] w-auto shrink-0 select-none"
+          />
         </Link>
 
         <div className="mt-[25px] h-px w-full bg-[#DDDDDD]" />
