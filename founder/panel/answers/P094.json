@@ -1,0 +1,13 @@
+{
+  "id": "P094",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Já pago outra ferramenta brasileira para minhas entregas e faço poucos ensaios por mês, então uma mensalidade fixa de R$ 59 pesa quando a agenda cai.",
+  "objection": "Dá trabalho migrar de sistema e não tenho certeza se a venda de fotos extras e os avisos automáticos vão gerar retorno suficiente para compensar mais essa despesa fixa todo mês.",
+  "would_change_my_mind": "Ter uma opção mais barata para meses de baixo movimento ou comprovar no teste de 14 dias que a venda automática de extras paga a mensalidade com folga.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 119
+}

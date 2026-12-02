@@ -1,0 +1,13 @@
+{
+  "id": "P070",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "A venda automática de fotos extras e o espaço reciclável resolvem um perrengue real do meu dia a dia, mas como ainda faço poucos ensaios por mês, assumir mais uma mensalidade fixa de R$ 59 pesa quando a agenda dá uma esfriada.",
+  "objection": "Tenho receio de pagar todo mês um valor fixo mesmo nos meses mais parados, além de já estar acostumada a me virar apagando galerias antigas ou usando nuvem quando aperto.",
+  "would_change_my_mind": "Ter um plano com mensalidade bem menor ou cobrança só por galeria entregue nos meses em que eu realmente fotografar.",
+  "price_too_cheap": 19,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

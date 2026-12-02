@@ -1,0 +1,13 @@
+{
+  "id": "P049",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Como entrego pacotes enxutos de 15 a 25 fotos e meu faturamento depende muito da venda de fotos extras, a galeria com desconto progressivo e Pix automático no mesmo preço dos concorrentes (R$ 59/mês) resolve exatamente onde ganho dinheiro, e o teste de 14 dias sem cartão tira o risco de testar.",
+  "objection": "50 GB no plano de R$ 59 parece pouco perto dos 200 GB que pago R$ 14,99 no Google One, e fico com receio de o arquivo em alta expirar em 60 dias antes de um cliente enrolado baixar e eu ter dor de cabeça no WhatsApp, além de não deixar claro quanto o meio de pagamento do Pix cobra de taxa.",
+  "would_change_my_mind": "Se eu testar nesses 14 dias e perceber que o cliente precisa fazer cadastro complicado para comprar foto extra pelo link no celular ou que a taxa do gateway do Pix come minha margem.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 79,
+  "price_too_expensive": 119
+}

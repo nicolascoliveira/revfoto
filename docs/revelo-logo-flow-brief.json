@@ -1,0 +1,32 @@
+{
+  "brand": "Revelo",
+  "palette": "Monochrome Leica / Editorial P&B (#FFFFFF / #FAFAFA / #111113 / #0D0D0F)",
+  "generated_local_assets": [
+    "src/app/icon.svg",
+    "public/images/revelo-mark.svg",
+    "public/images/revelo-mark-light.png",
+    "public/images/revelo-mark-dark.png",
+    "public/images/revelo-logo-full.png",
+    "public/images/revelo-logo-full-dark.png"
+  ],
+  "google_ai_flow_optional_prompts": [
+    {
+      "id": "revelo-mark-light-ai",
+      "model": "gemini-3.1-flash-image-preview",
+      "aspectRatio": "1:1",
+      "prompt": "Minimalist architectural luxury photography brand symbol for 'Revelo', combining four crisp rangefinder viewfinder corner brackets and a geometric letter 'R' in negative space, flat solid obsidian black (#111111) centered with wide clean white (#FFFFFF) margin, Leica and Aesop editorial simplicity, zero gradients, zero 3D shadows, zero camera clipart, no text."
+    },
+    {
+      "id": "revelo-mark-dark-ai",
+      "model": "gemini-3.1-flash-image-preview",
+      "aspectRatio": "1:1",
+      "prompt": "Darkroom inverted version of the Revelo minimalist geometric viewfinder 'R' brand symbol, pure alabaster white (#FAFAFA) on solid deep obsidian (#0D0D0F), flat high-contrast Swiss graphic mark, zero gradients, no text."
+    },
+    {
+      "id": "revelo-logo-full-ai",
+      "model": "gemini-3.1-flash-image-preview",
+      "aspectRatio": "16:9",
+      "prompt": "Editorial horizontal brand lockup for 'Revelo' photography studio platform: minimalist geometric viewfinder 'R' mark on the left paired with refined high-contrast Newsreader editorial serif wordmark 'Revelo' on the right, solid obsidian black (#111111) on pure white (#FFFFFF) gallery canvas, generous negative space, flat vector craft."
+    }
+  ]
+}

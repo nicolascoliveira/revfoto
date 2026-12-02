@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Como fotografo em meio período e faço tudo sozinha entre ensaios e edição, não quero assumir uma mensalidade de R$ 59 se corro o risco de travar na configuração e abandonar a ferramenta.",
+  "objection": "Tenho medo de perder horas tentando configurar gateway de pagamento, modelo de contrato e avisos automáticos de WhatsApp quando eu só preciso responder um orçamento rápido pelo celular.",
+  "would_change_my_mind": "Se eu visse na prática, pelo celular mesmo, um modelo de orçamento e contrato já pronto onde eu só colocasse meu nome, meu Pix e mandasse o link na hora, sem configuração técnica.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

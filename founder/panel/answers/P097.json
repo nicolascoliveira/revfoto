@@ -1,0 +1,13 @@
+{
+  "id": "P097",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho meu fluxo rodando no sistema que assino hoje e não vou encarar o trabalho de migrar clientes e contratos para uma plataforma nova onde os arquivos em alta somem em 60 dias. Para valer a troca, eu precisaria de um ganho real sem ter que pagar cofre à parte para não perder acesso às entregas antigas.",
+  "objection": "Não quero perder acesso às galerias antigas em alta resolução depois de 60 dias, porque sempre aparece cliente meses depois pedindo o link de novo e eu teria que pagar o Cofre Permanente por fora ou subir tudo outra vez.",
+  "would_change_my_mind": "Manter pelo menos os arquivos finais em alta resolução disponíveis por mais tempo ou incluir armazenamento permanente acessível sem custo surpresa, além de mostrar na prática quanto a venda automática com desconto progressivo aumenta meu faturamento por ensaio.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 89,
+  "price_too_expensive": 149
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P067",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como faço poucos ensaios por mês e a agenda oscila, assumir uma mensalidade fixa de R$ 59 pesa nos meses mais parados. Hoje resolvo orçamento, Pix e entrega pelo WhatsApp, Drive e WeTransfer gratuitos sem custo mensal.",
+  "objection": "Pagar um valor fixo todo mês mesmo quando fecho poucos trabalhos, já que meu fluxo manual atual não me custa nada.",
+  "would_change_my_mind": "Ter uma opção bem mais em conta, na faixa de R$ 29 por mês, ou pagar apenas quando eu realmente usar para entregar um ensaio.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 59
+}

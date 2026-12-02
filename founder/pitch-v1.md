@@ -1,0 +1,4 @@
+Revelo — sistema online no Brasil que une orçamento com Pix automático, contrato digital assinado no link, avisos automáticos e galeria de seleção com venda automática de fotos extras (faixas progressivas de desconto).
+Plano Essencial R$ 59/mês (0% de comissão do Revelo nas suas vendas, galerias ilimitadas): provas leves em WebP ilimitadas para o cliente escolher sem gastar seu espaço, mais 50 GB de Entrega Ativa reciclável em alta resolução (os arquivos em alta ficam disponíveis para download por 60 dias após a entrega e depois são reciclados automaticamente para liberar espaço, mantendo o álbum WebP permanente no ar no mesmo link).
+Plano Estúdio R$ 119/mês: 200 GB de Entrega Ativa reciclável, tudo ilimitado, 0% de comissão do Revelo e opção de Cofre Permanente pago à parte só se quiser guardar arquivos pesados por anos.
+Teste gratuito de 14 dias sem cartão; crie sua primeira galeria ou orçamento em 5 minutos.

@@ -1,0 +1,13 @@
+{
+  "id": "P093",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "A venda automática de fotos extras com desconto progressivo faz sentido para o meu pacote enxuto, mas como trabalho meio período e faço poucos ensaios, pagar R$ 59 fixos por mês pesa quando a agenda cai.",
+  "objection": "Tenho receio de pagar mensalidade fixa todo mês mesmo nos períodos fracos em que quase não fecho ensaio e a venda de fotos adicionais não cobre o sistema.",
+  "would_change_my_mind": "Ter uma opção mais barata perto de R$ 29/mês para iniciantes ou cobrança só por galeria/venda feita, sem custo fixo em mês parado.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P080",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Entre editar casamento de madrugada e responder clientes, não tenho tempo nem cabeça para parar tudo e implantar um sistema novo agora. Eu costumo abandonar ferramenta logo no começo quando exige configuração antes de entregar o básico.",
+  "objection": "Falar que fica pronto em cinco minutos é fácil, mas tenho muito medo de perder horas configurando gateway de pagamento para o Pix automático, ajustando contrato e conectando WhatsApp antes de conseguir testar uma galeria de verdade.",
+  "would_change_my_mind": "Conseguir subir uma galeria de seleção e mandar o link no WhatsApp em dois minutos, sem precisar configurar Pix, contrato ou automações antes.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 129,
+  "price_too_expensive": 220
+}

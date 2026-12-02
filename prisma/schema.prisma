@@ -1,0 +1,718 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS DO SISTEMA
+// ==========================================
+
+enum PlanTier {
+  START
+  PRO
+  STUDIO
+}
+
+enum ProposalStatus {
+  DRAFT
+  SENT
+  VIEWED
+  ACCEPTED
+  EXPIRED
+  CANCELED
+}
+
+enum EntryPaymentType {
+  FULL_AMOUNT        // 100% do valor no ato do fechamento
+  FIXED_VALUE        // Valor fixo em R$ escolhido pelo fotógrafo
+  PERCENTAGE         // Percentual (%) escolhido pelo fotógrafo
+}
+
+enum ContractStatus {
+  PENDING_SIGNATURE
+  AWAITING_ENTRY_PAYMENT
+  ACTIVE
+  COMPLETED
+  CANCELED
+}
+
+enum PaymentOrigin {
+  CONTRACT_ENTRY       // Sinal / Entrada do contrato
+  CONTRACT_INSTALLMENT // Parcelas restantes do contrato
+  EXTRA_PHOTOS_ORDER   // Compra de fotos extras na galeria
+}
+
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+  BOLETO
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  RECEIVED
+  OVERDUE
+  REFUNDED
+  CANCELED
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+  CANCELED
+}
+
+enum GalleryMode {
+  PROOFING_FIRST     // Modo A: Cliente escolhe na prova -> Fotógrafo edita escolhidas -> Sobe finais
+  READY_TO_DOWNLOAD  // Modo B: Fotos já sobem prontas -> Cliente escolhe/paga extras -> Download imediato
+}
+
+enum GalleryStatus {
+  DRAFT              // Fotógrafo ainda subindo fotos
+  AWAITING_SELECTION // Liberada para o cliente escolher
+  PENDING_EXTRA_PAY  // Cliente finalizou seleção com extras, aguardando pagamento do Pix/Cartão
+  IN_POST_PRODUCTION // Modo A: Seleção concluída/paga, fotógrafo tratando as fotos escolhidas
+  DELIVERED          // Download em alta resolução liberado para o cliente
+  ARCHIVED
+}
+
+enum PhotoSelectionState {
+  UNSELECTED
+  SELECTED_INCLUDED  // Dentro da franquia gratuita do pacote
+  SELECTED_EXTRA     // Excedente cobrado como foto extra
+}
+
+enum TenantAccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+enum IdempotencyRecordStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum PaymentProvider {
+  ASAAS
+  MERCADOPAGO
+}
+
+enum GatewayConnectionStatus {
+  NOT_CONNECTED
+  PENDING_KYC
+  UNDER_REVIEW
+  ACTION_REQUIRED
+  APPROVED
+  REJECTED
+  DISCONNECTED
+}
+
+// ==========================================
+// 1. FOTÓGRAFO / ESTÚDIO (TENANT)
+// ==========================================
+
+model Photographer {
+  id                    String   @id @default(cuid())
+  name                  String
+  studioName            String?
+  email                 String   @unique
+  passwordHash          String
+  cpfCnpj               String   @unique
+  phone                 String
+  logoUrl               String?
+  watermarkImageUrl     String?
+  watermarkOpacity      Int      @default(40)
+  watermarkPatternMode  String   @default("PLATFORM_TILED") // PLATFORM_TILED, STUDIO_TILED, HYBRID_CENTER_PLUS_TILED
+  watermarkScale        Int      @default(100) // 60..150 (%)
+
+  // Assinatura SaaS e Cota de Armazenamento
+  planTier              PlanTier @default(START)
+  storageLimitBytes     BigInt   @default(53687091200) // 50 GB padrão
+  storageUsedBytes      BigInt   @default(0)
+  platformFeePercent    Decimal  @default(2.50) @db.Decimal(5, 2) // Taxa de split do SaaS
+
+  // Provedor de recebimento ativo e conexões multi-gateway
+  activePaymentProvider         PaymentProvider?
+
+  // Subconta Digital Asaas (legado migrado para GatewayConnection; mantido para compatibilidade)
+  asaasAccountId                String?  @unique
+  asaasWalletId                 String?  @unique
+  asaasApiKeyEncrypted          String?  // Chave da subconta criptografada com AES-256
+  asaasOnboardingStatus         String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  asaasOnboardingIdempotencyKey String?  @unique
+
+  // Dados Bancários para Saque (Payout)
+  pixKeyType            String?  // CPF, CNPJ, EMAIL, PHONE, EVP
+  pixKey                String?
+  bankCode              String?
+  bankAgency            String?
+  bankAccount           String?
+  bankAccountDigit      String?
+
+  // Instância WhatsApp (Evolution API), Preferências e Modelos Editáveis
+  evolutionInstanceName       String?  @unique
+  evolutionConnected          Boolean  @default(false)
+  notificationTemplatesJson   String?
+  notificationPreferencesJson String?
+
+  // Agenda, Segurança 2FA e Ciclo de Assinatura SaaS (Fase 2)
+  calendarFeedToken        String?        @unique
+  blockedDatesJson         String?
+  twoFactorEnabled         Boolean        @default(false)
+  twoFactorSecretEncrypted String?
+  planSubscriptionStatus   String         @default("ACTIVE")
+  planBillingMethod        PaymentMethod  @default(PIX)
+  planCurrentPeriodEnd     DateTime?
+  planLastInvoiceAmount    Decimal?       @db.Decimal(10, 2)
+  planLastInvoicePaidAt    DateTime?
+
+  // Governança Super Admin
+  accountStatus         TenantAccountStatus @default(ACTIVE)
+  suspendedReason       String?
+  suspendedAt           DateTime?
+  adminNotes            String?
+  customMonthlyPrice    Decimal? @db.Decimal(10, 2)
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  clients               Client[]
+  packages              ServicePackage[]
+  contractTemplates     ContractTemplate[]
+  proposals             Proposal[]
+  contracts             Contract[]
+  galleries             Gallery[]
+  gatewayConnections    GatewayConnection[]
+  payments              PaymentTransaction[]
+  payouts               PayoutRequest[]
+  expenses              EventExpense[]
+  messageLogs           MessageLog[]
+  notifications         StudioNotification[]
+}
+
+model GatewayConnection {
+  id                       String                  @id @default(cuid())
+  photographerId           String
+  photographer             Photographer            @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+
+  provider                 PaymentProvider
+  isActive                 Boolean                 @default(false)
+  status                   GatewayConnectionStatus @default(NOT_CONNECTED)
+
+  // Identificadores externos não sigilosos (nunca armazenar segredos em plaintext aqui)
+  externalAccountId        String?
+  externalWalletId         String?
+  externalEmail            String?
+  externalPublicKey        String?
+
+  // Credenciais criptografadas em AES-256-GCM (enc:v1:...) - proibida exposição no front
+  apiKeyEncrypted          String?
+  accessTokenEncrypted     String?
+  refreshTokenEncrypted    String?
+
+  // Ciclo de vida OAuth2 e KYC
+  tokenExpiresAt           DateTime?
+  refreshTokenExpiresAt    DateTime?
+  lastTokenRefreshAt       DateTime?
+  oauthScope               String?
+  kycStatusDetailsJson     Json?
+  rejectionReason          String?
+  onboardingIdempotencyKey String?                 @unique
+  connectedAt              DateTime?
+  disconnectedAt           DateTime?
+  lastSyncedAt             DateTime?
+
+  createdAt                DateTime                @default(now())
+  updatedAt                DateTime                @updatedAt
+
+  transactions             PaymentTransaction[]
+
+  @@unique([photographerId, provider])
+  @@index([provider, externalAccountId])
+}
+
+// ==========================================
+// 2. CLIENTES E PACOTES COMERCIAIS
+// ==========================================
+
+model Client {
+  id             String       @id @default(cuid())
+  photographerId String
+  photographer   Photographer @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+
+  name           String
+  email          String?
+  phone          String       // Formato E.164 (ex: 5511999999999) para Evolution API
+  cpf            String?
+  rg             String?
+  address        String?
+  city           String?
+  state          String?
+  zipCode        String?
+  notes          String?
+
+  // Integração pagador multi-gateway (sem uso de PII em chaves de idempotência)
+  asaasCustomerId               String?
+  asaasCustomerIdempotencyKey   String?  @unique
+  mercadoPagoCustomerId         String?
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  proposals      Proposal[]
+  contracts      Contract[]
+  galleries      Gallery[]
+
+  @@index([photographerId])
+}
+
+model ServicePackage {
+  id                     String       @id @default(cuid())
+  photographerId         String
+  photographer           Photographer @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+
+  name                   String       // Ex: "Ensaio Gestante Ouro"
+  description            String?
+  basePrice              Decimal      @db.Decimal(10, 2)
+  includedPhotosCount    Int          // Quantidade X de fotos inclusas no pacote
+  defaultExtraPhotoPrice Decimal      @db.Decimal(10, 2) // Preço padrão por foto extra
+  optionalAddonsJson     String?      // Lista JSON de itens opcionais avulsos [{ id, title, description, price }]
+  active                 Boolean      @default(true)
+
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+}
+
+// ==========================================
+// 3. ORÇAMENTOS (PROPOSTAS) E CONTRATOS
+// ==========================================
+
+model ContractTemplate {
+  id             String       @id @default(cuid())
+  photographerId String
+  photographer   Photographer @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+
+  title          String
+  bodyMarkdown   String       // Texto com variáveis {{cliente_nome}}, {{valor_total}}, etc.
+  isDefault      Boolean      @default(false)
+
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Proposal {
+  id                      String           @id @default(cuid())
+  publicToken             String           @unique @default(cuid())
+  photographerId          String
+  photographer            Photographer     @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+  clientId                String
+  client                  Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  title                   String
+  eventDate               DateTime?
+  eventLocation           String?
+  validUntil              DateTime
+  status                  ProposalStatus   @default(SENT)
+
+  // Valores e Franquia de Fotos
+  totalAmount             Decimal          @db.Decimal(10, 2)
+  includedPhotosCount     Int
+  extraPhotoUnitPrice     Decimal          @db.Decimal(10, 2)
+
+  // Regra Flexível de Pagamento Definida pelo Fotógrafo
+  entryPaymentType        EntryPaymentType @default(FULL_AMOUNT)
+  entryValueConfig        Decimal          @default(100.00) @db.Decimal(10, 2) // Se FIXED_VALUE = R$, se PERCENTAGE = %
+  calculatedEntryAmount   Decimal          @db.Decimal(10, 2) // Valor exato que o cliente paga no ato
+  remainingInstallments   Int              @default(1)        // Em quantas vezes pode pagar o restante
+  allowCreditCard         Boolean          @default(true)
+  maxCardInstallments     Int              @default(12)
+  optionalAddonsJson      String?          // Opcionais disponíveis na proposta [{ id, title, description, price }]
+  selectedAddonIdsJson    String?          // IDs de opcionais marcados pelo cliente antes da assinatura
+
+  contractTemplateId      String?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  contract                Contract?
+
+  @@index([photographerId, status])
+}
+
+model Contract {
+  id                String         @id @default(cuid())
+  proposalId        String         @unique
+  proposal          Proposal       @relation(fields: [proposalId], references: [id])
+  photographerId    String
+  photographer      Photographer   @relation(fields: [photographerId], references: [id])
+  clientId          String
+  client            Client         @relation(fields: [clientId], references: [id])
+
+  renderedContent   String         // Texto final com variáveis preenchidas
+  contentHashSha256 String         // Hash de integridade jurídica
+  signedPdfUrl      String?        // PDF final armazenado no R2
+
+  status            ContractStatus @default(PENDING_SIGNATURE)
+  signedAt          DateTime?
+  signerIp          String?
+  signerUserAgent   String?
+
+  totalAmount       Decimal        @db.Decimal(10, 2)
+  paidAmount        Decimal        @default(0.00) @db.Decimal(10, 2)
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  payments          PaymentTransaction[]
+  galleries         Gallery[]
+  expenses          EventExpense[]
+
+  @@index([photographerId, status])
+}
+
+// ==========================================
+// 4. GALERIAS (MODO A e MODO B) E FOTOS EXTRAS
+// ==========================================
+
+model Gallery {
+  id                            String        @id @default(cuid())
+  publicToken                   String        @unique @default(cuid())
+  accessPin                     String?       // Senha opcional de 4-6 dígitos para o cliente
+  photographerId                String
+  photographer                  Photographer  @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+  clientId                      String
+  client                        Client        @relation(fields: [clientId], references: [id])
+  contractId                    String?
+  contract                      Contract?     @relation(fields: [contractId], references: [id])
+
+  title                         String
+  mode                          GalleryMode   @default(PROOFING_FIRST) // Modo A ou Modo B
+  status                        GalleryStatus @default(DRAFT)
+  selectionDeadline             DateTime?
+
+  // Regras de Seleção e Upsell de Fotos Extras
+  includedPhotosLimit           Int           // Ex: 20 fotos já pagas no pacote
+  baseExtraPhotoPrice           Decimal       @db.Decimal(10, 2) // Preço base por foto extra
+  requireContractPaidToDownload Boolean       @default(true)
+  applyWatermark                Boolean       @default(true)
+
+  // Contadores Consolidados
+  totalSelectedCount            Int           @default(0)
+  extraSelectedCount            Int           @default(0)
+  extraPhotosTotalAmount        Decimal       @default(0.00) @db.Decimal(10, 2)
+  selectionSubmittedAt          DateTime?
+  deliveredAt                   DateTime?
+
+  // Editorial, Arquivamento R2 e Cache ZIP (Fase 2)
+  coverPhotoId                  String?
+  welcomeMessage                String?
+  archivedAt                    DateTime?
+  zipArchiveKey                 String?
+  zipArchiveGeneratedAt         DateTime?
+
+  createdAt                     DateTime      @default(now())
+  updatedAt                     DateTime      @updatedAt
+
+  pricingTiers                  ExtraPhotoPricingTier[]
+  photos                        GalleryPhoto[]
+  extraPhotoOrders              ExtraPhotoOrder[]
+
+  @@index([photographerId, status])
+}
+
+// Tabela de Desconto Progressivo por Quantidade de Fotos Extras
+model ExtraPhotoPricingTier {
+  id            String  @id @default(cuid())
+  galleryId     String
+  gallery       Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  minExtraCount Int     // Ex: a partir de 6 fotos extras
+  maxExtraCount Int?    // Ex: até 15 fotos extras (null = sem limite)
+  pricePerPhoto Decimal @db.Decimal(10, 2) // Ex: cai de R$ 25 para R$ 20 por unidade
+}
+
+model GalleryPhoto {
+  id                    String              @id @default(cuid())
+  galleryId             String
+  gallery               Gallery             @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  originalFilename      String              // Ex: "IMG_4821.JPG" (usado pelo fotógrafo no Lightroom)
+  fileSizeBytes         BigInt
+  width                 Int?
+  height                Int?
+
+  // Caminhos no Cloudflare R2
+  thumbUrl              String              // WebP 500px (CDN)
+  previewWatermarkUrl   String              // WebP 1600px com marca d'água (CDN)
+  originalStorageKey    String              // Chave privada da foto original subida no início
+  finalTreatedKey       String?             // Modo A: Chave privada da foto tratada subida após seleção
+
+  // Seleção do Cliente
+  selectionState        PhotoSelectionState @default(UNSELECTED)
+  clientComment         String?             // Ex: "Tirar mancha no rosto" (útil no Modo A)
+  selectedAt            DateTime?
+  isUnlockedForDownload Boolean             @default(false)
+
+  createdAt             DateTime            @default(now())
+
+  @@index([galleryId, selectionState])
+}
+
+model ExtraPhotoOrder {
+  id                 String              @id @default(cuid())
+  galleryId          String
+  gallery            Gallery             @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  extraPhotosCount   Int
+  unitPriceApplied   Decimal             @db.Decimal(10, 2)
+  totalAmount        Decimal             @db.Decimal(10, 2)
+  status             PaymentStatus       @default(PENDING)
+  photoIdsJson       String              // Array JSON dos IDs das GalleryPhoto extras inclusas neste pedido
+
+  paymentTransaction PaymentTransaction?
+  createdAt          DateTime            @default(now())
+  paidAt             DateTime?
+}
+
+// ==========================================
+// 5. FINANCEIRO, PAGAMENTOS (MULTI-GATEWAY) E SAQUES
+// ==========================================
+
+model PaymentTransaction {
+  id                    String           @id @default(cuid())
+  photographerId        String
+  photographer          Photographer     @relation(fields: [photographerId], references: [id])
+  contractId            String?
+  contract              Contract?        @relation(fields: [contractId], references: [id])
+  extraPhotoOrderId     String?          @unique
+  extraPhotoOrder       ExtraPhotoOrder? @relation(fields: [extraPhotoOrderId], references: [id])
+
+  gatewayProvider       PaymentProvider?   @default(ASAAS)
+  gatewayConnectionId   String?
+  gatewayConnection     GatewayConnection? @relation(fields: [gatewayConnectionId], references: [id], onDelete: SetNull)
+
+  origin                PaymentOrigin
+  method                PaymentMethod
+  status                PaymentStatus    @default(PENDING)
+
+  baseAmount            Decimal?         @db.Decimal(10, 2) // Valor líquido base do estúdio (sem taxas repassadas ao cliente)
+  grossAmount           Decimal          @db.Decimal(10, 2) // Valor total pago pelo cliente
+  platformSplitFee      Decimal          @default(0.00) @db.Decimal(10, 2) // Taxa da plataforma
+  gatewayFee            Decimal          @default(0.00) @db.Decimal(10, 2) // Taxa do gateway (Asaas / Mercado Pago)
+  netPhotographerAmount Decimal          @db.Decimal(10, 2) // Líquido destinado ao fotógrafo
+
+  dueDate               DateTime
+  paidAt                DateTime?
+
+  // Identificadores externos multi-gateway (Asaas e Mercado Pago)
+  externalPaymentId     String?
+  externalPreferenceId  String?
+  checkoutUrl           String?
+  asaasPaymentId        String?          @unique
+  asaasInvoiceUrl       String?
+  pixQrCodeBase64       String?
+  pixCopyPastePayload   String?
+  gatewayIdempotencyKey String           @unique @default(uuid())
+
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@unique([gatewayProvider, externalPaymentId])
+  @@index([photographerId, status])
+  @@index([gatewayConnectionId])
+}
+
+model PayoutRequest {
+  id                String       @id @default(cuid())
+  photographerId    String
+  photographer      Photographer @relation(fields: [photographerId], references: [id])
+
+  amount                Decimal      @db.Decimal(10, 2)
+  status                PayoutStatus @default(PENDING)
+  asaasTransferId       String?      @unique
+  gatewayIdempotencyKey String       @unique @default(uuid())
+  destinationPixKey     String
+  failureReason         String?
+
+  requestedAt       DateTime     @default(now())
+  completedAt       DateTime?
+}
+
+model EventExpense {
+  id             String       @id @default(cuid())
+  photographerId String
+  photographer   Photographer @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+  contractId     String?
+  contract       Contract?    @relation(fields: [contractId], references: [id], onDelete: SetNull)
+
+  description    String       // Ex: "Segundo Fotógrafo", "Impressão Álbum"
+  category       String       // STAFF, ALBUM, TRANSPORT, EQUIPMENT, OTHER
+  amount         Decimal      @db.Decimal(10, 2)
+  incurredAt     DateTime
+
+  createdAt      DateTime     @default(now())
+}
+
+// ==========================================
+// 6. LOG DE DISPAROS WHATSAPP / E-MAIL
+// ==========================================
+
+model MessageLog {
+  id             String       @id @default(cuid())
+  photographerId String
+  photographer   Photographer @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+
+  channel        String       // WHATSAPP_EVOLUTION, EMAIL
+  recipientPhone String?
+  recipientEmail String?
+  triggerEvent   String       // PROPOSAL_SENT, GALLERY_PUBLISHED, EXTRA_PHOTOS_PAID, etc.
+  contentSent    String
+  status         String       // QUEUED, SENT, DELIVERED, FAILED
+  errorMessage   String?
+  dedupKey       String?      @unique
+
+  sentAt         DateTime     @default(now())
+}
+
+model StudioNotification {
+  id             String       @id @default(cuid())
+  photographerId String
+  photographer   Photographer @relation(fields: [photographerId], references: [id], onDelete: Cascade)
+
+  category       String       // SALE, CONTRACT, PROPOSAL, GALLERY, FINANCE, SYSTEM
+  triggerEvent   String       // CONTRACT_SIGNED, CONTRACT_ENTRY_PAID, INSTALLMENT_PAID, etc.
+  title          String
+  body           String
+  href           String?
+  entityType     String?
+  entityId       String?
+  dedupKey       String?      @unique
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([photographerId, readAt, createdAt])
+  @@index([photographerId, createdAt])
+}
+
+// ==========================================
+// 7. PLATAFORMA SAAS (SUPER ADMIN & GOVERNANÇA)
+// ==========================================
+
+model PlatformAdmin {
+  id                       String          @id @default(cuid())
+  name                     String
+  email                    String          @unique
+  passwordHash             String
+  isActive                 Boolean         @default(true)
+  twoFactorEnabled         Boolean         @default(false)
+  twoFactorSecretEncrypted String?
+  lastLoginAt              DateTime?
+  createdAt                DateTime        @default(now())
+  updatedAt                DateTime        @updatedAt
+
+  auditLogs                AdminAuditLog[]
+}
+
+model SaasPlanConfig {
+  tier                      PlanTier @id
+  displayName               String
+  tagline                   String?
+  monthlyPrice              Decimal  @db.Decimal(10, 2)
+  defaultStorageGb          Int
+  defaultPlatformFeePercent Decimal  @db.Decimal(5, 2)
+  maxMonthlyGalleries       Int?
+  featuresJson              String   @default("[]")
+  isFeatured                Boolean  @default(false)
+  active                    Boolean  @default(true)
+  updatedAt                 DateTime @updatedAt
+}
+
+model PlatformConfig {
+  id                        String   @id @default("global")
+  platformName              String   @default("Enquadra")
+  allowPublicSignups        Boolean  @default(true)
+  maintenanceMode           Boolean  @default(false)
+  maintenanceMessage        String?
+  defaultPlatformFeePercent Decimal  @default(2.50) @db.Decimal(5, 2)
+  defaultStartStorageGb     Int      @default(50)
+  supportEmail              String?
+  supportWhatsapp           String?
+  updatedAt                 DateTime @updatedAt
+}
+
+model AdminAuditLog {
+  id           String         @id @default(cuid())
+  adminId      String?
+  admin        PlatformAdmin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  adminEmail   String
+  action       String
+  targetType   String
+  targetId     String?
+  summary      String
+  metadataJson String?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime       @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([targetType, targetId])
+}
+
+// ==========================================
+// 8. IDEMPOTÊNCIA E WEBHOOKS PROCESSADOS
+// ==========================================
+
+model ProcessedWebhookEvent {
+  id           String             @id @default(cuid())
+  eventKey     String             @unique
+  provider     String
+  externalId   String
+  eventType    String
+  resourceType String?
+  resourceId   String?
+  payloadHash  String
+  payloadJson  String?
+  status       WebhookEventStatus @default(RECEIVED)
+  attempts     Int                @default(1)
+  lastError    String?
+  processedAt  DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([provider, externalId])
+  @@index([resourceType, resourceId])
+  @@index([status, createdAt])
+}
+
+model ApiIdempotencyRecord {
+  id             String                  @id @default(cuid())
+  scope          String
+  idempotencyKey String
+  requestHash    String
+  status         IdempotencyRecordStatus @default(IN_PROGRESS)
+  responseStatus Int?
+  responseBody   String?
+  lockedAt       DateTime                @default(now())
+  expiresAt      DateTime
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@unique([scope, idempotencyKey])
+  @@index([expiresAt])
+}
+

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Hoje já fecho meus ensaios pelo WhatsApp com Pix direto e entrego no Drive ou WeTransfer sem custo fixo, então mudar toda minha rotina entre um ensaio e outro não me convence agora.",
+  "objection": "Mesmo dando 180 dias no plano Start em vez de 60, 30 GB enchem rápido e os arquivos em alta ainda expiram se eu não subir para o Pro ou pagar o Cofre Permanente de R$ 19,90/mês; além disso, aviso por e-mail não resolve tanto quando meus clientes só respondem no WhatsApp.",
+  "would_change_my_mind": "Ter armazenamento em alta sem expiração já incluído num plano de entrada e ver na prática que a venda de extras se paga sozinha sem me obrigar a manter o Drive em paralelo.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 55,
+  "price_too_expensive": 90
+}

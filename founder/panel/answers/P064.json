@@ -1,0 +1,13 @@
+{
+  "id": "P064",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já pago e uso outra plataforma brasileira no meu fluxo diário e não vou trocar agora porque perder os arquivos em alta após 60 dias me dá mais dor de cabeça do que economia.",
+  "objection": "Não quero perder o acesso às entregas antigas em alta resolução depois de 60 dias nem ter que pagar cofre à parte ou ficar reenviando foto quando cliente atrasado pedir de novo.",
+  "would_change_my_mind": "Manter as entregas em alta resolução disponíveis por pelo menos 1 ou 2 anos sem cobrar cofre extra e mostrar na prática quanto a venda automática de extras aumenta meu faturamento.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 159
+}

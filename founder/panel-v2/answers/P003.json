@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Para casamento e evento eu já mando meus links pelo WhatsApp sem custo fixo alto, e pagar mensalidade de R$ 29,90 a R$ 49,90 — ou mais R$ 19,90 pelo Cofre Permanente — fica bem acima do que gasto com Google One. Até o Passe Avulso de R$ 19,90 tem só 5 GB e os arquivos em alta ainda expiram em 180 dias.",
+  "objection": "Meu maior receio é o arquivo em alta expirar depois do prazo e o cliente de casamento voltar pedindo as fotos para imprimir, me obrigando a pagar mensalidade extra de Cofre Permanente ou manter tudo duplicado em outro lugar.",
+  "would_change_my_mind": "Ter uma mensalidade na faixa do Google One sem expiração dos arquivos em alta, ou um passe avulso com mais GB para casamentos sem precisar pagar cofre separado.",
+  "price_too_cheap": 9,
+  "price_cheap": 15,
+  "price_expensive": 29,
+  "price_too_expensive": 49
+}

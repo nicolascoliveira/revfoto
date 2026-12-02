@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Para quem fotografa casamentos e eventos, 50 GB no plano de R$ 59 enche rápido demais e o plano de 200 GB por R$ 119 sai bem mais caro do que os R$ 50–60 que já pago hoje somados ao Google One de R$ 14,99.",
+  "objection": "Além de achar R$ 119 salgado para ter 200 GB com arquivos em alta expirando em 60 dias, eu trabalho sozinho editando até tarde e não tenho tempo para migrar e configurar contratos, orçamentos e galerias em outra ferramenta do zero.",
+  "would_change_my_mind": "Incluir 200 GB sem expiração de alta resolução já na faixa de R$ 59 a R$ 69 por mês e ter integração direta com o Lightroom para subir a galeria sem precisar configurar tudo na mão.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 110
+}

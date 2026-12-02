@@ -1,0 +1,13 @@
+{
+  "id": "P024",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "O texto promete começar em 5 minutos, mas juntar Pix automático, contrato e avisos costuma dar trabalho de configurar e o anúncio nem mostra se a galeria tem o visual editorial que justifica meu preço.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento, modelos de contrato e WhatsApp e ainda descobrir que a apresentação no celular parece genérica para clientes de ensaio de ticket alto.",
+  "would_change_my_mind": "Testar uma galeria real no celular com estética editorial sofisticada e download imediato sem complicação, além da garantia de que Pix e avisos já funcionam sem configurar integrações externas.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 199
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P035",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já pago outro sistema hoje e, fazendo fotografia só em meio período, não vou migrar tudo se os arquivos em alta resolução expiram em 60 dias.",
+  "objection": "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias; sempre aparece cliente meses depois pedindo o link de novo e eu não quero depender de cofre pago à parte.",
+  "would_change_my_mind": "Manter os arquivos em alta disponíveis sem expirar em 60 dias já no plano de R$ 59, ou incluir armazenamento permanente sem cobrança extra.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 59,
+  "price_too_expensive": 89
+}

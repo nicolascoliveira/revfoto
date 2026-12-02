@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como fotografo em meio período e tiro cerca de R$ 36 mil por ano, meu volume de ensaios é baixo para pagar R$ 29,90 por mês por 30 GB ou R$ 19,90 por galeria quando já resolvo tudo no Google One de R$ 14,99 (200 GB), WeTransfer grátis e Pix direto.",
+  "objection": "O armazenamento em alta resolução é bem menor do que já tenho no Google One pagando menos, e o prazo de 180 dias nos planos iniciais significa que eu continuaria tendo trabalho para baixar, arquivar ou apagar galerias antigas.",
+  "would_change_my_mind": "Se houvesse uma mensalidade na faixa de R$ 15 a R$ 19 com mais espaço em alta sem expirar em 6 meses, ou se eu aumentasse meu ritmo de ensaios a ponto de vender fotos extras toda semana.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 50
+}

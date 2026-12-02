@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "No Google One eu pago R$ 14,99 por 200 GB sem prazo para vencer, enquanto aqui o Start de R$ 29,90/mês só dá 30 GB com arquivos em alta expirando em 180 dias, e o Passe Avulso de R$ 19,90 por galeria pesa rápido quando faço vários ensaios no mês. Se eu somar o Cofre de R$ 19,90 para ter mais espaço, já encosta nos R$ 50 dos concorrentes que eu evito.",
+  "objection": "Mesmo prometendo 0% de comissão da plataforma, ainda preciso conectar um gateway separado para o Pix automático e confiar que uma plataforma nova da Turma Fundadores vai manter esse link no ar para sempre, sendo que hoje eu já resolvo mandando o link direto no WhatsApp.",
+  "would_change_my_mind": "Um plano na faixa de R$ 19 a R$ 25 por mês já com pelo menos 100 GB sem expiração dos arquivos em alta, ou pacotes de galerias avulsas mais baratas por ensaio com Pix transparente sem precisar configurar gateway externo.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 55
+}

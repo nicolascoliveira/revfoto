@@ -1,0 +1,13 @@
+{
+  "id": "P058",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R$ 59 por mês é uma mensalidade fixa alta para quem compara com o Google One de R$ 14,99 ou prefere pagar avulso só quando tem ensaio. Além disso, já faço minha seleção mandando o link manualmente no WhatsApp depois de editar no Lightroom.",
+  "objection": "Tenho receio de conectar meu WhatsApp comercial principal para esses avisos automáticos por risco de queda ou bloqueio, e não quero assumir mais um boleto fixo todo mês.",
+  "would_change_my_mind": "Ter uma opção avulsa por galeria perto de R$ 19,90 sem mensalidade fixa e a garantia de que os avisos funcionam sem precisar conectar ou arriscar meu número principal do WhatsApp.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 55
+}

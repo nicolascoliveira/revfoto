@@ -1,0 +1,13 @@
+{
+  "id": "P043",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Já pago cerca de R$ 50 a R$ 60 num concorrente brasileiro e R$ 14,99 por 200 GB no Google One, então R$ 59 por só 50 GB — ou R$ 119 para ter 200 GB — não me convence a trocar todo o meu fluxo agora.",
+  "objection": "O limite de 50 GB no plano de R$ 59 parece apertado frente ao Google One, e fico com receio de os arquivos em alta serem reciclados em 60 dias e algum cliente atrasado pedir as fotos depois, além do trabalho de migrar contrato e Pix para uma plataforma nova.",
+  "would_change_my_mind": "Se o plano na faixa de R$ 59 já viesse com 200 GB (ou sem essa pressão de apagar a alta resolução em 60 dias) e eu comprovasse no teste de 14 dias que o desconto progressivo realmente faz o cliente comprar mais fotos extras.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

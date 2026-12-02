@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já pago cerca de R$ 50–60/mês em um concorrente brasileiro onde meu fluxo já roda e não vi ganho claro de receita ou economia de trabalho que justifique migrar agora. O plano Pro de R$ 49,90/mês fica na mesma faixa do que já gasto hoje e não resolve de forma evidente minha rotina de cobrar parcelas e lembrar clientes.",
+  "objection": "Trocar uma plataforma já consolidada por um sistema novo em Turma Fundadores que dispara avisos por e-mail — enquanto meus clientes no Brasil só respondem no WhatsApp — e oferece 120 GB por 365 dias a R$ 49,90/mês (ou R$ 69,80 com Cofre), quando no Google One pago R$ 14,99 por 200 GB.",
+  "would_change_my_mind": "Comprovação prática de fotógrafos vendendo mais extras no Brasil usando apenas os avisos por e-mail e o link 1-clique, além de cobrança recorrente automática de parcelas sem eu precisar ficar cobrando manualmente no WhatsApp.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

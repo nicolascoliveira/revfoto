@@ -1,0 +1,13 @@
+{
+  "id": "P030",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Pagar R$ 59 fixos todo mês pesa muito quando comparo com os R$ 14,99 do Google One ou com créditos avulsos de R$ 19,90 por trabalho. Mesmo perdendo tempo cobrando parcelas e avisando clientes no WhatsApp, fujo de mais uma mensalidade fixa.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento para o Pix, adaptando contrato e ajustando os avisos de WhatsApp, e no fim não compensar o custo mensal.",
+  "would_change_my_mind": "Ter uma opção avulsa por ensaio na faixa de R$ 20 a R$ 25 sem mensalidade fixa, ou ver funcionando em poucos minutos sem precisar configurar gateway complicado.",
+  "price_too_cheap": 10,
+  "price_cheap": 24,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

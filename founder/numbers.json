@@ -1,0 +1,50 @@
+{
+  "business": "Revelo SaaS — Cunha Ensaios & Extras (Pro R$ 49,90 c/ garantia 10%)",
+  "unit": "assinante-mês",
+  "price": 49.90,
+  "variable": [
+    {
+      "label": "Cloudflare R2 médio (30 GB efetivos × US$ 0,015 × R$ 5,90)",
+      "cost": 2.66
+    },
+    {
+      "label": "Taxa Asaas Pix recorrente (padrão pós-promo)",
+      "cost": 1.99
+    },
+    {
+      "label": "E-mail Resend + ops extras R2 (estimativa)",
+      "cost": 0.50
+    },
+    {
+      "label": "Reserva tributária estimada (~6% Simples - validar contador)",
+      "cost": 3.00
+    },
+    {
+      "label": "Provisão garantia condicional 30 dias (10% claim × R$ 49,90)",
+      "cost": 4.99
+    }
+  ],
+  "fixed_monthly": [
+    {
+      "label": "VPS Aplicação/Postgres/Redis (KVM 2 ref. ~US$ 14,99 × 5,90)",
+      "cost": 90.00
+    },
+    {
+      "label": "Domínio e backup/monitoramento (estimativa)",
+      "cost": 20.00
+    },
+    {
+      "label": "Contingência infra / ferramentas (pró-labore R$ 0 bootstrap)",
+      "cost": 40.00
+    }
+  ],
+  "startup": [
+    {
+      "label": "Domínio, setup inicial e micro-testes de validação",
+      "cost": 300.00
+    }
+  ],
+  "days_per_month": 1,
+  "plan_per_day": 52,
+  "ramp_per_day": [2, 4, 7, 10, 14, 18, 23, 28, 34, 40, 46, 52]
+}

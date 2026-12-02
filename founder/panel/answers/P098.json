@@ -1,0 +1,13 @@
+{
+  "id": "P098",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A venda automática de fotos extras com desconto progressivo e as provas leves em WebP resolveriam bem minha falta de espaço, mas o anúncio fala em avisos automáticos sem explicar como isso é enviado. Tenho muito receio de conectar meu WhatsApp comercial principal e acabar levando bloqueio ou ficando com o número instável.",
+  "objection": "Tenho receio de conectar meu WhatsApp comercial principal por risco de queda ou bloqueio, já que é por lá que fecho meus ensaios no dia a dia.",
+  "would_change_my_mind": "Deixar claro que os avisos automáticos rodam por API oficial ou número próprio do sistema, sem exigir conexão do meu WhatsApp principal nem risco de bloqueio.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

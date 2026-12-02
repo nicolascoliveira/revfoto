@@ -1,0 +1,13 @@
+{
+  "id": "P050",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "No Google One eu pago R$ 14,99 por 200 GB e resolvo orçamento, Pix direto e entrega pelo WhatsApp sem custo fixo alto. Pagar R$ 59 por mês por 50 GB recicláveis, ou R$ 119 pelos mesmos 200 GB, ainda pesa no meu orçamento.",
+  "objection": "Tenho dúvida se sair do meu fluxo manual no WhatsApp e Drive para pagar uma mensalidade fixa vai realmente se pagar com a venda de fotos extras, além de não saber se o Pix automático tem taxas do meio de pagamento.",
+  "would_change_my_mind": "Ter um plano inicial mais perto de R$ 35 por mês ou ver, nos 14 dias grátis, a venda automática de fotos extras e os avisos de cobrança pagarem a assinatura logo nos primeiros ensaios.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

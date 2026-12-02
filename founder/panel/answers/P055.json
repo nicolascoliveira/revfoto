@@ -1,0 +1,13 @@
+{
+  "id": "P055",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como fotógrafa de meio período, pagar R$ 59 todo mês pesa demais perto do Google One de R$ 14,99 ou de créditos avulsos de R$ 19,90 que só uso quando tenho ensaio. Além disso, fico com um pé atrás com esses avisos automáticos se eu tiver que ligar meu WhatsApp comercial principal.",
+  "objection": "Tenho muito receio de conectar meu WhatsApp comercial principal e correr risco de queda ou bloqueio, além de achar R$ 59 por mês caro para o meu volume de trabalhos hoje.",
+  "would_change_my_mind": "Se tivesse um plano de entrada bem mais barato ou por créditos avulsos, perto de R$ 19,90, e garantia de que os avisos automáticos não usam nem colocam em risco meu WhatsApp principal.",
+  "price_too_cheap": 10,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 55
+}

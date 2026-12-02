@@ -1,0 +1,13 @@
+{
+  "id": "P060",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como fotografo só meio período, R$ 59 fixos por mês pesam demais perto dos R$ 9,99 a R$ 14,99 do Google One ou de créditos avulsos de R$ 19,90 que só pago quando tenho trabalho.",
+  "objection": "Além da mensalidade alta para quem tem pouco volume, não quero depender de arquivos em alta que somem em 60 dias e ainda ter que pagar um cofre à parte só no plano de R$ 119 se algum cliente pedir reenvio depois.",
+  "would_change_my_mind": "Um plano avulso por galeria na faixa de R$ 19,90 ou uma mensalidade perto de R$ 20 a R$ 29 sem expirar os arquivos em alta tão rápido.",
+  "price_too_cheap": 9,
+  "price_cheap": 19,
+  "price_expensive": 35,
+  "price_too_expensive": 50
+}

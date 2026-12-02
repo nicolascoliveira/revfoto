@@ -1,0 +1,13 @@
+{
+  "id": "P054",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Hoje já resolvo tudo no WhatsApp com PDF, Pix direto e Google Drive sem gastar nada, e meus clientes já estão acostumados com isso. Mudar todo o meu fluxo agora ia me dar mais trabalho para adaptar quem já é leigo.",
+  "objection": "Tenho receio de que meus clientes não saibam usar a plataforma e continuem me mandando mensagem no WhatsApp para tirar dúvida, além de passar a pagar R$ 59 por mês e correr o risco de cliente reclamar quando os arquivos em alta forem apagados após 60 dias.",
+  "would_change_my_mind": "Ver na prática um cliente leigo conseguindo assinar, pagar foto extra no Pix e baixar tudo pelo celular sozinho, sem precisar de suporte meu, com economia real de tempo nas cobranças.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

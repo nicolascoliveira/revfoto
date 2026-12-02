@@ -1,0 +1,13 @@
+{
+  "id": "P073",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Do jeito que eu trabalho hoje no meio período, mandar orçamento em PDF no WhatsApp e entregar no Google Drive já resolve tudo de graça. Assinar R$ 59 por mês para trocar um processo que já funciona não faz sentido para o meu volume de ensaios.",
+  "objection": "Meus clientes são leigos e já estão acostumados com o Google Drive; mudar de ferramenta dá trabalho e tenho medo de eles se perderem no sistema novo e sobrar tudo para eu explicar no WhatsApp.",
+  "would_change_my_mind": "Se eu visse que qualquer cliente leigo consegue abrir, assinar e baixar pelo celular em segundos sem me pedir ajuda, e se houvesse um plano mais barato para quem faz poucos ensaios por mês.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 69
+}

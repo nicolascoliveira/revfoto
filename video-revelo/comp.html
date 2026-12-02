@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1" />
+<title>Revelo — Motion Vertical 9:16 (Monocromático Leica)</title>
+<style>
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("./assets/fonts/plus-jakarta-sans-latin-wght-italic.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: italic;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Newsreader";
+    src: url("./assets/fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Newsreader";
+    src: url("./assets/fonts/newsreader-latin-opsz-italic.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: italic;
+    font-display: block;
+  }
+
+  /* Tokens oficiais atualizados de src/app/globals.css — Monocromático Acromático (Leica / Galeria Fine-Art) */
+  :root {
+    --canvas: #F4F4F5;
+    --canvas-subtle: #FAFAFA;
+    --surface: #FFFFFF;
+    --surface-muted: #E8E8EC;
+    --border: #DEDEE3;
+    --silver: #D4D4D8;
+    --obsidian: #09090B;
+    --ink: #111114;
+    --ink-soft: #18181B;
+    --ink-secondary: #3F3F46;
+    --ink-muted: #52525B;
+    --ink-twotone: #71717A;
+    --cream: #FAFAFA;
+    --cream-muted: #D4D4D8;
+    --cream-dim: #A1A1AA;
+
+    /* Semânticos oficiais (usados com parcimônia cirúrgica) */
+    --success-bg: #ECFDF5;
+    --success-border: #A7F3D0;
+    --success-text: #065F46;
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+
+    --font-sans: "Plus Jakarta Sans", -apple-system, sans-serif;
+    --font-serif: "Newsreader", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--canvas);
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--canvas);
+    transform-origin: 540px 960px;
+  }
+
+  /* Subtle fine-art gallery paper dot matrix */
+  #paper-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0.045;
+    background-image: radial-gradient(rgba(9, 9, 11, 0.28) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    display: none;
+    will-change: transform, opacity;
+  }
+
+  /* Editorial Two-Tone Typography (Leica Fine-Art) */
+  .eyebrow {
+    font-size: 52px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink-muted);
+  }
+  .hero-word {
+    font-size: 140px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+    color: var(--ink);
+  }
+  .hero-serif {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  /* ==================== SCENE 1: MARINA INTRO ==================== */
+  #sc1 { background: var(--canvas); }
+
+  #sc1-ribbon {
+    position: absolute;
+    left: -160px;
+    bottom: 240px;
+    width: 1420px;
+    height: 390px;
+    background: #DEDEE3;
+    transform-origin: center;
+    border-radius: 60px;
+  }
+
+  #sc1-bg-blob {
+    position: absolute;
+    right: -120px;
+    bottom: 180px;
+    width: 820px;
+    height: 820px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+  }
+
+  .sc1-title-wrap {
+    position: absolute;
+    left: 84px;
+    right: 84px;
+    top: 315px;
+    text-align: center;
+  }
+
+  .sc1-prop {
+    position: absolute;
+    will-change: transform, opacity;
+  }
+
+  #sc1-marina {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    width: 790px;
+    margin-left: -395px;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 28px 42px rgba(9, 9, 11, 0.14));
+  }
+
+  #sc1-viewfinder {
+    position: absolute;
+    inset: 140px 84px 180px 84px;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* ==================== SCENE 2: FULL BLEED OBSIDIAN BRIDGE ==================== */
+  #sc2 { background: transparent; }
+  #sc2-card {
+    position: absolute;
+    background: radial-gradient(circle at 50% 48%, #24242B 0%, #16161B 58%, #0E0E12 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #sc2-inner {
+    width: 920px;
+    text-align: center;
+    transform: translateY(-20px);
+  }
+  #sc2-sub {
+    font-size: 52px;
+    font-weight: 500;
+    color: var(--cream-dim);
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    text-align: right;
+    padding-right: 48px;
+  }
+  #sc2-main {
+    font-size: 162px;
+    font-weight: 800;
+    color: var(--cream);
+    letter-spacing: -0.05em;
+    line-height: 0.94;
+  }
+
+  /* ==================== SCENE 3: CHAOS PILE (NOISY BEFORE) ==================== */
+  #sc3 { background: var(--canvas); }
+
+  #sc3-stain {
+    position: absolute;
+    width: 880px;
+    height: 880px;
+    left: 100px;
+    top: 500px;
+    border-radius: 44% 56% 52% 48% / 48% 44% 56% 52%;
+    background: var(--surface-muted);
+    opacity: 0.92;
+  }
+
+  #sc3-drive {
+    position: absolute;
+    left: 118px;
+    top: 495px;
+    width: 470px;
+    height: 410px;
+    background: #FFFFFF;
+    border: 6px solid var(--ink);
+    border-radius: 34px;
+    box-shadow: 0 28px 50px rgba(9, 9, 11, 0.14);
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .drive-tab {
+    position: absolute;
+    top: -34px;
+    left: 28px;
+    width: 190px;
+    height: 36px;
+    background: var(--surface-muted);
+    border: 6px solid var(--ink);
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+  }
+
+  #sc3-phone {
+    position: absolute;
+    right: 112px;
+    top: 545px;
+    width: 390px;
+    height: 700px;
+    background: var(--obsidian);
+    border-radius: 56px;
+    padding: 18px;
+    box-shadow: 0 36px 70px rgba(9, 9, 11, 0.24);
+  }
+  .sc3-phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #ECE5DD;
+    border-radius: 42px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .sticky {
+    position: absolute;
+    width: 340px;
+    height: 295px;
+    border-radius: 14px;
+    padding: 32px 28px;
+    box-shadow: 0 22px 44px rgba(9, 9, 11, 0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 4px solid rgba(9, 9, 11, 0.14);
+  }
+  .sticky-title {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    line-height: 1.08;
+  }
+  .sticky-sub {
+    font-size: 27px;
+    font-weight: 600;
+    color: rgba(17, 17, 20, 0.68);
+  }
+
+  /* ==================== SCENE 4: RISING CHART ==================== */
+  #sc4 { background: var(--canvas); }
+
+  #sc4-head {
+    position: absolute;
+    top: 290px;
+    left: 84px;
+    right: 84px;
+    text-align: center;
+  }
+
+  #sc4-chart {
+    position: absolute;
+    left: 110px;
+    right: 110px;
+    bottom: 430px;
+    height: 620px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 28px;
+  }
+  .chart-bar {
+    flex: 1;
+    border-radius: 24px 24px 10px 10px;
+    transform-origin: bottom center;
+  }
+
+  #sc4-silhouette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 460px;
+    pointer-events: none;
+  }
+
+  /* ==================== SCENE 5: MARINA WORRIED ==================== */
+  #sc5 { background: var(--canvas); }
+
+  #sc5-blob {
+    position: absolute;
+    width: 820px;
+    height: 820px;
+    left: 130px;
+    top: 480px;
+    border-radius: 50%;
+    background: var(--surface-muted);
+    opacity: 0.85;
+  }
+
+  #sc5-marina {
+    position: absolute;
+    bottom: -68px;
+    left: 50%;
+    width: 750px;
+    margin-left: -375px;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 28px 42px rgba(9, 9, 11, 0.14));
+    z-index: 6;
+  }
+
+  .alert-card {
+    position: absolute;
+    background: #FFFFFF;
+    border: 5px solid var(--ink);
+    border-radius: 28px;
+    padding: 22px 28px;
+    box-shadow: 0 24px 48px rgba(9, 9, 11, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 14;
+  }
+  .alert-dot {
+    position: absolute;
+    top: -22px;
+    right: -22px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--danger);
+    color: #FFFFFF;
+    font-size: 36px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 5px solid #FFFFFF;
+    box-shadow: 0 10px 22px rgba(185, 28, 28, 0.34);
+  }
+  .alert-label {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* ==================== SCENE 6: TURN / BAGUNÇA ==================== */
+  #sc6 {
+    background: var(--canvas);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #sc6-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 72px;
+  }
+  #sc6-top {
+    font-size: 54px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: -0.025em;
+    margin-bottom: 18px;
+  }
+  #sc6-big-wrap {
+    position: relative;
+    display: inline-block;
+    padding: 18px 46px 24px;
+  }
+  #sc6-slab {
+    position: absolute;
+    inset: 0;
+    background: var(--obsidian);
+    border-radius: 28px;
+    transform-origin: left center;
+  }
+  #sc6-big {
+    position: relative;
+    z-index: 2;
+    font-size: 146px;
+    font-weight: 800;
+    color: var(--cream);
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+
+  /* ==================== SCENE 7: REVELO REAL UI + 3D ORBIT ==================== */
+  #sc7 { background: var(--canvas); }
+
+  #sc7-header {
+    position: absolute;
+    top: 225px;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #sc7-orbit-stage {
+    position: absolute;
+    left: 0;
+    top: 560px;
+    width: 1080px;
+    height: 920px;
+  }
+
+  #sc7-devices {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 820px;
+    height: 540px;
+    margin-left: -410px;
+    margin-top: -270px;
+    z-index: 15;
+  }
+
+  /* MacBook frame — Exact Revelo Monochrome Leica Dashboard */
+  .macbook {
+    position: absolute;
+    left: 6px;
+    top: 26px;
+    width: 650px;
+    height: 430px;
+    background: #09090B;
+    border-radius: 28px 28px 12px 12px;
+    padding: 15px 15px 19px;
+    box-shadow: 0 36px 74px rgba(9, 9, 11, 0.24);
+    border: 3px solid #27272B;
+  }
+  .macbook-screen {
+    width: 100%;
+    height: 100%;
+    background: #F4F4F5;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .macbook-base {
+    position: absolute;
+    left: -36px;
+    bottom: -24px;
+    width: 722px;
+    height: 24px;
+    background: linear-gradient(180deg, #D4D4D8, #A1A1AA);
+    border-radius: 4px 4px 18px 18px;
+    box-shadow: 0 18px 30px rgba(9, 9, 11, 0.16);
+  }
+
+  /* Companion iPhone — Real Darkroom Mobile UI */
+  .mini-phone {
+    position: absolute;
+    right: -6px;
+    bottom: 2px;
+    width: 214px;
+    height: 406px;
+    background: #09090B;
+    border-radius: 36px;
+    padding: 10px;
+    box-shadow: 0 30px 60px rgba(9, 9, 11, 0.32);
+    border: 3px solid #27272B;
+    z-index: 18;
+  }
+  .mini-phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #FFFFFF;
+    border-radius: 27px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Orbit module pills — Crisp Leica Monochrome */
+  .orbit-pill {
+    position: absolute;
+    left: 540px;
+    top: 460px;
+    background: #FFFFFF;
+    border: 3px solid var(--border);
+    border-radius: 999px;
+    padding: 16px 34px 16px 16px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 20px 44px rgba(9, 9, 11, 0.12);
+    white-space: nowrap;
+    will-change: transform, opacity, filter;
+  }
+  .orbit-pill.active-ring {
+    background: var(--obsidian);
+    border-color: var(--obsidian);
+    box-shadow: 0 26px 58px rgba(9, 9, 11, 0.30);
+  }
+  .orbit-pill.active-ring .orbit-icon {
+    background: var(--cream);
+    color: var(--obsidian);
+  }
+  .orbit-pill.active-ring .orbit-label {
+    color: var(--cream);
+  }
+  .orbit-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .orbit-label {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.025em;
+  }
+
+  /* ==================== SCENE 8: UM SÓ LUGAR + CELULAR ==================== */
+  #sc8 { background: var(--canvas); }
+
+  #sc8-a {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 72px;
+  }
+
+  #sc8-b {
+    position: absolute;
+    inset: 0;
+  }
+  #sc8-arc {
+    position: absolute;
+    left: -140px;
+    right: -140px;
+    bottom: -240px;
+    height: 760px;
+    background: var(--obsidian);
+    border-radius: 50% 50% 0 0;
+  }
+  #sc8-phone {
+    position: absolute;
+    left: 50%;
+    bottom: -80px;
+    width: 620px;
+    height: 1120px;
+    margin-left: -310px;
+    background: var(--obsidian);
+    border-radius: 86px;
+    padding: 24px;
+    box-shadow: 0 44px 92px rgba(9, 9, 11, 0.34);
+    border: 4px solid #27272B;
+  }
+  #sc8-phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #FAFAFA;
+    border-radius: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 130px;
+    position: relative;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    width: 170px;
+    height: 44px;
+    margin-left: -85px;
+    background: var(--obsidian);
+    border-radius: 999px;
+  }
+
+  /* ==================== SCENE 9A: ORÇAMENTOS & CONTRATOS ==================== */
+  #sc9a { background: var(--canvas); }
+
+  #sc9a-wave {
+    position: absolute;
+    left: -120px;
+    right: -120px;
+    bottom: -180px;
+    height: 780px;
+    background: var(--surface-muted);
+    border-radius: 46% 54% 0 0;
+  }
+
+  #sc9a-proposal {
+    position: absolute;
+    left: 84px;
+    top: 615px;
+    width: 590px;
+    background: #FFFFFF;
+    border: 7px solid var(--ink);
+    border-radius: 40px;
+    padding: 34px;
+    box-shadow: 0 34px 70px rgba(9, 9, 11, 0.16);
+  }
+
+  #sc9a-plane {
+    position: absolute;
+    right: 88px;
+    top: 670px;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: var(--obsidian);
+    border: 7px solid var(--obsidian);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 24px 48px rgba(9, 9, 11, 0.22);
+  }
+
+  #sc9a-contract {
+    position: absolute;
+    right: 84px;
+    bottom: 220px;
+    width: 520px;
+    background: #FFFFFF;
+    border: 6px solid var(--ink);
+    border-radius: 36px;
+    padding: 34px 36px;
+    box-shadow: 0 36px 76px rgba(9, 9, 11, 0.20);
+  }
+
+  /* ==================== SCENE 9B: GALERIA WHITE-LABEL NO CELULAR ==================== */
+  #sc9b { background: var(--canvas); }
+
+  #sc9b-phone {
+    position: absolute;
+    left: 50%;
+    top: 505px;
+    width: 690px;
+    height: 1320px;
+    margin-left: -345px;
+    background: var(--obsidian);
+    border-radius: 82px;
+    padding: 22px;
+    box-shadow: 0 46px 96px rgba(9, 9, 11, 0.28);
+  }
+  #sc9b-screen {
+    width: 100%;
+    height: 100%;
+    background: #FAFAFA;
+    border-radius: 64px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .gal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 20px 22px;
+  }
+  .gal-photo {
+    position: relative;
+    height: 410px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 5px solid transparent;
+    background: #E4E4E7;
+  }
+  .gal-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gal-heart {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(9, 9, 11, 0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ==================== SCENE 9C: FULL BLEED OBSIDIAN PIX ==================== */
+  #sc9c { background: transparent; }
+  #sc9c-card {
+    position: absolute;
+    background: radial-gradient(circle at 50% 45%, #23232A 0%, #15151A 60%, #0D0D11 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ==================== SCENE 9D: ODOMETER RADAR / AGENDA ==================== */
+  #sc9d { background: var(--canvas); }
+
+  #sc9d-odo-wrap {
+    position: absolute;
+    left: 50%;
+    top: 730px;
+    width: 560px;
+    height: 310px;
+    margin-left: -280px;
+    overflow: hidden;
+    border-radius: 42px;
+    background: #FFFFFF;
+    border: 6px solid var(--ink);
+    box-shadow: 0 30px 64px rgba(9, 9, 11, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #sc9d-odo-mask {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 76%, rgba(255,255,255,0.92) 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
+  #sc9d-odo-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 224px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .odo-num {
+    height: 310px;
+    line-height: 310px;
+  }
+
+  /* ==================== SCENE 10: CHEGA / MAIS CONTROLE ==================== */
+  #sc10 { background: var(--canvas); }
+  #sc10-a {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--canvas);
+  }
+  #sc10-b {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 48%, #24242B 0%, #16161B 58%, #0E0E12 100%);
+    padding: 0 72px;
+  }
+  .kinetic-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    line-height: 1.02;
+  }
+  .kinetic-pill {
+    height: 76px;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  /* ==================== SCENE 11: OUTRO REVELO (OFICIAL P&B) ==================== */
+  #sc11 {
+    background: var(--canvas-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #sc11-lockup {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #sc11-tile {
+    width: 264px;
+    height: 264px;
+    border-radius: 56px;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 36px 80px rgba(9, 9, 11, 0.22);
+  }
+  #sc11-wordmark {
+    font-family: var(--font-serif);
+    font-size: 140px;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    line-height: 1.0;
+    margin-top: 42px;
+  }
+  #sc11-sub {
+    font-family: var(--font-sans);
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--ink-muted);
+    margin-top: 22px;
+    text-transform: uppercase;
+  }
+  #sc11-bar {
+    height: 6px;
+    width: 140px;
+    background: var(--ink);
+    border-radius: 999px;
+    margin-top: 34px;
+    transform-origin: center;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="paper-grain"></div>
+
+  <!-- ==================== SC1: MARINA + FOTOGRAFIA ==================== -->
+  <section id="sc1" class="scene">
+    <div id="sc1-bg-blob"></div>
+    <div id="sc1-ribbon"></div>
+
+    <!-- Floating photography decorative props behind Marina (Leica B&W) -->
+    <div id="sc1-prop-1" class="sc1-prop" style="left:82px; top:690px;">
+      <svg width="190" height="220" viewBox="0 0 190 220" fill="none">
+        <rect x="10" y="10" width="170" height="200" rx="22" fill="#FFFFFF" stroke="#111114" stroke-width="6"/>
+        <rect x="28" y="28" width="134" height="126" rx="12" fill="#18181B"/>
+        <circle cx="72" cy="74" r="18" fill="#FAFAFA" opacity="0.28"/>
+        <path d="M36 142 L78 96 L112 128 L134 106 L156 142 Z" fill="#FAFAFA" opacity="0.34"/>
+        <rect x="46" y="172" width="98" height="12" rx="6" fill="#D4D4D8"/>
+      </svg>
+    </div>
+    <div id="sc1-prop-2" class="sc1-prop" style="right:76px; top:650px;">
+      <svg width="176" height="176" viewBox="0 0 176 176" fill="none">
+        <circle cx="88" cy="88" r="78" fill="#FFFFFF" stroke="#111114" stroke-width="6"/>
+        <circle cx="88" cy="88" r="52" fill="#F4F4F5" stroke="#111114" stroke-width="5"/>
+        <circle cx="88" cy="88" r="24" fill="#111114"/>
+        <circle cx="99" cy="77" r="7" fill="#FAFAFA"/>
+      </svg>
+    </div>
+    <div id="sc1-prop-3" class="sc1-prop" style="left:134px; top:965px;">
+      <svg width="106" height="106" viewBox="0 0 106 106" fill="none">
+        <path d="M53 8 L64 42 L98 53 L64 64 L53 98 L42 64 L8 53 L42 42 Z" fill="#111114" stroke="#FAFAFA" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Headline Phase A -->
+    <div id="sc1-head-a" class="sc1-title-wrap">
+      <div id="sc1-essa" class="eyebrow">Essa é a</div>
+      <div id="sc1-marina-txt" class="hero-word" style="margin-top:8px;">Marina</div>
+      <div id="sc1-underline" style="height:10px; width:360px; background:var(--ink); border-radius:99px; margin:20px auto 0; transform-origin:left center;"></div>
+    </div>
+
+    <!-- Headline Phase B -->
+    <div id="sc1-head-b" class="sc1-title-wrap">
+      <div id="sc1-fot-sub" class="eyebrow">Fotografia &amp;</div>
+      <div id="sc1-fot-main" class="hero-word" style="margin-top:8px;">Ensaios</div>
+    </div>
+
+    <img id="sc1-marina" src="./assets/marina-happy.png" alt="Marina fotógrafa" />
+
+    <!-- Subtle Leica camera viewfinder flash on shutter -->
+    <svg id="sc1-viewfinder" viewBox="0 0 912 1600" fill="none">
+      <path d="M4 90 V4 H90 M822 4 H908 V90 M908 1510 V1596 H822 M90 1596 H4 V1510" stroke="#111114" stroke-width="8" stroke-linecap="square"/>
+      <circle cx="456" cy="800" r="34" stroke="#111114" stroke-width="5"/>
+      <line x1="456" y1="744" x2="456" y2="762" stroke="#111114" stroke-width="5"/>
+      <line x1="456" y1="838" x2="456" y2="856" stroke="#111114" stroke-width="5"/>
+    </svg>
+  </section>
+
+  <!-- ==================== SC2: FULL BLEED OBSIDIAN BRIDGE ==================== -->
+  <section id="sc2" class="scene">
+    <div id="sc2-card">
+      <div id="sc2-inner">
+        <div id="sc2-sub">Mas organiza</div>
+        <div id="sc2-main">Tudo em</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC3: O CAOS ATUAL ==================== -->
+  <section id="sc3" class="scene">
+    <div id="sc3-stain"></div>
+
+    <!-- Google Drive / Folder -->
+    <div id="sc3-drive">
+      <div class="drive-tab"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="font-size:40px; font-weight:800; letter-spacing:-0.03em; color:var(--ink);">Pastas Drive</div>
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <path d="M22 10 L42 10 L58 38 L38 38 Z" fill="#FBBC04" stroke="#111114" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M6 38 L22 10 L32 28 L16 54 Z" fill="#34A853" stroke="#111114" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M16 54 L26 38 L58 38 L48 54 Z" fill="#4285F4" stroke="#111114" stroke-width="3.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="background:#F4F4F5; border-radius:14px; padding:14px 18px; font-size:26px; font-weight:600; color:#52525B;">📁 Ensaio_FINAL_v3_ok</div>
+        <div style="background:#F4F4F5; border-radius:14px; padding:14px 18px; font-size:26px; font-weight:600; color:#52525B;">📁 Casamento_selecao_2</div>
+        <div style="background:#FEF2F2; border-radius:14px; padding:14px 18px; font-size:25px; font-weight:700; color:#991B1B;">⚠ Armazenamento 98%</div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Phone -->
+    <div id="sc3-phone">
+      <div class="sc3-phone-screen">
+        <div style="background:#075E54; padding:44px 26px 24px; color:#FFFFFF; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:32px; font-weight:700;">WhatsApp</div>
+          <div style="background:#25D366; color:#09090B; font-size:24px; font-weight:800; padding:6px 16px; border-radius:99px;">47 novas</div>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:24px;">
+          <svg width="136" height="136" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="54" fill="#25D366" stroke="#111114" stroke-width="5"/>
+            <path d="M40 42 C40 42 46 38 50 45 L53 52 C54 55 51 58 49 60 C52 66 57 71 63 74 C65 72 68 69 71 70 L78 73 C84 77 80 84 74 86 C62 89 36 65 37 50 C37 46 39 43 40 42 Z" fill="#FFFFFF"/>
+          </svg>
+          <div style="background:#FFFFFF; border-radius:18px; padding:16px 20px; width:100%; font-size:24px; font-weight:600; color:#18181B; box-shadow:0 6px 14px rgba(0,0,0,0.06);">
+            "Oi, quais fotos eu escolhi mesmo?"
+          </div>
+          <div style="background:#DCF8C6; border-radius:18px; padding:16px 20px; width:100%; font-size:24px; font-weight:600; color:#111114; box-shadow:0 6px 14px rgba(0,0,0,0.06);">
+            "Manda o Pix de novo por favor..."
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Notes (visual clutter BEFORE Revelo brings calm B&W order!) -->
+    <div id="sc3-note1" class="sticky" style="left:96px; top:885px; background:#FDE68A;">
+      <div class="sticky-title">Planilhas</div>
+      <div class="sticky-sub">• Clientes soltos<br/>• Datas no papel</div>
+    </div>
+    <div id="sc3-note2" class="sticky" style="right:96px; top:1110px; background:#BAE6FD;">
+      <div class="sticky-title">Fotos Extras</div>
+      <div class="sticky-sub">IMG_0452, 0489...<br/>anotado no chat</div>
+    </div>
+    <div id="sc3-note3" class="sticky" style="left:255px; top:1195px; background:#FECDD3;">
+      <div class="sticky-title">Cobranças</div>
+      <div class="sticky-sub">Sinal pendente?<br/>Pix manual...</div>
+    </div>
+
+    <!-- Hand-drawn curved chaos arrow -->
+    <svg id="sc3-arrow-svg" style="position:absolute; left:190px; top:1460px;" width="540" height="230" viewBox="0 0 540 230" fill="none">
+      <path id="sc3-arrow-path" d="M470 50 C390 195, 160 215, 70 95" stroke="#111114" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path id="sc3-arrow-head" d="M48 136 L68 88 L118 106" stroke="#111114" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+  </section>
+
+  <!-- ==================== SC4: QUANTO + A AGENDA ENCHE ==================== -->
+  <section id="sc4" class="scene">
+    <div id="sc4-head">
+      <div id="sc4-sub" class="eyebrow">Quanto <span style="color:var(--ink); font-weight:800;">+</span> a</div>
+      <div id="sc4-main" class="hero-word" style="margin-top:8px;">Agenda</div>
+      <div id="sc4-pill" style="display:inline-block; margin-top:20px; background:var(--obsidian); color:var(--cream); font-size:46px; font-weight:700; padding:12px 44px; border-radius:999px; letter-spacing:-0.02em;">enche</div>
+    </div>
+
+    <!-- Rising Monochrome Editorial Bars -->
+    <div id="sc4-chart">
+      <div id="sc4-b1" class="chart-bar" style="height:170px; background:#D4D4D8;"></div>
+      <div id="sc4-b2" class="chart-bar" style="height:260px; background:#A1A1AA;"></div>
+      <div id="sc4-b3" class="chart-bar" style="height:365px; background:#71717A;"></div>
+      <div id="sc4-b4" class="chart-bar" style="height:475px; background:#3F3F46;"></div>
+      <div id="sc4-b5" class="chart-bar" style="height:590px; background:#111114;"></div>
+    </div>
+
+    <!-- Rising trend arrow over bars -->
+    <svg style="position:absolute; left:80px; bottom:560px;" width="920" height="580" viewBox="0 0 920 580" fill="none">
+      <path id="sc4-trend" d="M60 470 Q360 390 790 76" stroke="#111114" stroke-width="16" stroke-linecap="round"/>
+      <path id="sc4-trend-head" d="M726 70 L802 68 L792 144" stroke="#111114" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- Subtle monochrome tonal waves at bottom -->
+    <svg id="sc4-silhouette" viewBox="0 0 1080 460" fill="none" preserveAspectRatio="none">
+      <path d="M0 160 Q270 70 540 140 T1080 100 L1080 460 L0 460 Z" fill="#E8E8EC"/>
+      <path d="M0 260 Q360 190 720 250 T1080 220 L1080 460 L0 460 Z" fill="#DEDEE3"/>
+    </svg>
+  </section>
+
+  <!-- ==================== SC5: MARINA SOBRECARGA ==================== -->
+  <section id="sc5" class="scene">
+    <div id="sc5-blob"></div>
+
+    <!-- 4 Floating Alert Cards -->
+    <div id="sc5-a1" class="alert-card" style="right:58px; top:275px;">
+      <div class="alert-dot">!</div>
+      <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+        <rect x="4" y="10" width="40" height="28" rx="6" fill="#F4F4F5" stroke="#111114" stroke-width="3.5"/>
+        <line x1="4" y1="20" x2="44" y2="20" stroke="#111114" stroke-width="3.5"/>
+        <rect x="10" y="27" width="12" height="5" rx="2" fill="#111114"/>
+      </svg>
+      <div class="alert-label">Sinal Pix</div>
+    </div>
+
+    <div id="sc5-a2" class="alert-card" style="left:46px; top:485px;">
+      <div class="alert-dot">?</div>
+      <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="6" width="36" height="36" rx="7" fill="#F4F4F5" stroke="#111114" stroke-width="3.5"/>
+        <circle cx="18" cy="18" r="4" fill="#111114"/>
+        <path d="M8 36 L20 24 L29 33 L35 27 L41 36" stroke="#111114" stroke-width="3.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="alert-label">Escolha IMG</div>
+    </div>
+
+    <div id="sc5-a3" class="alert-card" style="left:64px; top:235px;">
+      <div class="alert-dot">!</div>
+      <svg width="50" height="50" viewBox="0 0 48 48" fill="none">
+        <rect x="6" y="10" width="36" height="32" rx="6" fill="#F4F4F5" stroke="#111114" stroke-width="3.5"/>
+        <line x1="6" y1="20" x2="42" y2="20" stroke="#111114" stroke-width="3.5"/>
+        <line x1="16" y1="5" x2="16" y2="14" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="32" y1="5" x2="32" y2="14" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="alert-label">Agenda</div>
+    </div>
+
+    <div id="sc5-a4" class="alert-card" style="right:42px; top:525px;">
+      <div class="alert-dot">!</div>
+      <svg width="50" height="50" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="18" fill="#FEF2F2" stroke="#111114" stroke-width="3.5"/>
+        <path d="M24 14 V24 L31 28" stroke="#111114" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div class="alert-label">Prazo Edição</div>
+    </div>
+
+    <img id="sc5-marina" src="./assets/marina-worried.png" alt="Marina sobrecarregada" />
+  </section>
+
+  <!-- ==================== SC6: PRA ACABAR COM ESSA BAGUNÇA ==================== -->
+  <section id="sc6" class="scene">
+    <div id="sc6-wrap">
+      <div id="sc6-top">Pra acabar com essa</div>
+      <div id="sc6-big-wrap">
+        <div id="sc6-slab"></div>
+        <div id="sc6-big">BAGUNÇA</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC7: REVELO REAL UI + 3D ORBIT ==================== -->
+  <section id="sc7" class="scene">
+    <div id="sc7-header">
+      <div style="font-size:38px; font-weight:500; color:var(--ink-muted); letter-spacing:-0.02em;">Existe o</div>
+      <div style="display:flex; align-items:center; gap:20px;">
+        <div style="width:76px; height:76px; border-radius:20px; background:var(--ink); display:flex; align-items:center; justify-content:center;">
+          <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+            <path d="M8.5 20.5V8.5H20.5M43.5 8.5H55.5V20.5M55.5 43.5V55.5H43.5M20.5 55.5H8.5V43.5" stroke="#FAFAFA" stroke-width="4.5" stroke-linecap="square"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M20 18H34C39.6 18 43.4 21.4 43.4 26.2C43.4 30.2 40.7 33.1 36.6 34L44.2 46H39.4L32.1 34.4H24.2V46H20V18ZM24.2 21.8V30.6H33.7C37 30.6 39.1 28.9 39.1 26.2C39.1 23.5 37 21.8 33.7 21.8H24.2Z" fill="#FAFAFA"/>
+            <circle cx="32.4" cy="26.2" r="2.6" fill="#FAFAFA"/>
+          </svg>
+        </div>
+        <div style="font-family:var(--font-serif); font-size:86px; font-weight:500; letter-spacing:-0.03em; color:var(--ink); line-height:1;">Revelo</div>
+      </div>
+    </div>
+
+    <div id="sc7-orbit-stage">
+      <!-- Center Devices (Exact Monochrome Leica Revelo Dashboard from src/app/(dashboard)/dashboard/page.tsx) -->
+      <div id="sc7-devices">
+        <div class="macbook">
+          <div class="macbook-screen">
+            <!-- Top bar -->
+            <div style="height:44px; background:#FFFFFF; border-bottom:1px solid #DEDEE3; display:flex; align-items:center; justify-content:space-between; padding:0 18px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:18px; height:18px; border-radius:5px; background:#111114; color:#FAFAFA; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:800;">R</span>
+                <span style="font-family:var(--font-serif); font-size:20px; font-weight:500; color:#111114;">Revelo</span>
+              </div>
+              <div style="font-size:13px; font-weight:600; color:#52525B;">Estúdio Marina Foto</div>
+            </div>
+            <!-- Dashboard body -->
+            <div style="flex:1; display:flex; padding:14px; gap:14px; background:#F4F4F5;">
+              <!-- Real DASHBOARD_NAV_ITEMS Sidebar -->
+              <div style="width:132px; display:flex; flex-direction:column; gap:6px; background:#FAFAFA; border:1px solid #E8E8EC; border-radius:14px; padding:8px;">
+                <div style="background:#FFFFFF; border:1px solid #DEDEE3; color:#111114; font-size:13px; font-weight:700; padding:6px 10px; border-radius:99px; display:flex; align-items:center; gap:6px;">
+                  <span style="width:8px; height:8px; border-radius:50%; background:#111114;"></span>Visão Geral
+                </div>
+                <div style="color:#52525B; font-size:13px; font-weight:500; padding:5px 10px;">Agenda</div>
+                <div style="color:#52525B; font-size:13px; font-weight:500; padding:5px 10px;">Clientes</div>
+                <div style="color:#52525B; font-size:13px; font-weight:500; padding:5px 10px;">Orçamentos</div>
+                <div style="color:#52525B; font-size:13px; font-weight:500; padding:5px 10px;">Contratos</div>
+                <div style="color:#52525B; font-size:13px; font-weight:500; padding:5px 10px;">Galerias</div>
+                <div style="color:#52525B; font-size:13px; font-weight:500; padding:5px 10px;">Financeiro</div>
+              </div>
+              <!-- Main cards (Real Dark Obsidian Hero KPI + White Extra Photos KPI) -->
+              <div style="flex:1; display:flex; flex-direction:column; gap:12px; padding-right:34px;">
+                <div style="display:flex; gap:10px;">
+                  <div style="flex:1.1; background:#141417; border-radius:16px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:600; color:#D4D4D8;">Faturamento no mês</div>
+                    <div style="font-family:var(--font-serif); font-size:25px; font-weight:500; color:#FAFAFA; letter-spacing:-0.02em; margin-top:4px;">R$ 14.850</div>
+                  </div>
+                  <div style="flex:1; background:#FFFFFF; border:1px solid #DEDEE3; border-radius:16px; padding:12px 14px;">
+                    <div style="font-size:11px; font-weight:600; color:#52525B;">Fotos extras</div>
+                    <div style="font-family:var(--font-serif); font-size:24px; font-weight:500; color:#111114; margin-top:4px;">+R$ 3.420</div>
+                  </div>
+                </div>
+                <div style="flex:1; background:#FFFFFF; border:1px solid #DEDEE3; border-radius:16px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div style="font-size:13px; font-weight:700; color:#111114;">Faturamento · Ensaios &amp; Fotos Extras</div>
+                  <div style="display:flex; align-items:flex-end; gap:10px; height:120px; padding-top:8px;">
+                    <div style="flex:1; height:42%; background:#E4E4E7; border-radius:6px;"></div>
+                    <div style="flex:1; height:58%; background:#D4D4D8; border-radius:6px;"></div>
+                    <div style="flex:1; height:52%; background:#A1A1AA; border-radius:6px;"></div>
+                    <div style="flex:1; height:76%; background:#52525B; border-radius:6px;"></div>
+                    <div style="flex:1; height:68%; background:#3F3F46; border-radius:6px;"></div>
+                    <div style="flex:1; height:96%; background:#111114; border-radius:6px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="macbook-base"></div>
+        </div>
+
+        <!-- Companion Phone -->
+        <div class="mini-phone">
+          <div class="mini-phone-screen">
+            <div style="background:#09090B; color:#FAFAFA; padding:26px 14px 14px;">
+              <div style="font-size:11px; color:#A1A1AA; font-weight:700; letter-spacing:0.06em;">PIX RECEBIDO</div>
+              <div style="font-family:var(--font-serif); font-size:25px; font-weight:500; margin-top:2px;">+ R$ 450,00</div>
+            </div>
+            <div style="padding:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1;">
+              <img src="./assets/photos/maternity-01.jpg" style="width:100%; height:118px; object-fit:cover; border-radius:10px;" />
+              <img src="./assets/photos/wedding-02.jpg" style="width:100%; height:118px; object-fit:cover; border-radius:10px;" />
+              <img src="./assets/photos/portrait-03.jpg" style="width:100%; height:118px; object-fit:cover; border-radius:10px;" />
+              <img src="./assets/photos/newborn-04.jpg" style="width:100%; height:118px; object-fit:cover; border-radius:10px;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Orbiting Module Cards -->
+      <div id="orb-0" class="orbit-pill">
+        <div class="orbit-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        </div>
+        <span class="orbit-label">Orçamentos</span>
+      </div>
+
+      <div id="orb-1" class="orbit-pill">
+        <div class="orbit-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <span class="orbit-label">Contratos</span>
+      </div>
+
+      <div id="orb-2" class="orbit-pill">
+        <div class="orbit-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <span class="orbit-label">Galerias</span>
+      </div>
+
+      <div id="orb-3" class="orbit-pill">
+        <div class="orbit-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <span class="orbit-label">Fotos Extras</span>
+      </div>
+
+      <div id="orb-4" class="orbit-pill">
+        <div class="orbit-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <span class="orbit-label">Agenda</span>
+      </div>
+
+      <div id="orb-5" class="orbit-pill">
+        <div class="orbit-icon">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <span class="orbit-label">Financeiro</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC8: UM SÓ LUGAR -> DIRETO PELO CELULAR ==================== -->
+  <section id="sc8" class="scene">
+    <div id="sc8-a">
+      <div id="sc8-a-sub" style="font-size:52px; font-weight:500; color:var(--ink-muted); letter-spacing:-0.02em;">Tudo organizado em</div>
+      <div id="sc8-a-main" style="font-size:112px; font-weight:800; color:var(--ink); letter-spacing:-0.045em; line-height:1.02; margin-top:12px;">UM SÓ LUGAR</div>
+      <div id="sc8-a-bar" style="height:10px; width:560px; background:var(--ink); border-radius:99px; margin-top:24px; transform-origin:left center;"></div>
+    </div>
+
+    <div id="sc8-b">
+      <div id="sc8-arc"></div>
+      <div id="sc8-b-head" style="position:absolute; top:270px; left:84px; right:84px; text-align:center;">
+        <div class="eyebrow">Direto pelo</div>
+        <div class="hero-word" style="margin-top:8px;">Celular</div>
+      </div>
+      <div id="sc8-phone">
+        <div id="sc8-phone-screen">
+          <div class="dynamic-island"></div>
+          <div id="sc8-app-icon" style="width:210px; height:210px; border-radius:48px; background:var(--ink); display:flex; align-items:center; justify-content:center; box-shadow:0 24px 50px rgba(9,9,11,0.22);">
+            <svg width="128" height="128" viewBox="0 0 64 64" fill="none">
+              <path d="M8.5 20.5V8.5H20.5M43.5 8.5H55.5V20.5M55.5 43.5V55.5H43.5M20.5 55.5H8.5V43.5" stroke="#FAFAFA" stroke-width="4.2" stroke-linecap="square"/>
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M20 18H34C39.6 18 43.4 21.4 43.4 26.2C43.4 30.2 40.7 33.1 36.6 34L44.2 46H39.4L32.1 34.4H24.2V46H20V18ZM24.2 21.8V30.6H33.7C37 30.6 39.1 28.9 39.1 26.2C39.1 23.5 37 21.8 33.7 21.8H24.2Z" fill="#FAFAFA"/>
+              <circle cx="32.4" cy="26.2" r="2.5" fill="#FAFAFA"/>
+            </svg>
+          </div>
+          <div style="font-family:var(--font-serif); font-size:98px; font-weight:500; color:var(--ink); letter-spacing:-0.03em; margin-top:30px;">Revelo</div>
+          <div style="font-size:28px; font-weight:500; color:var(--ink-muted); margin-top:8px;">Seu estúdio no bolso</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC9A: ORÇAMENTOS & CONTRATOS ==================== -->
+  <section id="sc9a" class="scene">
+    <div id="sc9a-wave"></div>
+    <div id="sc9a-head" style="position:absolute; top:250px; left:84px; right:84px; text-align:center;">
+      <div class="eyebrow">Orçamentos &amp;</div>
+      <div class="hero-word" style="font-size:126px; margin-top:8px;">Contratos</div>
+    </div>
+
+    <!-- Proposal Card -->
+    <div id="sc9a-proposal">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+        <div style="font-family:var(--font-serif); font-size:40px; font-weight:500; color:var(--ink); letter-spacing:-0.02em;">Orçamento</div>
+        <div style="background:var(--surface-muted); color:var(--ink); font-size:23px; font-weight:700; padding:8px 20px; border-radius:99px;">Entrada 30% · Pix</div>
+      </div>
+      <img src="./assets/photos/maternity-01.jpg" style="width:100%; height:290px; object-fit:cover; border-radius:22px; display:block;" />
+      <div style="margin-top:24px; display:flex; align-items:baseline; justify-content:space-between;">
+        <div>
+          <div style="font-size:32px; font-weight:800; color:var(--ink);">Ensaio Gestante</div>
+          <div style="font-size:25px; font-weight:500; color:var(--ink-muted); margin-top:4px;">20 fotos inclusas · + extras</div>
+        </div>
+        <div style="font-family:var(--font-serif); font-size:42px; font-weight:600; color:var(--ink);">R$ 1.490</div>
+      </div>
+    </div>
+
+    <!-- Paper Plane Send Badge -->
+    <div id="sc9a-plane">
+      <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2" fill="#FAFAFA"/>
+      </svg>
+    </div>
+
+    <!-- Contract + Live Drawing Signature -->
+    <div id="sc9a-contract">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:22px;">
+        <div style="font-size:34px; font-weight:800; color:var(--ink);">Contrato Digital</div>
+        <div style="font-size:22px; font-weight:700; color:var(--ink-muted);">SHA-256</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:26px;">
+        <div style="height:14px; width:100%; background:#E8E8EC; border-radius:99px;"></div>
+        <div style="height:14px; width:86%; background:#E8E8EC; border-radius:99px;"></div>
+        <div style="height:14px; width:68%; background:#E8E8EC; border-radius:99px;"></div>
+      </div>
+      <!-- Animated Handwritten Signature -->
+      <div style="background:#FAFAFA; border:2px dashed #D4D4D8; border-radius:20px; padding:14px 20px; margin-bottom:22px;">
+        <svg width="380" height="96" viewBox="0 0 380 96" fill="none">
+          <path id="sc9a-sig" d="M22 68 C42 20, 74 16, 78 58 C82 82, 108 26, 134 52 C152 70, 178 24, 198 54 C216 78, 250 32, 286 52 C314 66, 336 44, 358 48" stroke="#111114" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <div id="sc9a-btn" style="background:var(--obsidian); color:var(--cream); text-align:center; font-size:34px; font-weight:700; padding:20px; border-radius:999px; letter-spacing:-0.02em;">
+        Assinar contrato
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC9B: GALERIA WHITE-LABEL NO CELULAR ==================== -->
+  <section id="sc9b" class="scene">
+    <div id="sc9b-head" style="position:absolute; top:220px; left:84px; right:84px; text-align:center;">
+      <div class="eyebrow">Entregue sua</div>
+      <div class="hero-word" style="margin-top:8px;">Galeria</div>
+    </div>
+
+    <div id="sc9b-phone">
+      <div id="sc9b-screen">
+        <!-- Real White-Label Header from src/app/g/[galleryToken]/page.tsx -->
+        <div style="padding:36px 28px 18px; background:#FFFFFF; border-bottom:1px solid #DEDEE3; display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-family:var(--font-serif); font-size:34px; font-weight:500; color:var(--ink);">Estúdio Marina</div>
+            <div style="font-size:21px; font-weight:500; color:var(--ink-muted);">Galeria Privada de Provas</div>
+          </div>
+          <div style="background:var(--surface-muted); color:var(--ink); font-size:21px; font-weight:700; padding:8px 18px; border-radius:99px;">Modo Prova</div>
+        </div>
+
+        <div class="gal-grid">
+          <div id="gal-p1" class="gal-photo">
+            <img src="./assets/photos/maternity-01.jpg" />
+            <div id="gal-h1" class="gal-heart">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+          </div>
+          <div id="gal-p2" class="gal-photo">
+            <img src="./assets/photos/wedding-02.jpg" />
+            <div id="gal-h2" class="gal-heart">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+          </div>
+          <div id="gal-p3" class="gal-photo">
+            <img src="./assets/photos/portrait-03.jpg" />
+            <div id="gal-h3" class="gal-heart">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+          </div>
+          <div id="gal-p4" class="gal-photo">
+            <img src="./assets/photos/newborn-04.jpg" />
+            <div id="gal-h4" class="gal-heart">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real Darkroom Bottom Selection Bar (.gallery-bottom-bar: #09090B + #FAFAFA button!) -->
+        <div id="gal-bar" style="position:absolute; left:22px; right:22px; bottom:32px; background:var(--obsidian); color:#FAFAFA; border-radius:28px; padding:22px 26px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 22px 44px rgba(9,9,11,0.36);">
+          <div>
+            <div id="gal-count" style="font-size:30px; font-weight:800;">20 / 20 fotos</div>
+            <div style="font-size:21px; color:#A1A1AA; font-weight:500;">Inclusas no pacote</div>
+          </div>
+          <div id="gal-extra-pill" style="background:#FAFAFA; color:#09090B; font-size:26px; font-weight:800; padding:14px 24px; border-radius:999px;">+6 extras</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC9C: FULL BLEED OBSIDIAN PIX AUTOMÁTICO ==================== -->
+  <section id="sc9c" class="scene">
+    <div id="sc9c-card">
+      <div style="text-align:center; padding:0 72px;">
+        <div id="sc9c-sub" style="font-size:52px; font-weight:500; color:var(--cream-dim); letter-spacing:-0.02em;">Venda fotos extras no</div>
+        <div id="sc9c-main" style="font-size:132px; font-weight:800; color:var(--cream); letter-spacing:-0.048em; line-height:0.96; margin-top:14px;">Pix<br/>Automático</div>
+
+        <!-- Instant Pix Confirmed Card (Exact Revelo semantic success accent) -->
+        <div id="sc9c-toast" style="margin:58px auto 0; max-width:790px; background:#FFFFFF; border:2px solid #27272D; border-radius:36px; padding:34px 40px; box-shadow:0 34px 72px rgba(0,0,0,0.45); display:flex; align-items:center; gap:28px; text-align:left;">
+          <div style="width:92px; height:92px; border-radius:50%; background:var(--success-bg); border:3px solid var(--success-border); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#065F46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <div style="font-size:23px; font-weight:700; color:var(--success-text); text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">Pix confirmado · Repasse direto</div>
+            <div style="font-family:var(--font-serif); font-size:54px; font-weight:500; color:var(--ink); letter-spacing:-0.025em; margin-top:2px;">+ R$ 150,00</div>
+            <div style="font-size:25px; font-weight:500; color:var(--ink-muted); margin-top:2px;">6 fotos extras liberadas na hora</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC9D: ODOMETER RADAR / AGENDA EM CADA DIA ==================== -->
+  <section id="sc9d" class="scene">
+    <div id="sc9d-head" style="position:absolute; top:275px; left:84px; right:84px; text-align:center;">
+      <div class="eyebrow">Veja o que precisa</div>
+      <div style="position:relative; display:inline-block; margin-top:6px;">
+        <div class="hero-word" style="font-size:116px;">Acontecer</div>
+        <!-- Animated peeking eyes (signature reference homage!) -->
+        <svg id="sc9d-eyes" style="position:absolute; right:-48px; top:-42px;" width="104" height="68" viewBox="0 0 104 68" fill="none">
+          <ellipse cx="28" cy="34" rx="22" ry="27" fill="#FFFFFF" stroke="#111114" stroke-width="5"/>
+          <ellipse cx="74" cy="34" rx="22" ry="27" fill="#FFFFFF" stroke="#111114" stroke-width="5"/>
+          <circle id="eye-p1" cx="28" cy="40" r="10" fill="#111114"/>
+          <circle id="eye-p2" cx="74" cy="40" r="10" fill="#111114"/>
+          <circle cx="32" cy="36" r="3" fill="#FFFFFF"/>
+          <circle cx="78" cy="36" r="3" fill="#FFFFFF"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Giant Vertical Rolling Odometer -->
+    <div id="sc9d-odo-wrap">
+      <div id="sc9d-odo-mask"></div>
+      <div id="sc9d-odo-strip">
+        <div class="odo-num">07</div>
+        <div class="odo-num">08</div>
+        <div class="odo-num">09</div>
+        <div class="odo-num">11</div>
+        <div class="odo-num">13</div>
+        <div class="odo-num">15</div>
+        <div class="odo-num">17</div>
+        <div class="odo-num">18</div>
+        <div class="odo-num">19</div>
+      </div>
+    </div>
+
+    <!-- Real "Radar dos Próximos 7 Dias" pill under counter -->
+    <div id="sc9d-agenda-pill" style="position:absolute; left:120px; right:120px; top:1080px; background:#FFFFFF; border:3px solid var(--border); border-radius:26px; padding:22px 30px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 16px 36px rgba(9,9,11,0.08);">
+      <div style="font-size:29px; font-weight:700; color:var(--ink);">Radar · 14h Ensaio Gestante</div>
+      <div style="background:var(--obsidian); color:var(--cream); font-size:23px; font-weight:700; padding:8px 20px; border-radius:99px;">Confirmado</div>
+    </div>
+
+    <!-- Hand-drawn curved loop arrow -->
+    <svg style="position:absolute; right:116px; top:1190px;" width="180" height="280" viewBox="0 0 180 280" fill="none">
+      <path id="sc9d-loop" d="M72 16 C150 66, 152 150, 96 168 C52 182, 34 142, 68 126 C110 106, 146 184, 78 248" stroke="#111114" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+      <path id="sc9d-loop-head" d="M62 214 L74 252 L114 242" stroke="#111114" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+
+    <div id="sc9d-bottom" style="position:absolute; left:84px; right:84px; bottom:280px; text-align:center;">
+      <div class="eyebrow">Em cada</div>
+      <div class="hero-word" style="font-size:148px; margin-top:6px;">DIA</div>
+    </div>
+  </section>
+
+  <!-- ==================== SC10: CHEGA DE IMPROVISO -> MAIS CONTROLE ==================== -->
+  <section id="sc10" class="scene">
+    <div id="sc10-a">
+      <div id="sc10-a-sub" style="font-size:56px; font-weight:500; color:var(--ink-muted); letter-spacing:-0.02em;">Chega de</div>
+      <div id="sc10-a-main" style="font-size:134px; font-weight:800; color:var(--ink); letter-spacing:-0.045em; line-height:1.0; margin-top:10px;">Improviso</div>
+      <div id="sc10-strike" style="height:10px; width:640px; background:var(--ink); border-radius:99px; margin-top:22px; transform-origin:left center;"></div>
+    </div>
+
+    <div id="sc10-b">
+      <div id="sc10-b-sub" style="font-size:48px; font-weight:500; color:var(--cream-dim); letter-spacing:-0.02em; margin-bottom:24px;">Mais controle pro seu</div>
+      <div class="kinetic-row">
+        <span id="sc10-w1" style="font-size:128px; font-weight:800; color:#FFFFFF; letter-spacing:-0.045em;">Estúdio</span>
+        <span id="sc10-p1" class="kinetic-pill" style="border:8px solid #FAFAFA; width:170px;"></span>
+      </div>
+      <div class="kinetic-row" style="margin-top:16px;">
+        <span id="sc10-p2" class="kinetic-pill" style="background:#FAFAFA; width:170px;"></span>
+        <span id="sc10-w2" style="font-size:128px; font-weight:800; color:#FAFAFA; letter-spacing:-0.045em;">Crescer</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SC11: ENCERRAMENTO REVELO (OFICIAL P&B) ==================== -->
+  <section id="sc11" class="scene">
+    <!-- Subtle architectural viewfinder framing at margins -->
+    <svg id="sc11-frame" style="position:absolute; inset:90px 76px; width:928px; height:1740px; pointer-events:none;" viewBox="0 0 928 1740" fill="none">
+      <path d="M2 54 V2 H54 M874 2 H926 V54 M926 1686 V1738 H874 M54 1738 H2 V1686" stroke="#111114" stroke-opacity="0.18" stroke-width="5"/>
+    </svg>
+
+    <div id="sc11-lockup">
+      <div id="sc11-tile">
+        <svg width="166" height="166" viewBox="0 0 64 64" fill="none">
+          <path d="M8.5 20.5V8.5H20.5" stroke="#FAFAFA" stroke-width="4.2" stroke-linecap="square"/>
+          <path d="M43.5 8.5H55.5V20.5" stroke="#FAFAFA" stroke-width="4.2" stroke-linecap="square"/>
+          <path d="M55.5 43.5V55.5H43.5" stroke="#FAFAFA" stroke-width="4.2" stroke-linecap="square"/>
+          <path d="M20.5 55.5H8.5V43.5" stroke="#FAFAFA" stroke-width="4.2" stroke-linecap="square"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M20 18H34C39.6 18 43.4 21.4 43.4 26.2C43.4 30.2 40.7 33.1 36.6 34L44.2 46H39.4L32.1 34.4H24.2V46H20V18ZM24.2 21.8V30.6H33.7C37 30.6 39.1 28.9 39.1 26.2C39.1 23.5 37 21.8 33.7 21.8H24.2Z" fill="#FAFAFA"/>
+          <circle id="sc11-dot" cx="32.4" cy="26.2" r="2.7" fill="#FAFAFA"/>
+        </svg>
+      </div>
+      <div id="sc11-wordmark">Revelo</div>
+      <div id="sc11-sub">Galerias &amp; Gestão de Estúdio</div>
+      <div id="sc11-bar"></div>
+    </div>
+  </section>
+</div>
+
+<script src="./lib/motion.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { clamp, lerp, seg, ssstep, ease, spring, press, shake, morphRect } = window.OM;
+
+  const C = {
+    dur: 46.656,
+    t_marina: 0.86,
+    t_foto: 2.30,
+    t_mas: 4.06,
+    t_pastas: 5.30,
+    t_drive: 5.90,
+    t_whats: 7.20,
+    t_planilhas: 8.08,
+    t_cobrancas: 8.56,
+    t_agenda_enche: 9.813,
+    t_mais_facil: 11.52,
+    t_sinal: 12.50,
+    t_escolha: 13.46,
+    t_fotos: 13.96,
+    t_travar: 15.10,
+    t_turn: 16.59,
+    t_bagunca: 17.48,
+    t_revelo_intro: 18.54,
+    t_orbit_start: 19.069,
+    t_mod_1: 19.26,
+    t_mod_2: 20.24,
+    t_mod_3: 21.12,
+    t_mod_4: 22.16,
+    t_mod_5: 22.92,
+    t_mod_6: 23.62,
+    t_tudo_org: 24.546,
+    t_celular: 26.54,
+    t_tour_orc: 27.914,
+    t_tour_assin: 29.90,
+    t_tour_gal: 30.70,
+    t_tour_pix: 32.24,
+    t_tour_dia: 34.54,
+    t_cada_dia: 36.62,
+    t_menos: 37.471,
+    t_mais_ctrl: 38.90,
+    t_outro: 41.225,
+    t_outro_end: 45.406
+  };
+
+  window.__meta = { dur: C.dur, width: 1080, height: 1920 };
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+
+  const strokePaths = ['sc3-arrow-path', 'sc3-arrow-head', 'sc4-trend', 'sc4-trend-head', 'sc9a-sig', 'sc9d-loop', 'sc9d-loop-head'];
+  const pathLen = {};
+  for (const id of strokePaths) {
+    const el = $(id);
+    const L = el.getTotalLength();
+    pathLen[id] = L;
+    el.style.strokeDasharray = `${L} ${L + 4}`;
+    el.style.strokeDashoffset = `${L}`;
+  }
+
+  function setDraw(id, p) {
+    const el = $(id);
+    const L = pathLen[id];
+    const k = clamp(p, 0, 1);
+    el.style.strokeDashoffset = `${L * (1 - k)}`;
+    el.style.opacity = k > 0.005 ? '1' : '0';
+  }
+
+  function showScene(id, on) {
+    $(id).style.display = on ? 'block' : 'none';
+  }
+
+  const sp = (t, t0, z = 0.62, w = 20) => spring(Math.max(0, t - t0), z, w);
+
+  const HITS = [
+    [C.t_mas, 8, 12],
+    [C.t_bagunca, 11, 11],
+    [C.t_revelo_intro, 9, 10],
+    [C.t_tour_pix, 10, 12],
+    [C.t_mais_ctrl, 9, 12],
+    [C.t_outro, 6, 10],
+  ];
+
+  const FAST_WINDOWS = [
+    [0.0, 0.55], [0.80, 1.35], [2.15, 2.85], [3.95, 4.55], [5.15, 5.75],
+    [7.10, 7.65], [8.00, 9.20], [9.65, 11.45], [11.40, 12.15],
+    [16.45, 19.20], [19.20, 24.55], [24.50, 28.45], [29.60, 31.30],
+    [32.10, 33.10], [34.45, 36.85], [37.40, 39.65], [41.15, 43.30]
+  ];
+
+  window.__motion = function (t0, t1) {
+    const tm = (t0 + t1) * 0.5;
+    for (const [a, b] of FAST_WINDOWS) {
+      if (tm >= a && tm <= b) return 42;
+    }
+    return 0;
+  };
+
+  function seek(t) {
+    t = clamp(t, 0, C.dur);
+
+    let sx = 0, sy = 0, srot = 0;
+    for (let i = 0; i < HITS.length; i++) {
+      const [th, amp, dec] = HITS[i];
+      if (t >= th && t < th + 0.65) {
+        const sh = shake(t, th, { amp, decay: dec, freq: 18, seed: i + 11 });
+        sx += sh.x; sy += sh.y; srot += sh.rot;
+      }
+    }
+    stage.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) rotate(${srot.toFixed(4)}rad)`;
+
+    // ==================== SC1 ====================
+    const in1 = t < 4.32;
+    showScene('sc1', in1);
+    if (in1) {
+      const kEnt = sp(t, 0.02, 0.68, 15);
+      const kRib = ease.expoOut(seg(t, 0.35, 1.15));
+      const floatY = Math.sin(t * 2.4) * 6;
+
+      $('sc1-bg-blob').style.transform = `scale(${lerp(0.6, 1.0 + 0.04 * Math.sin(t * 1.4), kEnt).toFixed(3)})`;
+      $('sc1-ribbon').style.transform = `translateX(${lerp(-1280, 0, kRib).toFixed(1)}px) rotate(-13deg)`;
+      $('sc1-marina').style.transform = `translateY(${((1 - kEnt) * 320 + floatY).toFixed(1)}px) scale(${lerp(0.92, 1.0 + 0.015 * seg(t, 0, 4), kEnt).toFixed(4)})`;
+      $('sc1-marina').style.opacity = clamp(kEnt * 1.8, 0, 1);
+
+      const kEssa = sp(t, 0.08, 0.66, 20);
+      const kMar = sp(t, C.t_marina - 0.06, 0.56, 22);
+      const kUnd = ease.expoOut(seg(t, C.t_marina + 0.06, C.t_marina + 0.52));
+      const outA = ssstep(2.08, 2.34, t);
+
+      $('sc1-head-a').style.opacity = (1 - outA).toFixed(3);
+      $('sc1-head-a').style.transform = `translateY(${(-outA * 64).toFixed(1)}px)`;
+      $('sc1-head-a').style.filter = outA > 0.01 ? `blur(${(outA * 10).toFixed(1)}px)` : 'none';
+
+      $('sc1-essa').style.opacity = clamp(kEssa * 1.6, 0, 1);
+      $('sc1-essa').style.transform = `translateY(${((1 - kEssa) * 36).toFixed(1)}px)`;
+      $('sc1-marina-txt').style.opacity = clamp(kMar * 1.8, 0, 1);
+      $('sc1-marina-txt').style.transform = `translateY(${((1 - kMar) * 52).toFixed(1)}px) scale(${lerp(0.84, 1, kMar).toFixed(4)})`;
+      $('sc1-underline').style.transform = `scaleX(${kUnd.toFixed(4)})`;
+
+      const kFotSub = sp(t, C.t_foto - 0.10, 0.64, 20);
+      const kFotMain = sp(t, C.t_foto + 0.06, 0.55, 22);
+      $('sc1-head-b').style.opacity = t >= C.t_foto - 0.14 ? '1' : '0';
+      $('sc1-fot-sub').style.opacity = clamp(kFotSub * 1.6, 0, 1);
+      $('sc1-fot-sub').style.transform = `translateY(${((1 - kFotSub) * 44).toFixed(1)}px)`;
+      $('sc1-fot-main').style.opacity = clamp(kFotMain * 1.8, 0, 1);
+      $('sc1-fot-main').style.transform = `translateY(${((1 - kFotMain) * 58).toFixed(1)}px) scale(${lerp(0.86, 1, kFotMain).toFixed(4)})`;
+
+      const p1 = sp(t, C.t_foto - 0.02, 0.52, 18);
+      const p2 = sp(t, C.t_foto + 0.14, 0.52, 18);
+      const p3 = sp(t, C.t_foto + 0.28, 0.50, 20);
+      $('sc1-prop-1').style.opacity = clamp(p1 * 1.6, 0, 1);
+      $('sc1-prop-1').style.transform = `translate(${((1 - p1) * 140).toFixed(1)}px, ${((1 - p1) * 120 + Math.sin(t * 2.8) * 8).toFixed(1)}px) rotate(${(-14 * p1).toFixed(2)}deg) scale(${p1.toFixed(3)})`;
+      $('sc1-prop-2').style.opacity = clamp(p2 * 1.6, 0, 1);
+      $('sc1-prop-2').style.transform = `translate(${(-(1 - p2) * 140).toFixed(1)}px, ${((1 - p2) * 110 + Math.cos(t * 2.6) * 8).toFixed(1)}px) rotate(${(12 * p2).toFixed(2)}deg) scale(${p2.toFixed(3)})`;
+      $('sc1-prop-3').style.opacity = clamp(p3 * 1.6, 0, 1);
+      $('sc1-prop-3').style.transform = `scale(${p3.toFixed(3)}) rotate(${(t * 22).toFixed(1)}deg)`;
+
+      const vf = seg(t, C.t_foto, C.t_foto + 0.10) * (1 - seg(t, C.t_foto + 0.14, C.t_foto + 0.36));
+      $('sc1-viewfinder').style.opacity = (vf * 0.85).toFixed(3);
+      $('sc1-viewfinder').style.transform = `scale(${lerp(1.06, 1.0, seg(t, C.t_foto, C.t_foto + 0.14)).toFixed(4)})`;
+    }
+
+    // ==================== SC2 ====================
+    const in2 = t >= 3.94 && t < 5.45;
+    showScene('sc2', in2);
+    if (in2) {
+      const mr = morphRect(t, 3.96, 4.26,
+        { x: 180, y: 1220, w: 720, h: 420, r: 96 },
+        { x: 0, y: 0, w: 1080, h: 1920, r: 0 },
+        { curve: ease.expoOut }
+      );
+      const exitY = ease.expoIn(seg(t, 5.14, 5.42)) * -1940;
+      const card = $('sc2-card');
+      card.style.left = `${mr.x.toFixed(1)}px`;
+      card.style.top = `${(mr.y + exitY).toFixed(1)}px`;
+      card.style.width = `${mr.w.toFixed(1)}px`;
+      card.style.height = `${mr.h.toFixed(1)}px`;
+      card.style.borderRadius = `${mr.r.toFixed(1)}px`;
+      $('sc2').style.zIndex = 20;
+
+      const kSub = sp(t, 3.96, 0.62, 22);
+      const kMain = sp(t, 4.00, 0.54, 24);
+      $('sc2-sub').style.opacity = clamp(kSub * 1.8, 0, 1);
+      $('sc2-sub').style.transform = `translateY(${((1 - kSub) * 44).toFixed(1)}px)`;
+      $('sc2-main').style.opacity = clamp(kMain * 1.8, 0, 1);
+      $('sc2-main').style.transform = `translateY(${((1 - kMain) * 70).toFixed(1)}px) scale(${lerp(0.84, 1, kMain).toFixed(4)})`;
+    }
+
+    // ==================== SC3 ====================
+    const in3 = t >= 5.14 && t < 9.86;
+    showScene('sc3', in3);
+    if (in3) {
+      $('sc3').style.zIndex = 10;
+      const out3 = ssstep(9.55, 9.82, t);
+      $('sc3').style.opacity = (1 - out3).toFixed(3);
+
+      const kStain = ease.expoOut(seg(t, 5.20, 5.95));
+      $('sc3-stain').style.transform = `scale(${lerp(0.55, 1.0, kStain).toFixed(3)}) rotate(${(t * 2.5).toFixed(1)}deg)`;
+
+      const kDr = sp(t, C.t_pastas - 0.04, 0.58, 18);
+      $('sc3-drive').style.opacity = clamp(kDr * 1.6, 0, 1);
+      $('sc3-drive').style.transform = `translate(${((1 - kDr) * -220).toFixed(1)}px, ${((1 - kDr) * -140 + Math.sin(t * 2.1) * 5).toFixed(1)}px) rotate(${lerp(-24, -10, kDr).toFixed(2)}deg) scale(${lerp(0.76, 1, kDr).toFixed(3)})`;
+
+      const kPh = sp(t, C.t_whats - 0.12, 0.58, 18);
+      $('sc3-phone').style.opacity = clamp(kPh * 1.6, 0, 1);
+      $('sc3-phone').style.transform = `translate(${((1 - kPh) * 280).toFixed(1)}px, ${((1 - kPh) * 120 + Math.cos(t * 2.0) * 5).toFixed(1)}px) rotate(${lerp(18, 7, kPh).toFixed(2)}deg) scale(${lerp(0.8, 1, kPh).toFixed(3)})`;
+
+      const kN1 = sp(t, C.t_planilhas - 0.08, 0.52, 22);
+      const kN2 = sp(t, C.t_cobrancas - 0.14, 0.52, 22);
+      const kN3 = sp(t, C.t_cobrancas + 0.04, 0.50, 22);
+
+      $('sc3-note1').style.opacity = clamp(kN1 * 1.8, 0, 1);
+      $('sc3-note1').style.transform = `translateY(${((1 - kN1) * 160).toFixed(1)}px) rotate(${lerp(-20, -8, kN1).toFixed(2)}deg) scale(${lerp(1.28, 1, kN1).toFixed(3)})`;
+
+      $('sc3-note2').style.opacity = clamp(kN2 * 1.8, 0, 1);
+      $('sc3-note2').style.transform = `translateY(${((1 - kN2) * 160).toFixed(1)}px) rotate(${lerp(16, 5, kN2).toFixed(2)}deg) scale(${lerp(1.28, 1, kN2).toFixed(3)})`;
+
+      $('sc3-note3').style.opacity = clamp(kN3 * 1.8, 0, 1);
+      $('sc3-note3').style.transform = `translateY(${((1 - kN3) * 160).toFixed(1)}px) rotate(${lerp(-14, -4, kN3).toFixed(2)}deg) scale(${lerp(1.28, 1, kN3).toFixed(3)})`;
+
+      setDraw('sc3-arrow-path', ease.cubicOut(seg(t, C.t_cobrancas + 0.18, C.t_cobrancas + 0.68)));
+      setDraw('sc3-arrow-head', ease.cubicOut(seg(t, C.t_cobrancas + 0.58, C.t_cobrancas + 0.78)));
+    }
+
+    // ==================== SC4 ====================
+    const in4 = t >= 9.70 && t < 11.60;
+    showScene('sc4', in4);
+    if (in4) {
+      const kH1 = sp(t, 9.74, 0.62, 22);
+      const kH2 = sp(t, 9.90, 0.56, 22);
+      const kPill = sp(t, 10.16, 0.52, 24);
+      const out4 = ssstep(11.30, 11.56, t);
+
+      $('sc4').style.opacity = (1 - out4).toFixed(3);
+      $('sc4').style.transform = `scale(${lerp(1, 1.05, out4).toFixed(4)})`;
+
+      $('sc4-sub').style.opacity = clamp(kH1 * 1.6, 0, 1);
+      $('sc4-sub').style.transform = `translateY(${((1 - kH1) * 40).toFixed(1)}px)`;
+      $('sc4-main').style.opacity = clamp(kH2 * 1.6, 0, 1);
+      $('sc4-main').style.transform = `translateY(${((1 - kH2) * 52).toFixed(1)}px) scale(${lerp(0.88, 1, kH2).toFixed(4)})`;
+      $('sc4-pill').style.opacity = clamp(kPill * 1.6, 0, 1);
+      $('sc4-pill').style.transform = `scale(${kPill.toFixed(4)})`;
+
+      for (let i = 1; i <= 5; i++) {
+        const kb = sp(t, 9.90 + (i - 1) * 0.12, 0.58, 18);
+        $('sc4-b' + i).style.transform = `scaleY(${clamp(kb, 0, 1.15).toFixed(4)})`;
+      }
+      setDraw('sc4-trend', ease.cubicOut(seg(t, 10.15, 10.95)));
+      setDraw('sc4-trend-head', ease.cubicOut(seg(t, 10.82, 11.08)));
+
+      const kSil = ease.expoOut(seg(t, 9.74, 10.35));
+      $('sc4-silhouette').style.transform = `translateY(${((1 - kSil) * 180).toFixed(1)}px)`;
+    }
+
+    // ==================== SC5 ====================
+    const in5 = t >= 11.44 && t < 16.60;
+    showScene('sc5', in5);
+    if (in5) {
+      const kEnt = sp(t, 11.46, 0.68, 16);
+      const out5 = ssstep(16.26, 16.55, t);
+      $('sc5').style.opacity = (1 - out5).toFixed(3);
+
+      const driftS = lerp(1.0, 1.055, seg(t, 11.5, 16.2));
+      $('sc5-blob').style.transform = `scale(${lerp(0.6, 1.05, kEnt).toFixed(3)})`;
+      $('sc5-marina').style.transform = `translateY(${((1 - kEnt) * 280 + Math.sin(t * 2.0) * 5).toFixed(1)}px) scale(${(lerp(0.94, 1, kEnt) * driftS).toFixed(4)})`;
+      $('sc5-marina').style.opacity = clamp(kEnt * 1.8, 0, 1);
+
+      const alerts = [
+        { id: 'sc5-a1', t0: C.t_sinal - 0.10, rot: 7, ph: 0.0 },
+        { id: 'sc5-a2', t0: C.t_escolha - 0.12, rot: -8, ph: 1.4 },
+        { id: 'sc5-a3', t0: C.t_fotos - 0.08, rot: -5, ph: 2.6 },
+        { id: 'sc5-a4', t0: C.t_travar - 0.12, rot: 6, ph: 4.0 },
+      ];
+      for (const a of alerts) {
+        const ka = sp(t, a.t0, 0.50, 22);
+        const bob = Math.sin(t * 3.1 + a.ph) * 9;
+        const el = $(a.id);
+        el.style.opacity = clamp(ka * 1.8, 0, 1);
+        el.style.transform = `translateY(${((1 - ka) * 70 + bob).toFixed(1)}px) rotate(${(a.rot + Math.sin(t * 2.2 + a.ph) * 2).toFixed(2)}deg) scale(${ka.toFixed(4)})`;
+      }
+    }
+
+    // ==================== SC6 ====================
+    const in6 = t >= 16.46 && t < 18.54;
+    showScene('sc6', in6);
+    if (in6) {
+      const kTop = ease.expoOut(seg(t, C.t_turn - 0.05, C.t_turn + 0.55));
+      const kBig = sp(t, C.t_bagunca - 0.04, 0.54, 24);
+      const kSlab = ease.expoOut(seg(t, C.t_bagunca - 0.06, C.t_bagunca + 0.34));
+      const out6 = ssstep(18.24, 18.50, t);
+
+      $('sc6').style.opacity = (1 - out6).toFixed(3);
+      $('sc6-wrap').style.transform = `scale(${lerp(1, 0.90, out6).toFixed(4)})`;
+
+      $('sc6-top').style.opacity = kTop.toFixed(3);
+      $('sc6-top').style.filter = `blur(${((1 - kTop) * 14).toFixed(1)}px)`;
+      $('sc6-top').style.transform = `translateX(${((1 - kTop) * -46).toFixed(1)}px)`;
+
+      $('sc6-slab').style.transform = `scaleX(${kSlab.toFixed(4)})`;
+      $('sc6-big').style.opacity = clamp(kBig * 1.8, 0, 1);
+      $('sc6-big').style.transform = `scale(${lerp(0.82, 1.0, kBig).toFixed(4)})`;
+    }
+
+    // ==================== SC7 ====================
+    const in7 = t >= 18.42 && t < 24.60;
+    showScene('sc7', in7);
+    if (in7) {
+      const kHdr = sp(t, C.t_revelo_intro - 0.12, 0.62, 20);
+      const kDev = sp(t, C.t_revelo_intro - 0.02, 0.60, 16);
+      const out7 = ssstep(24.28, 24.56, t);
+
+      $('sc7').style.opacity = (1 - out7).toFixed(3);
+      $('sc7-header').style.opacity = clamp(kHdr * 1.6, 0, 1);
+      $('sc7-header').style.transform = `translateY(${((1 - kHdr) * -48).toFixed(1)}px)`;
+
+      const devS = lerp(0.76, 1.0, kDev) * lerp(1.0, 0.88, out7);
+      $('sc7-devices').style.opacity = clamp(kDev * 1.8, 0, 1);
+      $('sc7-devices').style.transform = `translateY(${((1 - kDev) * 120 + Math.sin(t * 2.0) * 6).toFixed(1)}px) scale(${devS.toFixed(4)})`;
+
+      const modTimes = [C.t_mod_1, C.t_mod_2, C.t_mod_3, C.t_mod_4, C.t_mod_5, C.t_mod_6];
+      let orbitIdx = 0;
+      if (t <= modTimes[0]) {
+        orbitIdx = (t - modTimes[0]) / 0.95;
+      } else if (t >= modTimes[5]) {
+        orbitIdx = 5 + (t - modTimes[5]) / 0.85;
+      } else {
+        for (let i = 0; i < 5; i++) {
+          if (t >= modTimes[i] && t <= modTimes[i + 1]) {
+            const u = seg(t, modTimes[i], modTimes[i + 1]);
+            const eased = lerp(u, ease.sineInOut(u), 0.35);
+            orbitIdx = i + eased;
+            break;
+          }
+        }
+      }
+
+      const kOrbitIn = sp(t, C.t_revelo_intro + 0.14, 0.68, 14);
+      const rx = 335 * kOrbitIn;
+      const ry = 205 * kOrbitIn;
+
+      for (let i = 0; i < 6; i++) {
+        const el = $('orb-' + i);
+        const theta = Math.PI / 2 + (i - orbitIdx) * (Math.PI * 2 / 6);
+        const cx = Math.cos(theta) * rx;
+        const syOff = Math.sin(theta) * ry + 20;
+        const depth = (Math.sin(theta) + 1) * 0.5;
+
+        const scale = lerp(0.62, 1.15, depth) * kOrbitIn;
+        const op = lerp(0.46, 1.0, Math.pow(depth, 0.8)) * clamp(kOrbitIn * 1.6, 0, 1);
+        const blur = depth < 0.45 ? (0.45 - depth) * 7.5 : 0;
+        const z = depth > 0.52 ? Math.round(25 + depth * 20) : Math.round(2 + depth * 10);
+
+        el.style.zIndex = String(z);
+        el.style.opacity = op.toFixed(3);
+        el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+        el.style.transform = `translate(-50%, -50%) translate3d(${cx.toFixed(1)}px, ${syOff.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+
+        if (depth > 0.90) el.classList.add('active-ring');
+        else el.classList.remove('active-ring');
+      }
+    }
+
+    // ==================== SC8 ====================
+    const in8 = t >= 24.48 && t < 27.95;
+    showScene('sc8', in8);
+    if (in8) {
+      const showA = t < C.t_celular + 0.18;
+      const showB = t >= C.t_celular - 0.18;
+
+      $('sc8-a').style.display = showA ? 'flex' : 'none';
+      if (showA) {
+        const k1 = ease.expoOut(seg(t, C.t_tudo_org - 0.05, C.t_tudo_org + 0.55));
+        const k2 = sp(t, C.t_tudo_org + 0.42, 0.58, 22);
+        const kBar = ease.expoOut(seg(t, C.t_tudo_org + 0.60, C.t_tudo_org + 1.15));
+        const outA = ssstep(C.t_celular - 0.18, C.t_celular + 0.12, t);
+        $('sc8-a').style.opacity = (1 - outA).toFixed(3);
+        $('sc8-a').style.transform = `translateY(${(-outA * 90).toFixed(1)}px)`;
+        $('sc8-a-sub').style.opacity = k1.toFixed(3);
+        $('sc8-a-sub').style.filter = `blur(${((1 - k1) * 12).toFixed(1)}px)`;
+        $('sc8-a-main').style.opacity = clamp(k2 * 1.8, 0, 1);
+        $('sc8-a-main').style.transform = `scale(${lerp(0.86, 1, k2).toFixed(4)})`;
+        $('sc8-a-bar').style.transform = `scaleX(${kBar.toFixed(4)})`;
+      }
+
+      $('sc8-b').style.display = showB ? 'block' : 'none';
+      if (showB) {
+        const kHead = sp(t, C.t_celular - 0.04, 0.60, 20);
+        const kPhone = sp(t, C.t_celular + 0.02, 0.62, 16);
+        const kArc = ease.expoOut(seg(t, C.t_celular, C.t_celular + 0.60));
+        const kIcon = sp(t, C.t_celular + 0.24, 0.50, 22);
+        const outB = ssstep(27.68, 27.94, t);
+
+        $('sc8-b').style.opacity = (1 - outB).toFixed(3);
+        $('sc8-b-head').style.opacity = clamp(kHead * 1.6, 0, 1);
+        $('sc8-b-head').style.transform = `translateY(${((1 - kHead) * 54).toFixed(1)}px)`;
+        $('sc8-arc').style.transform = `translateY(${((1 - kArc) * 420).toFixed(1)}px)`;
+        $('sc8-phone').style.transform = `translateY(${((1 - kPhone) * 760 + outB * -120).toFixed(1)}px)`;
+        $('sc8-app-icon').style.transform = `scale(${kIcon.toFixed(4)})`;
+      }
+    }
+
+    // ==================== SC9A ====================
+    const in9a = t >= 27.85 && t < 30.74;
+    showScene('sc9a', in9a);
+    if (in9a) {
+      const kHead = sp(t, C.t_tour_orc - 0.04, 0.62, 22);
+      const kProp = sp(t, C.t_tour_orc + 0.06, 0.58, 18);
+      const kPl = sp(t, C.t_tour_orc + 0.72, 0.50, 22);
+      const kCont = sp(t, C.t_tour_orc + 0.90, 0.58, 20);
+      const out9a = ssstep(30.46, 30.72, t);
+
+      $('sc9a').style.opacity = (1 - out9a).toFixed(3);
+      $('sc9a-wave').style.transform = `translateY(${((1 - ease.expoOut(seg(t, 27.88, 28.45))) * 300).toFixed(1)}px)`;
+
+      $('sc9a-head').style.opacity = clamp(kHead * 1.6, 0, 1);
+      $('sc9a-head').style.transform = `translateY(${((1 - kHead) * 48).toFixed(1)}px)`;
+
+      $('sc9a-proposal').style.opacity = clamp(kProp * 1.6, 0, 1);
+      $('sc9a-proposal').style.transform = `translate(${((1 - kProp) * -220).toFixed(1)}px, ${((1 - kProp) * 140).toFixed(1)}px) rotate(${lerp(-14, -5, kProp).toFixed(2)}deg)`;
+
+      $('sc9a-plane').style.opacity = clamp(kPl * 1.6, 0, 1);
+      $('sc9a-plane').style.transform = `translate(${(Math.sin(t * 3.5) * 6).toFixed(1)}px, ${(Math.cos(t * 3.5) * 6).toFixed(1)}px) scale(${kPl.toFixed(4)})`;
+
+      $('sc9a-contract').style.opacity = clamp(kCont * 1.6, 0, 1);
+      $('sc9a-contract').style.transform = `translateY(${((1 - kCont) * 260).toFixed(1)}px) rotate(${lerp(8, 2, kCont).toFixed(2)}deg)`;
+
+      setDraw('sc9a-sig', ease.cubicOut(seg(t, C.t_tour_assin - 0.42, C.t_tour_assin + 0.14)));
+
+      const pr = press(t, C.t_tour_assin + 0.12, { depth: 0.14, decay: 10, omega: 28 });
+      const btn = $('sc9a-btn');
+      btn.style.transform = `scale(${pr.s.toFixed(4)})`;
+      if (t >= C.t_tour_assin + 0.15) {
+        btn.style.background = '#ECFDF5';
+        btn.style.color = '#065F46';
+        btn.style.border = '3px solid #A7F3D0';
+        btn.textContent = 'Assinado ✓';
+      } else {
+        btn.style.background = '#09090B';
+        btn.style.color = '#FAFAFA';
+        btn.style.border = '3px solid #09090B';
+        btn.textContent = 'Assinar contrato';
+      }
+    }
+
+    // ==================== SC9B ====================
+    const in9b = t >= 30.62 && t < 32.46;
+    showScene('sc9b', in9b);
+    if (in9b) {
+      $('sc9b').style.zIndex = 10;
+      const kHead = sp(t, C.t_tour_gal - 0.04, 0.62, 22);
+      const kPhone = sp(t, C.t_tour_gal + 0.02, 0.62, 18);
+
+      $('sc9b-head').style.opacity = clamp(kHead * 1.6, 0, 1);
+      $('sc9b-head').style.transform = `translateY(${((1 - kHead) * 50).toFixed(1)}px)`;
+      $('sc9b-phone').style.transform = `translateY(${((1 - kPhone) * 620).toFixed(1)}px) rotate(${lerp(-8, -2, kPhone).toFixed(2)}deg)`;
+
+      const hearts = [
+        { p: 'gal-p1', h: 'gal-h1', tc: C.t_tour_gal + 0.22 },
+        { p: 'gal-p2', h: 'gal-h2', tc: C.t_tour_gal + 0.48 },
+        { p: 'gal-p3', h: 'gal-h3', tc: C.t_tour_gal + 0.74 },
+        { p: 'gal-p4', h: 'gal-h4', tc: C.t_tour_gal + 0.98 },
+      ];
+      let selCount = 22;
+      for (const item of hearts) {
+        const on = t >= item.tc;
+        if (on) selCount++;
+        const pr = press(t, item.tc, { depth: 0.28, decay: 9, omega: 28 });
+        $(item.p).style.borderColor = on ? '#111114' : 'transparent';
+        const hb = $(item.h);
+        hb.style.background = on ? '#111114' : 'rgba(9,9,11,0.48)';
+        hb.style.transform = `scale(${pr.s.toFixed(4)})`;
+        hb.querySelector('svg').setAttribute('fill', on ? '#FAFAFA' : 'none');
+        hb.querySelector('svg').setAttribute('stroke', '#FAFAFA');
+      }
+      $('gal-count').textContent = `${selCount} / 20 fotos`;
+      const extra = selCount - 20;
+      const pill = $('gal-extra-pill');
+      pill.textContent = `+${extra} extras`;
+      const pPulse = press(t, C.t_tour_gal + 0.76, { depth: 0.16, decay: 8, omega: 24 });
+      pill.style.transform = `scale(${pPulse.s.toFixed(4)})`;
+    }
+
+    // ==================== SC9C ====================
+    const in9c = t >= 32.12 && t < 34.66;
+    showScene('sc9c', in9c);
+    if (in9c) {
+      $('sc9c').style.zIndex = 22;
+      const mr = morphRect(t, C.t_tour_pix - 0.12, C.t_tour_pix + 0.22,
+        { x: 220, y: 1580, w: 640, h: 120, r: 44 },
+        { x: 0, y: 0, w: 1080, h: 1920, r: 0 },
+        { curve: ease.expoOut }
+      );
+      const exitX = ease.expoIn(seg(t, 34.36, 34.64)) * -1100;
+      const card = $('sc9c-card');
+      card.style.left = `${(mr.x + exitX).toFixed(1)}px`;
+      card.style.top = `${mr.y.toFixed(1)}px`;
+      card.style.width = `${mr.w.toFixed(1)}px`;
+      card.style.height = `${mr.h.toFixed(1)}px`;
+      card.style.borderRadius = `${mr.r.toFixed(1)}px`;
+
+      const kSub = sp(t, C.t_tour_pix + 0.04, 0.62, 22);
+      const kMain = sp(t, C.t_tour_pix + 0.14, 0.56, 22);
+      const kToast = sp(t, C.t_tour_pix + 0.52, 0.54, 20);
+
+      $('sc9c-sub').style.opacity = clamp(kSub * 1.6, 0, 1);
+      $('sc9c-sub').style.transform = `translateY(${((1 - kSub) * 44).toFixed(1)}px)`;
+      $('sc9c-main').style.opacity = clamp(kMain * 1.8, 0, 1);
+      $('sc9c-main').style.transform = `translateY(${((1 - kMain) * 64).toFixed(1)}px) scale(${lerp(0.86, 1, kMain).toFixed(4)})`;
+      $('sc9c-toast').style.opacity = clamp(kToast * 1.8, 0, 1);
+      $('sc9c-toast').style.transform = `translateY(${((1 - kToast) * 90).toFixed(1)}px) scale(${lerp(0.90, 1, kToast).toFixed(4)})`;
+    }
+
+    // ==================== SC9D ====================
+    const in9d = t >= 34.40 && t < 37.52;
+    showScene('sc9d', in9d);
+    if (in9d) {
+      $('sc9d').style.zIndex = 12;
+      const kHead = sp(t, C.t_tour_dia - 0.04, 0.62, 20);
+      const kOdo = sp(t, C.t_tour_dia + 0.08, 0.62, 18);
+      const kBot = sp(t, C.t_cada_dia - 0.25, 0.54, 22);
+      const kAg = sp(t, C.t_cada_dia - 0.55, 0.60, 20);
+      const out9d = ssstep(37.24, 37.50, t);
+
+      $('sc9d').style.opacity = (1 - out9d).toFixed(3);
+      $('sc9d-head').style.opacity = clamp(kHead * 1.6, 0, 1);
+      $('sc9d-head').style.transform = `translateY(${((1 - kHead) * 48).toFixed(1)}px)`;
+
+      const lookX = Math.sin(t * 4.5) * 4.5;
+      const lookY = 39 + Math.cos(t * 3.0) * 3.5;
+      $('eye-p1').setAttribute('cx', (28 + lookX).toFixed(1));
+      $('eye-p2').setAttribute('cx', (74 + lookX).toFixed(1));
+      $('eye-p1').setAttribute('cy', lookY.toFixed(1));
+      $('eye-p2').setAttribute('cy', lookY.toFixed(1));
+
+      const rollP = ease.expoOut(seg(t, C.t_tour_dia + 0.14, C.t_cada_dia + 0.12));
+      const stripY = -rollP * (8 * 310);
+      $('sc9d-odo-wrap').style.opacity = clamp(kOdo * 1.6, 0, 1);
+      $('sc9d-odo-wrap').style.transform = `scale(${lerp(0.86, 1, kOdo).toFixed(4)})`;
+      $('sc9d-odo-strip').style.transform = `translateY(${stripY.toFixed(1)}px)`;
+
+      $('sc9d-agenda-pill').style.opacity = clamp(kAg * 1.6, 0, 1);
+      $('sc9d-agenda-pill').style.transform = `translateY(${((1 - kAg) * 40).toFixed(1)}px)`;
+
+      setDraw('sc9d-loop', ease.cubicOut(seg(t, C.t_cada_dia - 0.45, C.t_cada_dia + 0.05)));
+      setDraw('sc9d-loop-head', ease.cubicOut(seg(t, C.t_cada_dia - 0.05, C.t_cada_dia + 0.15)));
+
+      $('sc9d-bottom').style.opacity = clamp(kBot * 1.8, 0, 1);
+      $('sc9d-bottom').style.transform = `translateY(${((1 - kBot) * 56).toFixed(1)}px) scale(${lerp(0.88, 1, kBot).toFixed(4)})`;
+    }
+
+    // ==================== SC10 ====================
+    const in10 = t >= 37.38 && t < 41.26;
+    showScene('sc10', in10);
+    if (in10) {
+      const showA = t < C.t_mais_ctrl + 0.16;
+      const showB = t >= C.t_mais_ctrl - 0.08;
+
+      $('sc10-a').style.display = showA ? 'flex' : 'none';
+      if (showA) {
+        const k1 = sp(t, C.t_menos - 0.02, 0.62, 22);
+        const k2 = sp(t, C.t_menos + 0.14, 0.56, 22);
+        const kStr = ease.expoOut(seg(t, C.t_menos + 0.28, C.t_menos + 0.72));
+        $('sc10-a-sub').style.opacity = clamp(k1 * 1.6, 0, 1);
+        $('sc10-a-sub').style.transform = `translateY(${((1 - k1) * 40).toFixed(1)}px)`;
+        $('sc10-a-main').style.opacity = clamp(k2 * 1.8, 0, 1);
+        $('sc10-a-main').style.transform = `scale(${lerp(0.84, 1, k2).toFixed(4)})`;
+        $('sc10-strike').style.transform = `scaleX(${kStr.toFixed(4)})`;
+      }
+
+      $('sc10-b').style.display = showB ? 'flex' : 'none';
+      if (showB) {
+        const wipe = ease.expoOut(seg(t, C.t_mais_ctrl - 0.08, C.t_mais_ctrl + 0.22));
+        const out10 = ease.expoIn(seg(t, 40.96, 41.24));
+        $('sc10-b').style.transform = `translateY(${((1 - wipe) * 1920 - out10 * 1920).toFixed(1)}px)`;
+
+        const ks = sp(t, C.t_mais_ctrl - 0.08, 0.62, 22);
+        const kw1 = sp(t, C.t_mais_ctrl - 0.04, 0.56, 22);
+        const kw2 = sp(t, C.t_mais_ctrl + 0.06, 0.54, 22);
+        const kp1 = sp(t, C.t_mais_ctrl + 0.04, 0.50, 18);
+        const kp2 = sp(t, C.t_mais_ctrl + 0.14, 0.50, 18);
+
+        $('sc10-b-sub').style.opacity = clamp(ks * 1.6, 0, 1);
+        $('sc10-b-sub').style.transform = `translateY(${((1 - ks) * 34).toFixed(1)}px)`;
+
+        $('sc10-w1').style.opacity = clamp(kw1 * 1.8, 0, 1);
+        $('sc10-w1').style.transform = `translateX(${((1 - kw1) * -60).toFixed(1)}px)`;
+        $('sc10-p1').style.width = `${lerp(44, 195, kp1).toFixed(1)}px`;
+        $('sc10-p1').style.opacity = clamp(kp1 * 1.6, 0, 1);
+
+        $('sc10-p2').style.width = `${lerp(44, 195, kp2).toFixed(1)}px`;
+        $('sc10-p2').style.opacity = clamp(kp2 * 1.6, 0, 1);
+        $('sc10-w2').style.opacity = clamp(kw2 * 1.8, 0, 1);
+        $('sc10-w2').style.transform = `translateX(${((1 - kw2) * 60).toFixed(1)}px)`;
+      }
+    }
+
+    // ==================== SC11 ====================
+    const in11 = t >= 41.05;
+    showScene('sc11', in11);
+    if (in11) {
+      $('sc11').style.zIndex = 14;
+      const kTile = sp(t, C.t_outro - 0.02, 0.56, 18);
+      const kShift = ease.cubicInOut(seg(t, C.t_outro + 0.72, C.t_outro + 1.32));
+      const kWord = sp(t, C.t_outro + 0.88, 0.62, 18);
+      const kSub = ease.expoOut(seg(t, C.t_outro + 1.38, C.t_outro + 2.05));
+      const kBar = ease.expoOut(seg(t, C.t_outro + 1.65, C.t_outro + 2.25));
+      const kFrame = ease.expoOut(seg(t, C.t_outro + 0.25, C.t_outro + 1.10));
+
+      $('sc11-frame').style.opacity = kFrame.toFixed(3);
+      $('sc11-frame').style.transform = `scale(${lerp(1.04, 1.0, kFrame).toFixed(4)})`;
+
+      const shiftY = lerp(80, -34, kShift);
+      $('sc11-tile').style.opacity = clamp(kTile * 1.8, 0, 1);
+      $('sc11-tile').style.transform = `translateY(${(shiftY + (1 - kTile) * 120).toFixed(1)}px) scale(${lerp(0.62, 1, kTile).toFixed(4)})`;
+
+      const kDot = sp(t, C.t_outro + 0.26, 0.45, 24);
+      $('sc11-dot').setAttribute('r', (2.7 * kDot).toFixed(2));
+
+      $('sc11-wordmark').style.opacity = clamp(kWord * 1.6, 0, 1);
+      $('sc11-wordmark').style.transform = `translateY(${((1 - kWord) * 52 - 18).toFixed(1)}px)`;
+
+      $('sc11-sub').style.opacity = kSub.toFixed(3);
+      $('sc11-sub').style.transform = `translateY(${((1 - kSub) * 28 - 18).toFixed(1)}px)`;
+
+      $('sc11-bar').style.transform = `translateY(-18px) scaleX(${kBar.toFixed(4)})`;
+    }
+  }
+
+  window.__seek = seek;
+
+  window.__ready = (async () => {
+    await document.fonts.ready;
+    const imgs = Array.from(document.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => img.decode().catch(() => {})));
+    seek(0);
+    return true;
+  })();
+
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('t')) {
+    window.__ready.then(() => seek(parseFloat(qs.get('t')) || 0));
+  } else if (qs.has('play')) {
+    window.__ready.then(() => {
+      const start = performance.now();
+      function loop(now) {
+        const elapsed = ((now - start) / 1000) % C.dur;
+        seek(elapsed);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    });
+  }
+})();
+</script>
+</body>
+</html>

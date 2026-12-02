@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como fotografo meio período e faço poucos ensaios no mês, pagar R$ 59 fixos todo mês pesa quando a agenda cai. Para o meu volume atual, mandar orçamento em PDF, receber no Pix direto e entregar pelo Drive gratuito ainda resolve sem custo fixo.",
+  "objection": "Nos meses mais fracos em que fecho só um ou dois ensaios, a mensalidade fixa aperta o meu lucro e não sei se a venda de fotos extras se pagaria logo de cara.",
+  "would_change_my_mind": "Ter uma opção sem mensalidade fixa, pagando apenas por galeria ou por ensaio entregue nos meses em que eu realmente trabalhar.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 69
+}

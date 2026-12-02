@@ -1,0 +1,13 @@
+{
+  "id": "P092",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como já tenho o estúdio rodando, não faz sentido pagar R$ 119 pelos 200 GB quando no Google One pago R$ 14,99 pelo mesmo espaço e nos concorrentes brasileiros pago uns R$ 50 a R$ 60 por mês. A ideia de juntar orçamento com Pix, contrato e venda de fotos extras chama atenção, mas o plano de R$ 59 só dá 50 GB e recicla a alta resolução em 60 dias.",
+  "objection": "Meu maior pé atrás é essa entrega em alta expirar em 60 dias em casamento e evento, porque cliente sempre atrasa para baixar e volta pedindo link, além do trabalho de trocar o sistema que já uso sem certeza de que a venda automática de extras vai compensar o custo maior.",
+  "would_change_my_mind": "Se o plano de R$ 59 oferecesse mais armazenamento sem reciclar tão rápido ou se, testando os 14 dias grátis pelo celular, eu visse as faixas progressivas de desconto aumentarem minhas vendas de fotos extras a ponto de pagar a assinatura com folga.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 119
+}

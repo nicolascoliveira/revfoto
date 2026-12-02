@@ -1,0 +1,13 @@
+{
+  "id": "P048",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Como trabalho meio período e faço poucos ensaios no mês, não animo pagar R$ 59 fixos nem encarar a trabalheira de configurar gateway, contratos e WhatsApp quando hoje resolvo tudo de graça no Pix direto e no Drive.",
+  "objection": "Tenho medo de perder horas tentando conectar gateway de pagamento, ajustar contrato e automatizar WhatsApp, acabar travando na configuração e ainda ficar presa numa mensalidade fixa mesmo em mês com poucos ensaios.",
+  "would_change_my_mind": "Se eu visse na prática que não precisa configurar gateway complicado, já viesse com contrato pronto para usar e um plano bem mais em conta para quem tem poucos clientes no mês.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 79
+}

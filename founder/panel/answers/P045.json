@@ -1,0 +1,13 @@
+{
+  "id": "P045",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Trabalhando meio período e faturando perto de R$ 25 mil por ano, assumir mais R$ 59 por mês pesa no meu orçamento quando já me viro bem mandando PDF, chave Pix e link do Google Drive pelo WhatsApp. Como pago R$ 14,99 por 200 GB no Google One, o valor mensal do plano de entrada ainda não fecha a conta para o meu volume atual de ensaios.",
+  "objection": "Pagar R$ 59 todo mês por 50 GB que reciclam em 60 dias parece caro perto dos R$ 14,99 que já pago por 200 GB no Google One, e meu fluxo manual no WhatsApp ainda dá conta dos clientes que atendo à noite.",
+  "would_change_my_mind": "Ter um plano enxuto na faixa de R$ 25 a R$ 30 por mês para quem faz poucos ensaios ou pagar só por galeria entregue sem mensalidade fixa.",
+  "price_too_cheap": 12,
+  "price_cheap": 25,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

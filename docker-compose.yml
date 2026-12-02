@@ -1,0 +1,59 @@
+
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: fotogem-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fotosaas
+    ports:
+      - "5433:5432"
+    volumes:
+      - fotogem_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fotosaas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: fotogem-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - fotogem_redis_data:/data
+
+  evolution:
+    image: evoapicloud/evolution-api:latest
+    container_name: fotogem-evolution
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8085:8080"
+    environment:
+      SERVER_URL: http://localhost:8085
+      AUTHENTICATION_API_KEY: fotogem_evolution_key_2026_real
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "true"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://postgres:postgres@postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: fotogem_evolution_v2
+      CACHE_REDIS_ENABLED: "false"
+      CONFIG_SESSION_PHONE_VERSION: 2.3000.1032750324
+      QRCODE_LIMIT: "30"
+      TZ: America/Sao_Paulo
+    volumes:
+      - fotogem_evolution_instances:/evolution/instances
+
+volumes:
+  fotogem_pg_data:
+  fotogem_redis_data:
+  fotogem_evolution_instances:
+

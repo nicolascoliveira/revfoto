@@ -1,0 +1,114 @@
+# Stack de produção (VPS Oracle ARM64) — copiado para /opt/fotogem/docker-compose.yml
+# Somente o Caddy publica portas no host (80/443). Tudo mais fica na rede interna.
+# Segredos vêm de /opt/fotogem/.env (chmod 600).
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: fotogem-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  app:
+    build:
+      context: ./app
+    image: fotogem-app:latest
+    container_name: fotogem-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=2048
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker-zip:
+    image: fotogem-app:latest
+    pull_policy: never
+    container_name: fotogem-worker-zip
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    command: ["npm", "run", "worker:zip"]
+    depends_on:
+      - app
+
+  worker-scheduler:
+    image: fotogem-app:latest
+    pull_policy: never
+    container_name: fotogem-worker-scheduler
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      CRON_TARGET_URL: http://app:3000
+    command: ["npm", "run", "worker:scheduler"]
+    depends_on:
+      - app
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: fotogem-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: fotosaas
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fotosaas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: fotogem-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+
+  evolution:
+    image: evoapicloud/evolution-api:latest
+    container_name: fotogem-evolution
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_GLOBAL_API_KEY}
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: fotogem_evolution_v2
+      CACHE_REDIS_ENABLED: "false"
+      CONFIG_SESSION_PHONE_VERSION: 2.3000.1032750324
+      QRCODE_LIMIT: "30"
+      TZ: America/Sao_Paulo
+    volumes:
+      - evolution_instances:/evolution/instances
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:
+  redis_data:
+  evolution_instances:

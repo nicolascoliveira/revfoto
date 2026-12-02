@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Trabalhando meio período e faturando pouco por mês, eu não animo começar a migrar meu fluxo agora só pela promessa de que tudo se resolve em dois minutos. Preciso ter certeza de que o visual da galeria tem mesmo nível editorial para justificar meu preço e de que não vou travar horas configurando pagamento e contrato.",
+  "objection": "Meu maior receio é perder horas configurando gateway de pagamento e contrato para o Pix automático funcionar de verdade, e ainda continuar tendo que cobrar cliente manualmente no WhatsApp porque quase ninguém acompanha aviso por e-mail.",
+  "would_change_my_mind": "Testar a galeria demonstrativa no celular, ver um layout editorial realmente sofisticado com download em um clique e comprovar que dá para ativar o Pix automático em poucos minutos sem burocracia.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 59,
+  "price_too_expensive": 89
+}

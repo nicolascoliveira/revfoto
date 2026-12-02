@@ -1,0 +1,13 @@
+{
+  "id": "P021",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já pago outro sistema brasileiro e entrego pelo Google Drive que meus clientes leigos já sabem usar, então não vou trocar agora sem ter certeza de que vai me poupar trabalho de verdade ou gerar mais venda.",
+  "objection": "Mudar de plataforma dá trabalho para configurar tudo de novo e ainda fico com receio de o cliente leigo se perder no processo ou esquecer de baixar as fotos em alta dentro dos 60 dias.",
+  "would_change_my_mind": "Se ficasse claro que a migração leva minutos e que o cliente leigo consegue escolher, pagar no Pix e baixar tudo em um clique sem vir tirar dúvida no meu WhatsApp.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

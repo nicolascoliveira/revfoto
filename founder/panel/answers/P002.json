@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Já uso e pago uma plataforma brasileira no meu fluxo atual e não vejo motivo claro para migrar agora sem garantia de economia real de trabalho.",
+  "objection": "Tenho medo de perder horas preciosas da minha noite configurando gateway de pagamento, contratos e avisos no WhatsApp depois de já passar tempo editando no Lightroom.",
+  "would_change_my_mind": "Se a configuração de Pix, contrato padrão e avisos já viesse praticamente pronta para usar em minutos, com prova concreta de quanto isso aumenta a venda de fotos extras.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 119
+}

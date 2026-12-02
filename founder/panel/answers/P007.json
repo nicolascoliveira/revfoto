@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho meu fluxo rodando no sistema que assino hoje e não vi ganho imediato que compense migrar contratos, orçamentos e clientes agora. Como faço poucos eventos grandes por mês, assumir outra mensalidade fixa sem certeza de aumento real de receita não fecha a conta.",
+  "objection": "Em casamento os arquivos em alta pesam muito e cliente sempre pede o link de novo meses depois; reciclar a entrega em 60 dias ou ter só 50 GB no plano de R$ 59 me obrigaria a ir pro de R$ 119 e ainda pagar cofre à parte.",
+  "would_change_my_mind": "Se ficasse claro que ele substitui tudo o que já pago hoje, reduz de verdade meu trabalho manual no WhatsApp e tem uma regra de prazo/armazenamento que funcione para entregas grandes de casamento sem surpresa no valor mensal.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 149
+}

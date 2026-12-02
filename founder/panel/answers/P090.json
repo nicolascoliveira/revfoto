@@ -1,0 +1,13 @@
+{
+  "id": "P090",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Pagar R$ 59 fixo todo mês pesa para mim, porque estou acostumado com o Google One de R$ 14,99 e créditos avulsos de R$ 19,90 só quando fecho ensaio. Mesmo sem comissão, não gosto de me prender a mensalidade alta se tiver mês mais fraco.",
+  "objection": "Além da mensalidade fixa de R$ 59, tenho muito receio de conectar meu WhatsApp comercial principal para esses avisos automáticos e acabar sofrendo queda ou bloqueio do meu número de trabalho.",
+  "would_change_my_mind": "Ter um plano avulso por galeria na faixa de R$ 19,90 ou mensalidade perto de R$ 29, e garantir que os avisos funcionam por API oficial ou e-mail sem risco de bloquear meu WhatsApp principal.",
+  "price_too_cheap": 12,
+  "price_cheap": 25,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

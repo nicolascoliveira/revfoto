@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Hoje eu já fecho meus ensaios rápido pelo WhatsApp com Pix direto e entrego no Drive sem pagar mensalidade fixa. Se os arquivos em alta somem em 60 dias no plano de R$ 59, vou continuar tendo retrabalho quando cliente pedir link antigo de novo.",
+  "objection": "Não quero perder acesso às galerias antigas se as fotos em alta resolução expirarem em 60 dias, nem ter que pular para o plano de R$ 119 mais cofre à parte só para manter tudo disponível.",
+  "would_change_my_mind": "Manter as fotos em alta disponíveis por pelo menos 1 ano ou incluir um arquivo permanente acessível já no plano de R$ 59 sem cobrar cofre à parte.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

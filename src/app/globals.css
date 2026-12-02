@@ -1,0 +1,1010 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader Variable", "Newsreader", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-text: var(--accent-text);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent-hover: var(--accent-hover);
+  --color-fg-surface-highlight: var(--fg-surface-highlight);
+  --color-fg-success-bg: var(--fg-success-bg);
+  --color-fg-success-border: var(--fg-success-border);
+  --color-fg-success-text: var(--fg-success-text);
+  --color-fg-warning-bg: var(--fg-warning-bg);
+  --color-fg-warning-border: var(--fg-warning-border);
+  --color-fg-warning-text: var(--fg-warning-text);
+  --color-fg-danger-bg: var(--fg-danger-bg);
+  --color-fg-danger-border: var(--fg-danger-border);
+  --color-fg-danger-text: var(--fg-danger-text);
+  --color-fg-info-bg: var(--fg-info-bg);
+  --color-fg-info-border: var(--fg-info-border);
+  --color-fg-info-text: var(--fg-info-text);
+  --color-fg-chart-secondary: var(--fg-chart-secondary);
+  --color-fg-chart-tertiary: var(--fg-chart-tertiary);
+  --color-fg-pine: var(--fg-pine);
+  --color-fg-pine-soft: var(--fg-pine-soft);
+  --color-fg-pine-border: var(--fg-pine-border);
+  --color-fg-darkroom: var(--fg-darkroom);
+  --color-fg-cream: var(--fg-cream);
+  --color-fg-cream-subtle: var(--fg-cream-subtle);
+  --color-fg-cream-muted: var(--fg-cream-muted);
+  --color-fg-cream-dim: var(--fg-cream-dim);
+
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Layer 1: Monocromático Acromático (Estilo Leica / Galeria Fine-Art) */
+  --fg-primitive-mineral-50: #FAFAFA;
+  --fg-primitive-mineral-100: #F4F4F5;
+  --fg-primitive-mineral-200: #E8E8EC;
+  --fg-primitive-mineral-300: #DEDEE3;
+  --fg-primitive-pine-950: #09090B;
+  --fg-primitive-pine-900: #0E0E11;
+  --fg-primitive-pine-850: #111114;
+  --fg-primitive-pine-800: #18181C;
+  --fg-primitive-pine-750: #27272B;
+  --fg-primitive-pine-700: #242429;
+  --fg-primitive-pine-650: #34343B;
+  --fg-primitive-lime-500: #18181B;
+  --fg-primitive-lime-600: #09090B;
+
+  /* Layer 2: Alabaster Gallery & Obsidian Ink Hierarchy (Semantic) */
+  --background: var(--fg-primitive-mineral-100);
+  --foreground: var(--fg-primitive-pine-850);
+  --sidebar: var(--fg-primitive-mineral-50);
+  --card: #FFFFFF;
+  --card-foreground: var(--fg-primitive-pine-850);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--fg-primitive-pine-850);
+  --primary: var(--fg-primitive-pine-850);
+  --primary-hover: var(--fg-primitive-pine-750);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--fg-primitive-mineral-200);
+  --secondary-foreground: var(--fg-primitive-pine-850);
+  --muted: var(--fg-primitive-mineral-200);
+  --muted-foreground: #52525B;
+  --accent: var(--fg-primitive-lime-500);
+  --accent-hover: var(--fg-primitive-lime-600);
+  --accent-foreground: #FFFFFF;
+  --accent-text: #18181B;
+  --destructive: #B91C1C;
+  --destructive-hover: #991B1B;
+  --destructive-foreground: #FFFFFF;
+  --border: var(--fg-primitive-mineral-300);
+  --input: #71717A;
+  --ring: var(--fg-primitive-pine-850);
+  --radius: 1.25rem;
+
+  /* Design System Semantic & Editorial Tokens */
+  --fg-canvas: #F4F4F5;
+  --fg-canvas-subtle: #FAFAFA;
+  --fg-surface-highlight: #F1F1F4;
+  --fg-ink: #111114;
+  --fg-ink-secondary: #3F3F46;
+  --fg-ink-muted: #52525B;
+  --fg-ink-twotone: #63636D;
+  --fg-chart-secondary: #686873;
+  --fg-chart-tertiary: #D1D1D8;
+  --fg-success-bg: #ECFDF5;
+  --fg-success-border: #A7F3D0;
+  --fg-success-text: #065F46;
+  --fg-warning-bg: #FEF9C3;
+  --fg-warning-border: #EAB308;
+  --fg-warning-text: #713F12;
+  --fg-danger-bg: #FEF2F2;
+  --fg-danger-border: #FCA5A5;
+  --fg-danger-text: #991B1B;
+  --fg-info-bg: #F4F4F5;
+  --fg-info-border: #D4D4D8;
+  --fg-info-text: #18181B;
+  --fg-pine: #141417;
+  --fg-pine-soft: #222227;
+  --fg-pine-border: #32323A;
+  --fg-darkroom: var(--fg-primitive-pine-950);
+  --fg-cream: #FAFAFA;
+  --fg-cream-subtle: #E4E4E7;
+  --fg-cream-muted: #D4D4D8;
+  --fg-cream-dim: #A1A1AA;
+
+  /* Layer 3: Component Tokens */
+  --button-radius: var(--radius-pill);
+  --card-radius: var(--radius-lg);
+  --dialog-overlay-bg: color-mix(in srgb, var(--fg-darkroom) 76%, transparent);
+  --switch-thumb-checked-bg: var(--accent-foreground);
+  --fg-shadow-card: 0 1px 2px rgba(9, 9, 11, 0.04), 0 8px 24px -12px rgba(9, 9, 11, 0.06);
+  --fg-shadow-float: 0 18px 40px -12px rgba(9, 9, 11, 0.18);
+  --fg-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Darkroom Atelier Mode (Obsidian Gallery) */
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --sidebar: #111114;
+  --card: #16161A;
+  --card-foreground: #FAFAFA;
+  --popover: #16161A;
+  --popover-foreground: #FAFAFA;
+  --primary: #FAFAFA;
+  --primary-hover: #E4E4E7;
+  --primary-foreground: #09090B;
+  --secondary: #222227;
+  --secondary-foreground: #FAFAFA;
+  --muted: #222227;
+  --muted-foreground: #A1A1AA;
+  --accent: #FAFAFA;
+  --accent-hover: #E4E4E7;
+  --accent-foreground: #09090B;
+  --accent-text: #FAFAFA;
+  --destructive: #EF4444;
+  --destructive-hover: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #27272D;
+  --input: #52525B;
+  --ring: #FAFAFA;
+
+  --fg-canvas: #09090B;
+  --fg-canvas-subtle: #111114;
+  --fg-surface-highlight: #202026;
+  --fg-ink: #FAFAFA;
+  --fg-ink-secondary: #D4D4D8;
+  --fg-ink-muted: #A1A1AA;
+  --fg-ink-twotone: #8E8E98;
+  --fg-chart-secondary: #A1A1AA;
+  --fg-chart-tertiary: #3F3F46;
+  --fg-success-bg: #052E16;
+  --fg-success-border: #166534;
+  --fg-success-text: #A7F3D0;
+  --fg-warning-bg: #362506;
+  --fg-warning-border: #854D0E;
+  --fg-warning-text: #FDE68A;
+  --fg-danger-bg: #3B1214;
+  --fg-danger-border: #7F1D1D;
+  --fg-danger-text: #FECACA;
+  --fg-info-bg: #1F1F24;
+  --fg-info-border: #3F3F46;
+  --fg-info-text: #E4E4E7;
+  --fg-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+  --fg-shadow-float: 0 22px 48px -12px rgba(0, 0, 0, 0.72);
+}
+
+/* Superfícies escuras estruturais mantêm contraste invertido consistente em ambos os temas */
+.bg-fg-pine,
+.fg-darkroom-surface,
+.gallery-bottom-bar {
+  --foreground: #FAFAFA;
+  --card-foreground: #FAFAFA;
+  --accent: #FAFAFA;
+  --accent-hover: #E4E4E7;
+  --accent-foreground: #09090B;
+  --accent-text: #FAFAFA;
+  --primary: #FAFAFA;
+  --primary-foreground: #09090B;
+  --secondary: #222227;
+  --secondary-foreground: #FAFAFA;
+  --muted-foreground: #A1A1AA;
+  --border: #2E2E36;
+  --ring: #FAFAFA;
+}
+
+/* Windows High Contrast / Forced Colors Fallbacks (modern-web-guidance: color) */
+@media (forced-colors: active) {
+  :root,
+  .dark {
+    --background: Canvas;
+    --foreground: CanvasText;
+    --sidebar: Canvas;
+    --card: Canvas;
+    --card-foreground: CanvasText;
+    --popover: Canvas;
+    --popover-foreground: CanvasText;
+    --primary: ButtonFace;
+    --primary-foreground: ButtonText;
+    --secondary: Canvas;
+    --secondary-foreground: CanvasText;
+    --muted: Canvas;
+    --muted-foreground: GrayText;
+    --accent: Highlight;
+    --accent-foreground: HighlightText;
+    --accent-text: Highlight;
+    --border: CanvasText;
+    --input: CanvasText;
+    --ring: Highlight;
+    --fg-surface-highlight: Canvas;
+    --fg-success-bg: Canvas;
+    --fg-success-border: Highlight;
+    --fg-success-text: CanvasText;
+    --fg-warning-bg: Canvas;
+    --fg-warning-border: CanvasText;
+    --fg-warning-text: CanvasText;
+    --fg-danger-bg: Canvas;
+    --fg-danger-border: CanvasText;
+    --fg-danger-text: CanvasText;
+    --fg-info-bg: Canvas;
+    --fg-info-border: CanvasText;
+    --fg-info-text: CanvasText;
+    --fg-pine: Canvas;
+    --fg-pine-soft: Canvas;
+    --fg-pine-border: CanvasText;
+    --fg-darkroom: Canvas;
+    --fg-cream: CanvasText;
+    --fg-cream-subtle: CanvasText;
+    --fg-cream-muted: GrayText;
+    --fg-cream-dim: GrayText;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light dark;
+    font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Editorial Pine & Studio Lime Typography Helpers */
+.fg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fg-editorial-two-tone {
+  color: var(--foreground);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.fg-editorial-two-tone .fg-muted-clause {
+  color: var(--fg-ink-twotone);
+  font-weight: 400;
+}
+
+.fg-section-eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--muted-foreground);
+}
+
+/* Dynamic badge contrast helper with WCAG fallback */
+.fg-badge-dynamic {
+  --badge-bg: var(--accent);
+  background-color: var(--badge-bg);
+  color: var(--accent-foreground);
+}
+
+/* Fallbacks neutros para sliders e diálogo Darkroom Enquadra */
+@supports (color: contrast-color(#18181B)) {
+  .fg-badge-dynamic {
+    color: contrast-color(var(--badge-bg));
+  }
+}
+
+/* Brand-consistent form controls (modern-web-guidance) */
+form input[type="checkbox"],
+form input[type="radio"],
+form input[type="range"],
+input[type="range"].fotogem-range,
+progress.fotogem-progress {
+  accent-color: var(--accent-text);
+}
+
+/* Determinate & indeterminate progress bar (modern-web-guidance) */
+progress.fotogem-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  container-type: inline-size;
+  --progress-bar-radius: 1e5px;
+  --progress-bar-indeterminate-size: 30%;
+  --progress-bar-indeterminate-animation-duration: 1.5s;
+  border-radius: var(--progress-bar-radius);
+  background: var(--secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.fotogem-progress {
+    --progress-bar-indeterminate-animation-duration: 10s;
+  }
+}
+
+progress.fotogem-progress:indeterminate {
+  --progress-bar-animation: progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+
+progress.fotogem-progress:dir(rtl):indeterminate {
+  --progress-bar-animation: progress-bar-indeterminate var(--progress-bar-indeterminate-animation-duration) infinite linear reverse;
+}
+
+progress.fotogem-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.fotogem-progress::-webkit-progress-value {
+  background: var(--accent-text);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.3s;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.fotogem-progress::-moz-progress-bar {
+  background: var(--accent-text);
+  border-radius: var(--progress-bar-radius);
+  transition: inline-size 0.3s;
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+@keyframes progress-bar-indeterminate {
+  from,
+  to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+/* Fallback para browsers sem suporte a accent-color (brand-consistent-forms) */
+@supports not (accent-color: #111114) {
+  input[type="range"].fotogem-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  input[type="range"].fotogem-range::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(to right, #111114 var(--range-progress, 40%), var(--border) var(--range-progress, 40%));
+    border-radius: 4px;
+  }
+  input[type="range"].fotogem-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: #111114;
+    cursor: pointer;
+    margin-top: -4px;
+  }
+  input[type="range"].fotogem-range::-moz-range-track {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+  }
+  input[type="range"].fotogem-range::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: #111114;
+    cursor: pointer;
+    border: 0;
+  }
+}
+
+/* Containment de blocos da grade de fotos para INP fluido em lotes grandes */
+.gallery-photo-grid-chunk {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+.gallery-photo-card {
+  contain: layout style;
+}
+
+@supports not (content-visibility: auto) {
+  .gallery-photo-grid-chunk {
+    contain: layout style paint;
+  }
+}
+
+/* Native top-layer Lightbox & form-factor adaptation (modern-web-guidance) */
+dialog.fotogem-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.fotogem-lightbox::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(9, 9, 11, 0.80);
+  backdrop-filter: blur(8px);
+}
+
+/* Darkroom Atelier Monocromático para o Lightbox em qualquer tema */
+dialog.fg-lightbox-darkroom {
+  color-scheme: only dark;
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --sidebar: #111114;
+  --card: #16161A;
+  --card-foreground: #FAFAFA;
+  --popover: #16161A;
+  --popover-foreground: #FAFAFA;
+  --primary: #FAFAFA;
+  --primary-foreground: #09090B;
+  --secondary: #222227;
+  --secondary-foreground: #FAFAFA;
+  --muted: #222227;
+  --muted-foreground: #A1A1AA;
+  --accent: #FAFAFA;
+  --accent-foreground: #09090B;
+  --accent-text: #FAFAFA;
+  --border: #27272D;
+  --input: #52525B;
+  --ring: #FAFAFA;
+  background-color: #09090B;
+  color: #FAFAFA;
+  accent-color: #FAFAFA;
+  border: 1px solid #27272D;
+  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.78);
+}
+
+dialog.fg-lightbox-darkroom::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(5, 5, 7, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.gallery-client-shell {
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  .gallery-client-shell {
+    --target-size: 44px;
+  }
+}
+
+.gallery-client-shell :where(button, select, input:not([type="checkbox"], [type="radio"])) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+}
+
+.gallery-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  margin: 0 !important;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.gallery-client-shell h1,
+.gallery-client-shell h2,
+.gallery-client-shell h3 {
+  text-wrap: balance;
+}
+
+.gallery-client-shell p,
+.gallery-client-shell li {
+  text-wrap: pretty;
+}
+
+/* Utilities acessíveis para live announcements e validação pós-interação (modern-web-guidance) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: fixed !important;
+  inset-block-start: 0 !important;
+  inset-inline-start: 0 !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  max-inline-size: 1px !important;
+  max-block-size: 1px !important;
+  contain: size layout !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.fg-validated:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--destructive) !important;
+}
+
+.fg-validated:user-valid {
+  border-color: var(--fg-success-text);
+}
+
+/* Tabelas responsivas baseadas em container queries (modern-web-guidance: responsive-table) */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 75vh);
+  container-type: inline-size;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.table-wrapper table.fotogem-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.table-wrapper table.fotogem-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--secondary);
+}
+
+.table-wrapper table.fotogem-table thead th {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table-wrapper table.fotogem-table tbody tr:not(:last-child) td,
+.table-wrapper table.fotogem-table tbody tr:not(:last-child) th {
+  border-bottom: 1px solid var(--border);
+}
+
+.table-wrapper table.fotogem-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--card);
+  padding: 0.875rem 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  vertical-align: top;
+}
+
+.table-wrapper table.fotogem-table tbody td {
+  padding: 0.875rem 1rem;
+  color: var(--foreground);
+  vertical-align: top;
+}
+
+@container (width < 600px) {
+  .table-wrapper table.fotogem-table,
+  .table-wrapper table.fotogem-table thead,
+  .table-wrapper table.fotogem-table tbody,
+  .table-wrapper table.fotogem-table tr,
+  .table-wrapper table.fotogem-table th,
+  .table-wrapper table.fotogem-table td {
+    display: block;
+  }
+
+  .table-wrapper table.fotogem-table thead {
+    display: none;
+  }
+
+  .table-wrapper table.fotogem-table tbody tr {
+    margin-block-end: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: clip;
+  }
+
+  .table-wrapper table.fotogem-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--secondary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-wrapper table.fotogem-table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.375rem 0.75rem;
+    padding: 0.625rem 0.875rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrapper table.fotogem-table tbody td::before {
+    font-weight: 600;
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+
+  .table-wrapper table.fotogem-table tbody td:nth-child(2)::before {
+    content: var(--label-2, "") ": ";
+  }
+  .table-wrapper table.fotogem-table tbody td:nth-child(3)::before {
+    content: var(--label-3, "") ": ";
+  }
+  .table-wrapper table.fotogem-table tbody td:nth-child(4)::before {
+    content: var(--label-4, "") ": ";
+  }
+  .table-wrapper table.fotogem-table tbody td:nth-child(5)::before {
+    content: var(--label-5, "") ": ";
+  }
+  .table-wrapper table.fotogem-table tbody td:nth-child(6)::before {
+    content: var(--label-6, "") ": ";
+  }
+  .table-wrapper table.fotogem-table tbody td:nth-child(7)::before {
+    content: var(--label-7, "") ": ";
+  }
+  .table-wrapper table.fotogem-table tbody td:nth-child(8)::before {
+    content: var(--label-8, "") ": ";
+  }
+}
+
+/* Circular Progress Ring (modern-web-guidance: progress-ring) */
+@property --progress-ring-animated-value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.progress-ring-container {
+  display: inline-grid;
+  grid-template-columns: max-content;
+  grid-template-rows: max-content;
+  place-items: center;
+  position: relative;
+}
+
+.progress-ring-container > * {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+}
+
+.progress-ring {
+  --progress-ring-size: 9.5rem;
+  --progress-ring-track-width: 0.75rem;
+  --progress-ring-track-color: var(--secondary);
+  --progress-ring-fill-color: var(--accent-text);
+  --progress-ring-start-angle: 0deg;
+  --progress-ring-cap-size: calc(var(--progress-ring-track-width) / 2);
+  --_progress-ring-raw: var(--progress-value, 0);
+  --_progress-ring-max: var(--progress-max, 100);
+  --_progress-ring-ratio: clamp(
+    0,
+    calc(var(--_progress-ring-raw) / var(--_progress-ring-max)),
+    1
+  );
+  --_progress-ring-stop: calc(var(--_progress-ring-ratio) * 100%);
+  --_progress-ring-end-angle: calc(
+    var(--progress-ring-start-angle) + var(--_progress-ring-ratio) * 360deg
+  );
+  --_progress-ring-cap-color: color-mix(
+    in srgb,
+    var(--progress-ring-fill-color)
+      calc(clamp(0, var(--_progress-ring-ratio) * 1000, 1) * 100%),
+    transparent
+  );
+  --_inner-radius: calc(
+    var(--progress-ring-size) / 2 - var(--progress-ring-track-width)
+  );
+
+  appearance: none;
+  display: block;
+  inline-size: var(--progress-ring-size);
+  block-size: var(--progress-ring-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  background-image:
+    radial-gradient(
+      circle at
+        calc(50% + (50% - var(--progress-ring-cap-size)) * sin(var(--progress-ring-start-angle)))
+        calc(50% - (50% - var(--progress-ring-cap-size)) * cos(var(--progress-ring-start-angle))),
+      var(--_progress-ring-cap-color) calc(var(--progress-ring-cap-size) - 0.5px),
+      transparent var(--progress-ring-cap-size)
+    ),
+    radial-gradient(
+      circle at
+        calc(50% + (50% - var(--progress-ring-cap-size)) * sin(var(--_progress-ring-end-angle)))
+        calc(50% - (50% - var(--progress-ring-cap-size)) * cos(var(--_progress-ring-end-angle))),
+      var(--_progress-ring-cap-color) calc(var(--progress-ring-cap-size) - 0.5px),
+      transparent var(--progress-ring-cap-size)
+    ),
+    conic-gradient(
+      from var(--progress-ring-start-angle),
+      var(--progress-ring-fill-color) 0% var(--_progress-ring-stop),
+      var(--progress-ring-track-color) var(--_progress-ring-stop) 100%
+    );
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    transparent var(--_inner-radius),
+    #000 calc(var(--_inner-radius) + 0.75px)
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent var(--_inner-radius),
+    #000 calc(var(--_inner-radius) + 0.75px)
+  );
+}
+
+.progress-ring::-webkit-progress-bar {
+  background: transparent;
+}
+
+.progress-ring::-webkit-progress-value {
+  background: transparent;
+}
+
+.progress-ring::-moz-progress-bar {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progress-ring {
+    --progress-ring-animated-value: var(--_progress-ring-raw);
+    --_progress-ring-ratio: clamp(
+      0,
+      calc(var(--progress-ring-animated-value) / var(--_progress-ring-max)),
+      1
+    );
+    transition: --progress-ring-animated-value 0.5s ease-out;
+  }
+}
+
+.progress-ring-content {
+  pointer-events: none;
+  text-align: center;
+  line-height: 1.15;
+}
+
+/* Native <progress> Indeterminate Spinner (modern-web-guidance: spinner) */
+@keyframes fotogem-spinner-rotate {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.fotogem-spinner {
+  --_spinner-duration: 1.4s;
+  --_spinner-size: 1.25rem;
+  --_spinner-thickness: 2.5px;
+  --_spinner-color: currentColor;
+
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: var(--_spinner-size);
+  block-size: var(--_spinner-size);
+  border-radius: 50%;
+  border: var(--_spinner-thickness) solid var(--_spinner-color);
+  border-inline-end-color: transparent;
+  background: transparent;
+  vertical-align: middle;
+  animation: fotogem-spinner-rotate var(--_spinner-duration) linear infinite;
+}
+
+.fotogem-spinner::-webkit-progress-bar,
+.fotogem-spinner::-webkit-progress-value,
+.fotogem-spinner::-moz-progress-bar {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fotogem-spinner {
+    --_spinner-duration: 6s;
+  }
+}
+
+/* Native Dialog Scroll Containment (modern-web-guidance: dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Single-Row Scrollable Admin Tabs (modern-web-guidance: tabs) */
+.admin-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-tab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.admin-tab:hover {
+  color: var(--foreground);
+}
+
+.admin-tab[aria-selected="true"],
+.admin-tab[data-state="active"] {
+  color: var(--foreground);
+  font-weight: 600;
+  border-bottom: 3px solid var(--accent-text);
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 0.375rem;
+}
+
+/* Persistent Top-Layer Admin Toast (modern-web-guidance: persistent-toast-notifications) */
+.admin-toast[popover] {
+  position: fixed;
+  inset: auto 1.25rem 1.25rem auto;
+  margin: 0;
+  max-width: min(28rem, calc(100vw - 2rem));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.24);
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+}
+
+.admin-toast[popover]:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .admin-toast[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-toast[popover] {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Topbar Route Navigation Progress (<progress> Indeterminate - modern-web-guidance: progress) */
+@keyframes enquadra-nav-progress-slide {
+  from,
+  to {
+    inline-size: var(--enquadra-nav-progress-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+.enquadra-nav-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  container-type: inline-size;
+  --enquadra-nav-progress-size: 32%;
+  --enquadra-nav-progress-duration: 1.25s;
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enquadra-nav-progress {
+    --enquadra-nav-progress-duration: 10s;
+  }
+}
+
+.enquadra-nav-progress:indeterminate {
+  --enquadra-nav-progress-animation: enquadra-nav-progress-slide
+    var(--enquadra-nav-progress-duration) infinite linear;
+}
+
+.enquadra-nav-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.enquadra-nav-progress::-webkit-progress-value {
+  background: var(--foreground);
+  animation: var(--enquadra-nav-progress-animation, revert-rule);
+}
+
+.enquadra-nav-progress::-moz-progress-bar {
+  background: var(--foreground);
+  animation: var(--enquadra-nav-progress-animation, revert-rule);
+}

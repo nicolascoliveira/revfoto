@@ -1,0 +1,13 @@
+{
+  "id": "P052",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Eu já uso outro sistema brasileiro e não vou migrar meu fluxo inteiro agora tendo receio de colocar meu WhatsApp comercial em risco por causa dos avisos automáticos.",
+  "objection": "O meu maior medo é ter que conectar meu número principal de WhatsApp comercial no sistema e acabar sofrendo bloqueio ou queda, porque é por lá que eu fecho ensaios e falo com todas as minhas clientes.",
+  "would_change_my_mind": "Deixar claro logo de cara que os avisos automáticos saem por API oficial ou número próprio do sistema, sem risco nenhum pro meu WhatsApp comercial, e mostrar na prática quanto tempo isso economiza na minha rotina.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 79,
+  "price_too_expensive": 129
+}

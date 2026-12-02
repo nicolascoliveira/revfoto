@@ -1,0 +1,13 @@
+{
+  "id": "P088",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como fotógrafo de meio período, R$ 59/mês por só 50 GB recicláveis não me convence frente ao Google One de R$ 14,99 por 200 GB e aos concorrentes nacionais na mesma faixa de preço. A venda automática de extras com Pix e 0% de comissão interessa, mas o custo fixo mensal pesa para o meu volume atual de ensaios.",
+  "objection": "Pagar R$ 59 todo mês por apenas 50 GB com os arquivos em alta expirando em 60 dias: se um cliente enrolar para baixar ou pedir o link de novo depois, vou continuar dependendo de outro armazenamento e ter trabalho dobrado.",
+  "would_change_my_mind": "Um plano inicial perto de R$ 35–40/mês com mais prazo/espaço para entrega, ou testar os 14 dias grátis em um ensaio real e ver o cliente pagar fotos extras no Pix pelo WhatsApp sem atrito.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P051",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A venda automática de fotos extras com desconto progressivo e 0% de comissão encaixa muito bem no meu modelo de pacotes enxutos, mas o texto fala em avisos automáticos sem explicar como isso funciona. Hoje eu mesmo mando o link pro cliente e não arrisco conectar meu WhatsApp comercial principal com medo de queda ou bloqueio.",
+  "objection": "Meu maior receio é ter que plugar meu WhatsApp comercial principal para disparar esses avisos automáticos e acabar tomando bloqueio ou ficando fora do ar bem no meio dos agendamentos de ensaio.",
+  "would_change_my_mind": "Deixar claro que os avisos automáticos usam API oficial ou um número próprio da plataforma/e-mail, sem exigir a conexão do meu WhatsApp principal nem gerar risco de banimento.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 159
+}

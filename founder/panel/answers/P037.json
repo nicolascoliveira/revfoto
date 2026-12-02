@@ -1,0 +1,13 @@
+{
+  "id": "P037",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Eu já edito até tarde no Lightroom e só mando o link pelo WhatsApp manualmente; colocar mais uma ferramenta para configurar Pix, contrato e avisos automáticos agora me parece trabalhoso demais para quem faz meio período. Além disso, não arrisco perder ou tomar bloqueio no meu WhatsApp principal por causa de automação.",
+  "objection": "Meu maior receio é conectar meu WhatsApp comercial principal nesses avisos automáticos e acabar sofrendo queda ou bloqueio, perdendo o contato com meus clientes.",
+  "would_change_my_mind": "Se os avisos automáticos fossem enviados pela própria plataforma sem precisar conectar meu WhatsApp principal, e eu conseguisse criar uma galeria simples na hora sem ter que configurar contrato e Pix antes.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

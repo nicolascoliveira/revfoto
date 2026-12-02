@@ -1,0 +1,13 @@
+{
+  "id": "P033",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "A ideia de vender fotos extras com desconto progressivo sem comissão e reciclar os arquivos pesados após 60 dias ataca exatamente o que me faz perder dinheiro e espaço hoje. Mesmo assim, na correria de um estúdio consolidado de casamentos e eventos, eu não assinaria agora por receio do trabalho de implantar e configurar todo esse fluxo.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento para o Pix automático, adaptando contratos e ajustando avisos de WhatsApp, e o sistema ficar parado no meio da semana porque não consegui colocar para rodar rápido de verdade.",
+  "would_change_my_mind": "Ter certeza de que o Pix, um contrato pronto para editar e os avisos já vêm pré-configurados sem precisar lidar com gateway técnico ou horas de ajuste antes da primeira galeria.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 149,
+  "price_too_expensive": 249
+}

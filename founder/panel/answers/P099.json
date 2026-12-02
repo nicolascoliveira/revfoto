@@ -1,0 +1,13 @@
+{
+  "id": "P099",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Eu já pago cerca de R$ 50 a R$ 60 no meu sistema atual aqui no Brasil e mais R$ 14,99 no Google One, então trocar toda a minha rotina e migrar meus clientes para uma ferramenta nova dá trabalho demais sem garantia de que vou vender mais fotos extras.",
+  "objection": "Os 50 GB do plano de R$ 59 parecem pouco perto dos 200 GB que pago barato no Google One, e fico receosa de apagar os arquivos em alta em 60 dias e alguma cliente voltar pedindo as fotos depois, além de não saber se esses avisos automáticos vão mesmo pelo WhatsApp onde as clientes respondem.",
+  "would_change_my_mind": "Ver na prática durante o teste que a cobrança de parcelas e os lembretes de download funcionam direto no WhatsApp da cliente e realmente fecham mais vendas de fotos extras no Pix sem eu precisar ficar cobrando uma por uma.",
+  "price_too_cheap": 25,
+  "price_cheap": 45,
+  "price_expensive": 85,
+  "price_too_expensive": 119
+}

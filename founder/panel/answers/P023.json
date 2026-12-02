@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "Automatizar cobrança via Pix e lembretes para o cliente baixar as fotos resolveria minha maior dor diária, mas o modelo de reciclar os arquivos em alta em 60 dias não combina com o padrão de entrega que sustenta meu ticket alto. Além disso, não dá para saber pelo anúncio se a galeria tem apresentação editorial sofisticada e download realmente simples no celular.",
+  "objection": "Não quero perder acesso às galerias antigas em alta resolução depois de 60 dias nem ficar refém de um Cofre Permanente pago à parte sem nem saber quanto custa, além do receio de o layout parecer simples demais para clientes que pagam caro.",
+  "would_change_my_mind": "Ver exemplos reais de galerias com estética editorial impecável e download descomplicado no celular, junto com o preço transparente do Cofre Permanente ou retenção dos arquivos em alta incluída no plano.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 199
+}

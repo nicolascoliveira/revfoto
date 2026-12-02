@@ -1,0 +1,13 @@
+{
+  "id": "P062",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho meu fluxo rodando no Lightroom com Google Drive e WhatsApp, e meus clientes leigos já sabem abrir a pasta sem me dar dor de cabeça. Mudar todo o processo do estúdio agora dá trabalho e pode atrapalhar a escolha das fotos extras.",
+  "objection": "Tenho receio de mandar um link novo no WhatsApp, o cliente não saber usar para selecionar e pagar as fotos adicionais, e ainda ter que me preocupar com o prazo de 60 dias antes dos arquivos em alta serem reciclados.",
+  "would_change_my_mind": "Ver na prática, no teste gratuito de 14 dias, um cliente meu bem leigo abrindo o link no celular, escolhendo fotos extras com desconto progressivo e pagando no Pix sozinho sem me chamar para tirar dúvida.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 129,
+  "price_too_expensive": 199
+}

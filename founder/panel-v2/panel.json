@@ -1,0 +1,86 @@
+{
+ "n": 20,
+ "seed": 119899,
+ "customer": {
+  "business": "Revelo — Plataforma de orçamentos, contratos digitais, cobrança Pix/Cartão, WhatsApp e galerias com venda automática de fotos extras para fotógrafos no Brasil",
+  "target": "Fotógrafos independentes e estúdios fotográficos no Brasil (ensaios, família, gestante, newborn, eventos e casamentos), com renda anual estimada informada em Reais (R$)",
+  "where": "Brasil (100% online)",
+  "age": [
+   23,
+   52
+  ],
+  "segments": [
+   {
+    "name": "Iniciante / Meio período (renda anual em R$)",
+    "share": 0.35,
+    "income": [
+     24000,
+     54000
+    ]
+   },
+   {
+    "name": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+    "share": 0.4,
+    "income": [
+     54000,
+     120000
+    ]
+   },
+   {
+    "name": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+    "share": 0.25,
+    "income": [
+     120000,
+     260000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Fluxo manual (Drive + WhatsApp)",
+    "share": 0.28,
+    "how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito."
+   },
+   {
+    "name": "Já usa concorrente brasileiro",
+    "share": 0.22,
+    "how": "Já assina Alboom, EPICS Select, Beeld, Seleto Foto ou AgendaFoto; só muda se houver ganho claro de receita ou economia de trabalho."
+   },
+   {
+    "name": "Focado em venda de fotos extras",
+    "share": 0.18,
+    "how": "Entrega pacotes enxutos (ex.: 15 a 25 fotos) e depende da escolha do cliente para faturar com venda de fotos adicionais."
+   },
+   {
+    "name": "Sensível a preço / avulso",
+    "share": 0.14,
+    "how": "Compara toda assinatura com Google One (R$ 9,99–14,99/mês) ou créditos avulsos (Selpics R$ 19,90); foge de mensalidade alta e taxas."
+   },
+   {
+    "name": "Sem tempo / solo sobrecarregado",
+    "share": 0.1,
+    "how": "Faz tudo sozinho entre ensaios e edição; abandona ferramentas que exigem muita configuração antes do primeiro resultado."
+   },
+   {
+    "name": "Exigente em apresentação editorial",
+    "share": 0.08,
+    "how": "Valoriza estética sofisticada para justificar preço alto ao cliente final e download simples no celular."
+   }
+  ],
+  "objections": [
+   "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias",
+   "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+   "Tenho medo de perder horas configurando gateway de pagamento, contratos e WhatsApp",
+   "Tenho receio de conectar meu WhatsApp comercial principal por risco de queda ou bloqueio",
+   "Faço poucos ensaios por mês; mensalidade fixa pesa quando a agenda cai",
+   "Meus clientes são leigos e já entendem o Google Drive, mudar dá trabalho"
+  ],
+  "habits": [
+   "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp",
+   "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp",
+   "responde pedidos de orçamento pelo celular entre um ensaio e outro",
+   "apaga galerias antigas ou paga planos extras na nuvem quando o espaço acaba"
+  ]
+ },
+ "pitch": "Revelo — sistema online no Brasil que transforma seus ensaios em uma máquina de vender fotos extras e fechar contratos com Pix automático, cobrando 0% de comissão da plataforma.\nSem mensalidade pesada nos meses parados: escolha o Passe Avulso (R$ 19,90 por galeria ativa, 5 GB em alta por 180 dias, sem mensalidade), Start (R$ 29,90/mês, 30 GB ativos + 180 dias), Pro (R$ 49,90/mês, 120 GB ativos + 365 dias) ou Scale (R$ 89,90/mês, 350 GB ativos + 2 anos); opção de Cofre Permanente +100 GB por R$ 19,90/mês.\nEm todos os planos: galerias ilimitadas, provas WebP 1600px no Modo A ilimitadas sem gastar seus GBs, e o álbum WebP bonito fica no ar para sempre no mesmo link após o prazo confortável dos arquivos em alta (6 meses a 2 anos).\nSem dor de cabeça para configurar: teste uma galeria demonstrativa real no celular antes de criar conta, publique sua 1ª galeria de venda de extras em 2 minutos (contrato e gateway ficam opcionais para quando quiser) e dispare avisos por e-mail oficial da plataforma + link 1-clique sem arriscar seu WhatsApp principal.\nTurma Fundadores (primeiros 30 estúdios até 19/12/2026): 14 dias grátis sem cartão + setup assistido de 15 min + preço travado por 12 meses + Garantia Condicional de 30 dias (\"Paga com Extras\": publicou 1 galeria com venda progressiva de extras no 1º mês pago e não recuperou a assinatura, devolvemos 100% no Pix)."
+}

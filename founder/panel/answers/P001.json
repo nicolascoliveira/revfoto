@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Com poucos ensaios no mês, assumir uma mensalidade fixa de R$ 59 pesa no meu orçamento quando a agenda cai, já que hoje resolvo orçamento, Pix e entrega pelo WhatsApp e Google Drive sem gastar nada.",
+  "objection": "Pagar assinatura todo mês mesmo em períodos parados sem garantia de que vou vender fotos extras suficientes para o sistema se pagar.",
+  "would_change_my_mind": "Ter uma cobrança só por ensaio criado ou um plano bem mais barato para quem faz poucos trabalhos por mês, sem mensalidade fixa alta.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

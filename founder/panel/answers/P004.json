@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No meu estúdio de casamentos e eventos eu vivo sem tempo entre ensaios e edição, e não posso arriscar ter arquivos em alta reciclados em 60 dias quando cliente volta meses depois pedindo o download de novo.",
+  "objection": "O prazo de 60 dias para os arquivos em alta expirarem me trava na hora: manter só o WebP no ar não resolve quando o cliente perde as fotos, e pagar um Cofre Permanente à parte parece só trocar um plano extra de nuvem por outro, além do trabalho de configurar outro sistema.",
+  "would_change_my_mind": "Se o plano de R$ 119 já mantivesse os arquivos em alta resolução sem expirar em 60 dias e desse para colocar minha operação para rodar sem ter que parar a semana configurando tudo.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 129,
+  "price_too_expensive": 199
+}

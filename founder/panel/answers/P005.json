@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "A venda automática de fotos extras com desconto progressivo e as provas em WebP sem lotar meu espaço resolvem exatamente o meu dia a dia, mas travei na hora porque parece exigir muita configuração inicial para ligar Pix, contrato e avisos no meio da minha rotina corrida.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento, contrato digital e WhatsApp e acabar travando no meio de uma semana cheia de ensaios, mesmo com a promessa de que leva 5 minutos.",
+  "would_change_my_mind": "Poder começar usando só a galeria de seleção e venda de extras em poucos cliques, ou ver uma demonstração real mostrando que o Pix automático e os avisos funcionam sem eu ter que configurar conta em gateway nem mexer com código.",
+  "price_too_cheap": 25,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 159
+}

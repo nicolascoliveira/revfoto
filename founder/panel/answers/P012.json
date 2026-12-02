@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Eu já pago um sistema brasileiro e uso o Google Drive porque meus clientes leigos já entendem; com a minha renda de meio período, não vou trocar tudo e assumir R$ 59 por mês sem ter certeza de que vai sobrar tempo ou entrar dinheiro a mais.",
+  "objection": "Mudar de ferramenta dá muito trabalho e tenho medo de o cliente leigo se enrolar no link novo, perder o prazo de 60 dias para baixar as fotos em alta e vir me cobrar no WhatsApp.",
+  "would_change_my_mind": "Testar grátis no celular com um ensaio real e ver cliente leigo escolhendo e pagando foto extra no Pix sem me dar suporte, ou sair mais barato que o que já pago hoje.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 59,
+  "price_too_expensive": 89
+}

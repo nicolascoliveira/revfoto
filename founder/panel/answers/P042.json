@@ -1,0 +1,13 @@
+{
+  "id": "P042",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Já pago R$ 14,99 no Google One com 200 GB e prefiro gastar só quando tenho ensaio, como nos créditos avulsos do Selpics a R$ 19,90. Assinar mais R$ 59 todo mês por apenas 50 GB em alta pesa no bolso nos meses mais fracos.",
+  "objection": "A mensalidade fixa de R$ 59 para ter só 50 GB que são reciclados em 60 dias não compensa frente ao meu custo atual de nuvem, e eu evito ao máximo assumir mais uma assinatura recorrente.",
+  "would_change_my_mind": "Ter uma opção avulsa por galeria ou por crédito sem mensalidade fixa, ou uma assinatura na faixa de R$ 29 a R$ 35 por mês.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Maeve",
+  "age": 32,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 102000,
+  "behaviour": "Fluxo manual (Drive + WhatsApp)",
+  "behaviour_how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P002",
+  "name": "Tariq",
+  "age": 46,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 53000,
+  "behaviour": "Exigente em apresentação editorial",
+  "behaviour_how": "Valoriza estética sofisticada para justificar preço alto ao cliente final e download simples no celular.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp"
+ },
+ {
+  "id": "P003",
+  "name": "Ava",
+  "age": 41,
+  "segment": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+  "income": 258000,
+  "behaviour": "Sensível a preço / avulso",
+  "behaviour_how": "Compara toda assinatura com Google One (R$ 9,99–14,99/mês) ou créditos avulsos (Selpics R$ 19,90); foge de mensalidade alta e taxas.",
+  "objection": "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias",
+  "habit": "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp"
+ },
+ {
+  "id": "P004",
+  "name": "Daniel",
+  "age": 24,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 43000,
+  "behaviour": "Sem tempo / solo sobrecarregado",
+  "behaviour_how": "Faz tudo sozinho entre ensaios e edição; abandona ferramentas que exigem muita configuração antes do primeiro resultado.",
+  "objection": "Tenho receio de conectar meu WhatsApp comercial principal por risco de queda ou bloqueio",
+  "habit": "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp"
+ },
+ {
+  "id": "P005",
+  "name": "Freya",
+  "age": 24,
+  "segment": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+  "income": 130000,
+  "behaviour": "Focado em venda de fotos extras",
+  "behaviour_how": "Entrega pacotes enxutos (ex.: 15 a 25 fotos) e depende da escolha do cliente para faturar com venda de fotos adicionais.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp"
+ },
+ {
+  "id": "P006",
+  "name": "Aisha",
+  "age": 52,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 73000,
+  "behaviour": "Focado em venda de fotos extras",
+  "behaviour_how": "Entrega pacotes enxutos (ex.: 15 a 25 fotos) e depende da escolha do cliente para faturar com venda de fotos adicionais.",
+  "objection": "Faço poucos ensaios por mês; mensalidade fixa pesa quando a agenda cai",
+  "habit": "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp"
+ },
+ {
+  "id": "P007",
+  "name": "Selin",
+  "age": 32,
+  "segment": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+  "income": 179000,
+  "behaviour": "Já usa concorrente brasileiro",
+  "behaviour_how": "Já assina Alboom, EPICS Select, Beeld, Seleto Foto ou AgendaFoto; só muda se houver ganho claro de receita ou economia de trabalho.",
+  "objection": "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P008",
+  "name": "Ivy",
+  "age": 31,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 32000,
+  "behaviour": "Exigente em apresentação editorial",
+  "behaviour_how": "Valoriza estética sofisticada para justificar preço alto ao cliente final e download simples no celular.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento, contratos e WhatsApp",
+  "habit": "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp"
+ },
+ {
+  "id": "P009",
+  "name": "Sol",
+  "age": 34,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 116000,
+  "behaviour": "Sensível a preço / avulso",
+  "behaviour_how": "Compara toda assinatura com Google One (R$ 9,99–14,99/mês) ou créditos avulsos (Selpics R$ 19,90); foge de mensalidade alta e taxas.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp"
+ },
+ {
+  "id": "P010",
+  "name": "Idris",
+  "age": 50,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 104000,
+  "behaviour": "Fluxo manual (Drive + WhatsApp)",
+  "behaviour_how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito.",
+  "objection": "Meus clientes são leigos e já entendem o Google Drive, mudar dá trabalho",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P011",
+  "name": "Nora",
+  "age": 39,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 36000,
+  "behaviour": "Já usa concorrente brasileiro",
+  "behaviour_how": "Já assina Alboom, EPICS Select, Beeld, Seleto Foto ou AgendaFoto; só muda se houver ganho claro de receita ou economia de trabalho.",
+  "objection": "Faço poucos ensaios por mês; mensalidade fixa pesa quando a agenda cai",
+  "habit": "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp"
+ },
+ {
+  "id": "P012",
+  "name": "Sofia",
+  "age": 44,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 120000,
+  "behaviour": "Fluxo manual (Drive + WhatsApp)",
+  "behaviour_how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento, contratos e WhatsApp",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P013",
+  "name": "Kai",
+  "age": 41,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 36000,
+  "behaviour": "Fluxo manual (Drive + WhatsApp)",
+  "behaviour_how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "apaga galerias antigas ou paga planos extras na nuvem quando o espaço acaba"
+ },
+ {
+  "id": "P014",
+  "name": "Liam",
+  "age": 44,
+  "segment": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+  "income": 205000,
+  "behaviour": "Focado em venda de fotos extras",
+  "behaviour_how": "Entrega pacotes enxutos (ex.: 15 a 25 fotos) e depende da escolha do cliente para faturar com venda de fotos adicionais.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp"
+ },
+ {
+  "id": "P015",
+  "name": "Sana",
+  "age": 31,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 58000,
+  "behaviour": "Já usa concorrente brasileiro",
+  "behaviour_how": "Já assina Alboom, EPICS Select, Beeld, Seleto Foto ou AgendaFoto; só muda se houver ganho claro de receita ou economia de trabalho.",
+  "objection": "Meus clientes são leigos e já entendem o Google Drive, mudar dá trabalho",
+  "habit": "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp"
+ },
+ {
+  "id": "P016",
+  "name": "Maya",
+  "age": 23,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 34000,
+  "behaviour": "Sensível a preço / avulso",
+  "behaviour_how": "Compara toda assinatura com Google One (R$ 9,99–14,99/mês) ou créditos avulsos (Selpics R$ 19,90); foge de mensalidade alta e taxas.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "apaga galerias antigas ou paga planos extras na nuvem quando o espaço acaba"
+ },
+ {
+  "id": "P017",
+  "name": "Declan",
+  "age": 29,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 83000,
+  "behaviour": "Fluxo manual (Drive + WhatsApp)",
+  "behaviour_how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito.",
+  "objection": "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P018",
+  "name": "Nia",
+  "age": 39,
+  "segment": "Iniciante / Meio período (renda anual em R$)",
+  "income": 40000,
+  "behaviour": "Fluxo manual (Drive + WhatsApp)",
+  "behaviour_how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito.",
+  "objection": "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P019",
+  "name": "Diego",
+  "age": 48,
+  "segment": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+  "income": 161000,
+  "behaviour": "Sem tempo / solo sobrecarregado",
+  "behaviour_how": "Faz tudo sozinho entre ensaios e edição; abandona ferramentas que exigem muita configuração antes do primeiro resultado.",
+  "objection": "Tenho receio de conectar meu WhatsApp comercial principal por risco de queda ou bloqueio",
+  "habit": "responde pedidos de orçamento pelo celular entre um ensaio e outro"
+ },
+ {
+  "id": "P020",
+  "name": "Kofi",
+  "age": 42,
+  "segment": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+  "income": 107000,
+  "behaviour": "Já usa concorrente brasileiro",
+  "behaviour_how": "Já assina Alboom, EPICS Select, Beeld, Seleto Foto ou AgendaFoto; só muda se houver ganho claro de receita ou economia de trabalho.",
+  "objection": "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+  "habit": "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp"
+ }
+]

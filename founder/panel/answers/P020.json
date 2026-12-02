@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A proposta de provas leves em WebP e entrega reciclável ataca bem o meu problema de espaço na nuvem, mas não fecho agora porque o texto promete avisos automáticos sem esclarecer o risco de conectar meu WhatsApp comercial principal e não mostra se a apresentação tem nível editorial.",
+  "objection": "Tenho receio de conectar meu WhatsApp comercial principal por risco de queda ou bloqueio, além de não saber se o visual da galeria passa a sofisticação editorial que preciso para justificar meu preço e se o download no celular é realmente simples para o cliente.",
+  "would_change_my_mind": "Ter garantia de que os avisos automáticos não colocam meu WhatsApp comercial em risco de bloqueio e ver galerias reais mostrando estética editorial sofisticada com download fácil no celular.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 99,
+  "price_too_expensive": 159
+}

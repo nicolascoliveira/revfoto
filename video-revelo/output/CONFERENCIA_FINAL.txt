@@ -1,0 +1,11 @@
+=== CONFERÊNCIA FINAL — REVELO MOTION 9:16 ===
+[APROVADO] Resolução: 1080x1920 (esperado 1080x1920)
+[APROVADO] FPS: 30/1 (esperado 30/1)
+[APROVADO] Duração: 46.66s vs áudio 46.66s
+[APROVADO] Áudio estéreo: aac 48000Hz 2ch
+[APROVADO] Tela preta no meio: 0 ocorrências
+[APROVADO] Loudness integrado: -14.1 LUFS (alvo -14 ± 1.5)
+[APROVADO] Pico de áudio: -2.6 dBFS (limite <= -1.0)
+[APROVADO] Folha de conferência gerada: c:\Users\user\Documents\sistemas\fotogem\video-revelo\output\folha_conferencia.jpg
+
+RESULTADO GERAL: APROVADO

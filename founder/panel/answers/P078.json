@@ -1,0 +1,13 @@
+{
+  "id": "P078",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Já pago um sistema brasileiro que funciona bem no meu fluxo entre o Lightroom e o WhatsApp, então não vou migrar para uma ferramenta em que as fotos em alta somem depois de 60 dias. Mesmo com a venda automática de extras, o risco de dor de cabeça com cliente antigo pedindo arquivo perdido pesa mais.",
+  "objection": "Não quero perder acesso às galerias antigas em alta resolução depois de 60 dias e ainda ter que pagar um Cofre Permanente à parte se precisar manter esses arquivos disponíveis por mais tempo.",
+  "would_change_my_mind": "Se os arquivos em alta resolução ficassem disponíveis por pelo menos 1 ano no plano de R$ 59 sem cobrar cofre à parte e eu pudesse testar na prática que a venda automática de extras aumenta meu ticket.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 119
+}

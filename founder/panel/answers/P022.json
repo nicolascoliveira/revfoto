@@ -1,0 +1,13 @@
+{
+  "id": "P022",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho minha rotina toda rodando no sistema que assino hoje para contratos e entrega, então não vou parar minhas noites de edição no Lightroom para migrar de plataforma sem ter certeza de que o ganho compensa o trabalho.",
+  "objection": "Tenho medo de perder horas configurando gateway de pagamento para o Pix, ajustando meus contratos de casamento e conectando o WhatsApp, além de receio de que o prazo de 60 dias para o download em alta dê dor de cabeça com clientes que somem.",
+  "would_change_my_mind": "Uma migração assistida em que alguém configure meu Pix, importe meus contratos e teste o WhatsApp comigo em minutos, junto com prova real de quanto estúdios de casamento faturam a mais na venda automática de fotos extras.",
+  "price_too_cheap": 29,
+  "price_cheap": 69,
+  "price_expensive": 149,
+  "price_too_expensive": 249
+}

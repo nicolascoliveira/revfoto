@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Com poucos ensaios por mês e já usando outro sistema nacional, pagar R$ 59 fixos pesa quando a agenda esfria e não garante retorno imediato que justifique a troca.",
+  "objection": "Assumir uma mensalidade fixa de R$ 59 mesmo nos meses com poucos clientes, somado ao trabalho de migrar meus fluxos do sistema que já uso hoje.",
+  "would_change_my_mind": "Um plano de entrada por volta de R$ 29/mês para quem tem pouco volume ou cobrança apenas por ensaio/venda realizada.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

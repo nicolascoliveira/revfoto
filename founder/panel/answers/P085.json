@@ -1,0 +1,13 @@
+{
+  "id": "P085",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Com poucos ensaios no mês e uma agenda que oscila, assumir mais uma mensalidade fixa de R$ 59 agora pesa no caixa, ainda mais já resolvendo tudo no Drive, Pix direto e WeTransfer de graça.",
+  "objection": "O que mais pesa é pagar todo mês mesmo quando a agenda cai e não entra ensaio suficiente para cobrir o sistema, além de ter que migrar o fluxo que já faço no WhatsApp.",
+  "would_change_my_mind": "Ter uma opção de pagamento avulso por ensaio ou galeria ativada, sem mensalidade fixa nos meses parados.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

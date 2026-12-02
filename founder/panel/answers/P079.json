@@ -1,0 +1,13 @@
+{
+  "id": "P079",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho meu fluxo consolidado editando no Lightroom e mandando pelo Google Drive no WhatsApp, e mudar tudo para uma plataforma nova agora daria muito trabalho no meio da rotina de eventos.",
+  "objection": "Meus clientes são leigos e já entendem o Google Drive; tenho receio de eles se enrolarem em um sistema novo na hora de escolher e pagar as fotos extras, além de achar arriscado os arquivos em alta ficarem só 60 dias disponíveis para download.",
+  "would_change_my_mind": "Ver na prática, em um teste com um cliente real, que qualquer pessoa leiga consegue abrir o link no WhatsApp, escolher e pagar as fotos extras sozinha sem me dar suporte.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 149,
+  "price_too_expensive": 250
+}

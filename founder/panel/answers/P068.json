@@ -1,0 +1,13 @@
+{
+  "id": "P068",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho meu fluxo rodando bem com orçamento em PDF no WhatsApp, Pix direto e entrega no Drive, e em casamentos e eventos meus clientes leigos já sabem usar isso sem eu precisar dar suporte.",
+  "objection": "Mudar todo o meu processo de atendimento e entrega dá trabalho e tenho receio de confundir clientes menos acostumados com tecnologia, além de 50 GB parecer pouco para entregas de casamentos e eventos sem precisar pagar o plano mais caro.",
+  "would_change_my_mind": "Ver na prática que um cliente totalmente leigo consegue assinar o contrato, pagar o Pix e baixar as fotos do casamento pelo celular em dois cliques sem me mandar mensagem pedindo ajuda.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 89,
+  "price_too_expensive": 149
+}

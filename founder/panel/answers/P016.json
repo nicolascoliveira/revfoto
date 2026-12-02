@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Para quem faz casamentos e eventos, 50 GB no plano de R$ 59 aperta rápido e o de 200 GB já vai para R$ 119, enquanto no Google One pago R$ 14,99 por 200 GB e nos concorrentes fico na faixa de R$ 50 a R$ 60 ou no avulso.",
+  "objection": "Fugir de mensalidade alta pesa muito: pagar R$ 119 todo mês, ainda com limite de 60 dias para baixar em alta e cofre permanente cobrado à parte, parece caro perto do que já gasto hoje.",
+  "would_change_my_mind": "Ter pelo menos 200 GB sem reciclagem em 60 dias na faixa de R$ 35 a R$ 49 por mês, ou um modelo de créditos avulsos para pagar só quando entregar evento.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 99
+}

@@ -1,0 +1,17 @@
+=== CRÉDITOS DE MÍDIA & ÁUDIO — REVELO MOTION 9:16 ===
+
+1. Trilha Sonora (Royalty-Free)
+   - "Happy Beats Business Moves Vol. 12" — Sascha Ende (ende.app)
+   - Uso permitido conforme licença da biblioteca royalty-free local.
+
+2. Efeitos Sonoros (SFX)
+   - Síntese procedural espacial (air, wood, glass, sub, bubble) — sfx_palette.py
+   - Efeitos de UI (whoosh-short, pop, click, click-soft, impact-bass-1, sparkle) — pacote local de template de vídeo.
+
+3. Narração (Voz)
+   - Síntese neural PT-BR (`pt-BR-ThalitaMultilingualNeural`) com alinhamento por palavra via `faster-whisper`.
+
+4. Imagens & Tipografia
+   - Ilustrações originais da personagem Marina geradas exclusivamente para este vídeo.
+   - Fotografias editoriais de estúdio do acervo interno do projeto (`design system/assets/`).
+   - Marca oficial Revelo (`public/images/revelo-mark.svg`) e tipografia OFL (`Plus Jakarta Sans Variable` + `Newsreader Variable`).

@@ -1,0 +1,13 @@
+{
+  "id": "P083",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Hoje já resolvo meus orçamentos pelo WhatsApp com Pix direto e entrego no Google Drive sem mensalidade, e não me sinto segura com um sistema onde os arquivos em alta expiram em 60 dias.",
+  "objection": "Não quero perder acesso às galerias antigas se as fotos em alta forem recicladas em 60 dias; direto tem cliente que pede o link de novo meses depois, e ter que ir para o plano de R$ 119 mais o Cofre Permanente pago à parte foge da minha realidade.",
+  "would_change_my_mind": "Manter os arquivos em alta das galerias antigas disponíveis por bem mais tempo ou já incluir espaço permanente no plano Essencial de R$ 59.",
+  "price_too_cheap": 15,
+  "price_cheap": 39,
+  "price_expensive": 79,
+  "price_too_expensive": 119
+}

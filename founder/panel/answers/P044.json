@@ -1,0 +1,13 @@
+{
+  "id": "P044",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Eu evito assumir mensalidade fixa de R$ 59 todo mês, porque quando o movimento cai continuo pagando o mesmo valor enquanto no Google One pago R$ 14,99 e no avulso só gasto quando fecho ensaio. Mesmo com contrato e Pix juntos, prefiro pagar por uso do que prender mais uma assinatura no orçamento.",
+  "objection": "Pagar R$ 59 por mês por apenas 50 GB de entrega ativa e ainda ter que pagar Cofre Permanente à parte se quiser guardar arquivos por mais tempo pesa no bolso comparado a soluções avulsas.",
+  "would_change_my_mind": "Ter uma opção de créditos avulsos por galeria na faixa de R$ 15 a R$ 20 ou um plano de entrada mensal por volta de R$ 29 sem limite apertado de armazenamento.",
+  "price_too_cheap": 10,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 59
+}

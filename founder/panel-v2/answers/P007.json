@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho todo o meu fluxo de galerias, seleção e contratos rodando no concorrente que assino hoje, então não mudo de ferramenta sem uma garantia real de mais faturamento ou menos trabalho. Com a agenda cheia de casamentos e orçamentos no celular, migrar de plataforma agora traz mais atrito do que vantagem comprovada.",
+  "objection": "Para casamentos e eventos os arquivos em alta pesam muito: mesmo o WebP ficando no ar, os arquivos originais expiram após o prazo do plano e ter que pagar cofre adicional por cada 100 GB ou confiar meus clientes a um sistema recém-lançado ainda me deixa insegura.",
+  "would_change_my_mind": "Ver estúdios de casamento consolidados provando que vendem mais fotos extras com esse fluxo de Pix automático e ter uma forma prática de manter arquivos em alta de eventos antigos sem estourar o custo mensal.",
+  "price_too_cheap": 19,
+  "price_cheap": 45,
+  "price_expensive": 89,
+  "price_too_expensive": 150
+}

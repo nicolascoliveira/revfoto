@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "quality",
+  "reason": "Eu já me viro bem mandando orçamento e cobrando no WhatsApp com Pix direto e Drive sem pagar mensalidade. Pagar R$ 59 por mês para os arquivos em alta serem reciclados em 60 dias não me atende, e subir para o plano de R$ 119 com cofre pago à parte fica pesado.",
+  "objection": "Não quero perder o acesso às fotos em alta das galerias antigas depois de 60 dias e acabar na mão se um cliente pedir o download meses depois, ainda mais sem saber quanto custa esse Cofre Permanente à parte.",
+  "would_change_my_mind": "Se o plano de R$ 59 já mantivesse os arquivos em alta no ar por pelo menos 1 ano sem reciclar, ou se houvesse um valor claro e barato para manter o armazenamento permanente sem precisar assinar o plano de R$ 119.",
+  "price_too_cheap": 15,
+  "price_cheap": 35,
+  "price_expensive": 69,
+  "price_too_expensive": 110
+}

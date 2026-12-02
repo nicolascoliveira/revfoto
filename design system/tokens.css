@@ -1,0 +1,422 @@
+/* ==========================================================================
+   FOTOGEM DESIGN SYSTEM — TOKENS & PRIMITIVES (TAILWIND V4 READY)
+   Estética: Editorial Mineral Pine & Studio Lime
+   Nota: Arquivo isolado em /design system. Não altera o sistema atual.
+   ========================================================================== */
+
+@theme inline {
+  --font-sans: var(--fg-font-sans);
+  --font-serif: var(--fg-font-serif);
+  --font-mono: var(--fg-font-mono);
+
+  --color-background: var(--fg-canvas);
+  --color-foreground: var(--fg-ink);
+  --color-sidebar: var(--fg-sidebar);
+  --color-card: var(--fg-surface);
+  --color-card-foreground: var(--fg-ink);
+  --color-popover: var(--fg-surface);
+  --color-popover-foreground: var(--fg-ink);
+  --color-primary: var(--fg-primary);
+  --color-primary-foreground: var(--fg-primary-foreground);
+  --color-secondary: var(--fg-surface-muted);
+  --color-secondary-foreground: var(--fg-ink);
+  --color-muted: var(--fg-surface-muted);
+  --color-muted-foreground: var(--fg-ink-muted);
+  --color-accent: var(--fg-accent);
+  --color-accent-foreground: var(--fg-accent-ink);
+  --color-destructive: var(--fg-danger-solid);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--fg-border);
+  --color-input: var(--fg-border-input);
+  --color-ring: var(--fg-focus-ring);
+
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Typography Families (works natively without Tailwind precompiler too) */
+  --fg-font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --fg-font-serif: "Newsreader Variable", "Newsreader", Georgia, Cambria, serif;
+  --fg-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--fg-font-sans);
+  --font-serif: var(--fg-font-serif);
+  --font-mono: var(--fg-font-mono);
+
+  /* Mineral Neutrals */
+  --fg-canvas: #EBEEEC;
+  --fg-canvas-subtle: #F4F6F5;
+  --fg-sidebar: #F4F6F5;
+  --fg-surface: #FFFFFF;
+  --fg-surface-muted: #E3E7E5;
+  --fg-surface-highlight: #E3F7D5;
+
+  /* Deep Pine Ink Hierarchy */
+  --fg-ink: #0D2A24;
+  --fg-ink-secondary: #475450;
+  --fg-ink-muted: #5B6662;
+  --fg-ink-twotone: #646E6A;
+
+  /* Actions & Single Flat Solid Accent */
+  --fg-primary: #0D2A24;
+  --fg-primary-hover: #153E35;
+  --fg-primary-foreground: #FFFFFF;
+
+  --fg-accent: #95EA63;
+  --fg-accent-hover: #86DF52;
+  --fg-accent-ink: #0D2A24;
+  --fg-accent-text: #14532D;
+
+  /* Borders & Focus (WCAG 1.4.11 >= 3:1 for interactive inputs) */
+  --fg-border: #DCE1DE;
+  --fg-border-input: #85908C;
+  --fg-focus-ring: #0D2A24;
+
+  /* Semantic Status */
+  --fg-success-bg: #E3F7D5;
+  --fg-success-border: #B5E697;
+  --fg-success-text: #14532D;
+
+  --fg-warning-bg: #FEF3C7;
+  --fg-warning-border: #E9C96B;
+  --fg-warning-text: #714908;
+
+  --fg-danger-bg: #FEE2E2;
+  --fg-danger-border: #ECA7A7;
+  --fg-danger-text: #8C1D1D;
+  --fg-danger-solid: #C81E1E;
+
+  --fg-info-bg: #E5ECEA;
+  --fg-info-border: #B8C7C2;
+  --fg-info-text: #0D2A24;
+
+  /* Elevation */
+  --fg-shadow-card: 0 1px 2px rgba(13, 42, 36, 0.04), 0 8px 24px -12px rgba(13, 42, 36, 0.06);
+  --fg-shadow-float: 0 18px 40px -12px rgba(13, 42, 36, 0.16);
+
+  /* Radii & Motion */
+  --fg-radius-control: 0.75rem;
+  --fg-radius-inner: 1rem;
+  --fg-radius-card: 1.25rem;
+  --fg-radius-hero: 1.5rem;
+  --fg-radius-pill: 9999px;
+
+  --fg-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --fg-duration-fast: 150ms;
+  --fg-duration-base: 240ms;
+}
+
+/* Darkroom Atelier Mode */
+.dark,
+[data-theme="darkroom"] {
+  color-scheme: dark;
+
+  --fg-canvas: #081411;
+  --fg-canvas-subtle: #0E211C;
+  --fg-sidebar: #0C1B17;
+  --fg-surface: #132A24;
+  --fg-surface-muted: #1B372F;
+  --fg-surface-highlight: #1A3D29;
+
+  --fg-ink: #F0F4F2;
+  --fg-ink-secondary: #C8D3CE;
+  --fg-ink-muted: #9BA8A3;
+  --fg-ink-twotone: #8D9B96;
+
+  --fg-primary: #F0F4F2;
+  --fg-primary-hover: #FFFFFF;
+  --fg-primary-foreground: #081411;
+
+  --fg-accent: #95EA63;
+  --fg-accent-hover: #86DF52;
+  --fg-accent-ink: #0D2A24;
+  --fg-accent-text: #95EA63;
+
+  --fg-border: #244239;
+  --fg-border-input: #54736A;
+  --fg-focus-ring: #95EA63;
+
+  --fg-success-bg: #163B24;
+  --fg-success-border: #2B6A40;
+  --fg-success-text: #B5F28E;
+
+  --fg-warning-bg: #3A2C0A;
+  --fg-warning-border: #785A14;
+  --fg-warning-text: #FDE68A;
+
+  --fg-danger-bg: #3E1518;
+  --fg-danger-border: #7F292E;
+  --fg-danger-text: #FECACA;
+  --fg-danger-solid: #EF4444;
+
+  --fg-info-bg: #18352D;
+  --fg-info-border: #2F5C50;
+  --fg-info-text: #D7E8E2;
+
+  --fg-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -12px rgba(0, 0, 0, 0.45);
+  --fg-shadow-float: 0 22px 48px -12px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --fg-canvas: #081411;
+    --fg-canvas-subtle: #0E211C;
+    --fg-sidebar: #0C1B17;
+    --fg-surface: #132A24;
+    --fg-surface-muted: #1B372F;
+    --fg-surface-highlight: #1A3D29;
+    --fg-ink: #F0F4F2;
+    --fg-ink-secondary: #C8D3CE;
+    --fg-ink-muted: #9BA8A3;
+    --fg-ink-twotone: #8D9B96;
+    --fg-primary: #F0F4F2;
+    --fg-primary-hover: #FFFFFF;
+    --fg-primary-foreground: #081411;
+    --fg-accent-text: #95EA63;
+    --fg-border: #244239;
+    --fg-border-input: #54736A;
+    --fg-focus-ring: #95EA63;
+  }
+}
+
+/* Forced Colors / Windows High Contrast Fallbacks */
+@media (forced-colors: active) {
+  :root,
+  .dark,
+  [data-theme="darkroom"] {
+    --fg-canvas: Canvas;
+    --fg-surface: Canvas;
+    --fg-ink: CanvasText;
+    --fg-ink-secondary: CanvasText;
+    --fg-ink-muted: GrayText;
+    --fg-primary: ButtonFace;
+    --fg-primary-foreground: ButtonText;
+    --fg-accent: Highlight;
+    --fg-accent-ink: HighlightText;
+    --fg-border: CanvasText;
+    --fg-border-input: CanvasText;
+    --fg-focus-ring: Highlight;
+  }
+}
+
+/* ==========================================================================
+   BASE TYPOGRAPHY & ACCESSIBILITY FLOOR (>= 14px UI)
+   ========================================================================== */
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--fg-canvas);
+  color: var(--fg-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.fg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fg-editorial-two-tone {
+  color: var(--fg-ink);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.fg-editorial-two-tone .fg-muted-clause {
+  color: var(--fg-ink-twotone);
+  font-weight: 400;
+}
+
+/* Dynamic badge contrast helper with WCAG fallback */
+.fg-badge-dynamic {
+  --badge-bg: var(--fg-accent);
+  background-color: var(--badge-bg);
+  color: var(--fg-accent-ink);
+}
+
+@supports (color: contrast-color(#95EA63)) {
+  .fg-badge-dynamic {
+    color: contrast-color(var(--badge-bg));
+  }
+}
+
+/* Native form controls matched to brand accent */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress.fg-progress {
+  accent-color: var(--fg-primary);
+}
+
+/* Native <dialog> Top-Layer & Lightbox Containment */
+dialog.fg-dialog:modal {
+  overscroll-behavior: contain;
+  border: 1px solid var(--fg-border);
+  border-radius: var(--fg-radius-hero);
+  background: var(--fg-surface);
+  color: var(--fg-ink);
+  box-shadow: var(--fg-shadow-float);
+}
+
+dialog.fg-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(8, 20, 17, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+/* Component-scoped Darkroom Lightbox regardless of page theme */
+dialog.fg-lightbox-darkroom {
+  color-scheme: dark;
+  background: #081411;
+  color: #F0F4F2;
+  border: 1px solid #244239;
+}
+
+/* Single-Row Scrollable Accessible Tabs */
+.fg-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--fg-border);
+}
+
+.fg-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.fg-tab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--fg-ink-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.fg-tab[aria-selected="true"] {
+  color: var(--fg-ink);
+  font-weight: 600;
+}
+
+.fg-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--fg-accent);
+}
+
+/* Container-Query Responsive Data Table */
+.fg-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border-radius: var(--fg-radius-card);
+  border: 1px solid var(--fg-border);
+  background: var(--fg-surface);
+}
+
+.fg-table-wrapper table.fg-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.fg-table-wrapper table.fg-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--fg-canvas-subtle);
+}
+
+.fg-table-wrapper table.fg-table th,
+.fg-table-wrapper table.fg-table td {
+  padding: 0.875rem 1.125rem;
+  border-bottom: 1px solid var(--fg-border);
+  vertical-align: middle;
+}
+
+@container (width < 600px) {
+  .fg-table-wrapper table.fg-table,
+  .fg-table-wrapper table.fg-table thead,
+  .fg-table-wrapper table.fg-table tbody,
+  .fg-table-wrapper table.fg-table tr,
+  .fg-table-wrapper table.fg-table th,
+  .fg-table-wrapper table.fg-table td {
+    display: block;
+  }
+
+  .fg-table-wrapper table.fg-table thead {
+    display: none;
+  }
+
+  .fg-table-wrapper table.fg-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--fg-border);
+    border-radius: var(--fg-radius-inner);
+    overflow: clip;
+    background: var(--fg-surface);
+  }
+
+  .fg-table-wrapper table.fg-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--fg-canvas-subtle);
+  }
+
+  .fg-table-wrapper table.fg-table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .fg-table-wrapper table.fg-table tbody td::before {
+    font-weight: 600;
+    color: var(--fg-ink-muted);
+  }
+
+  .fg-table-wrapper table.fg-table tbody td:nth-child(2)::before { content: var(--label-2, "") ": "; }
+  .fg-table-wrapper table.fg-table tbody td:nth-child(3)::before { content: var(--label-3, "") ": "; }
+  .fg-table-wrapper table.fg-table tbody td:nth-child(4)::before { content: var(--label-4, "") ": "; }
+  .fg-table-wrapper table.fg-table tbody td:nth-child(5)::before { content: var(--label-5, "") ": "; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

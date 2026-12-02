@@ -1,0 +1,13 @@
+{
+  "id": "P076",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Fotografando meio período com uma renda de cerca de R$ 26 mil por ano, pagar R$ 59 por mês pesa no bolso quando já resolvo minhas entregas com o Google One de R$ 14,99 e o WhatsApp.",
+  "objection": "Acho caro pagar quase quatro vezes o valor do meu Google One de 200 GB para ter só 50 GB recicláveis, além de não ter certeza se consigo vender fotos extras suficientes todo mês para cobrir essa mensalidade.",
+  "would_change_my_mind": "Um plano inicial na faixa de R$ 29 por mês para quem faz poucos ensaios no mês, ou fechar uma venda automática de fotos extras logo nos 14 dias de teste grátis que pague o sistema.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 59
+}

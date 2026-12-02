@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "R$ 59 por mês pesa perto dos R$ 14,99 do Google One ou de pagar R$ 19,90 avulso por trabalho, ainda mais tendo que mudar o hábito dos meus clientes que já abrem tudo no Google Drive pelo WhatsApp.",
+  "objection": "Pagar mensalidade fixa alta todo mês sem saber se meus clientes leigos vão se adaptar fácil ao link novo, além de 50 GB de entrega em alta poderem ficar apertados quando acumular mais de um casamento nos 60 dias.",
+  "would_change_my_mind": "Se existisse cobrança avulsa por evento sem mensalidade fixa ou se a venda automática de fotos extras se pagasse claramente já no primeiro casamento.",
+  "price_too_cheap": 12,
+  "price_cheap": 25,
+  "price_expensive": 45,
+  "price_too_expensive": 59
+}

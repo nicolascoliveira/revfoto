@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já uso outra plataforma brasileira e, fazendo poucos ensaios por mês, o trabalho de migrar e aprender um sistema novo não compensa agora.",
+  "objection": "O aviso automático por e-mail não resolve minha rotina porque meus clientes quase não abrem e-mail e eu acabaria cobrando parcela e download no WhatsApp do mesmo jeito, além de ainda não conhecer a plataforma para trocar meu fluxo atual.",
+  "would_change_my_mind": "Ver colegas usando sem dor de cabeça e ter certeza de que o sistema realmente fecha a venda de extras e o pagamento sozinho sem eu precisar ficar cobrando no WhatsApp.",
+  "price_too_cheap": 9,
+  "price_cheap": 25,
+  "price_expensive": 49,
+  "price_too_expensive": 85
+}

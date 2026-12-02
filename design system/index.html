@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Fotogem Design System — Editorial Pine &amp; Studio Lime</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    /* Local Fontsource Variable Fonts for 100% deterministic offline & online rendering */
+    @font-face {
+      font-family: "Plus Jakarta Sans Variable";
+      src: url("./assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Plus Jakarta Sans Variable";
+      src: url("./assets/fonts/plus-jakarta-sans-latin-wght-italic.woff2") format("woff2");
+      font-weight: 200 800;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Newsreader Variable";
+      src: url("./assets/fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+      font-weight: 200 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Newsreader Variable";
+      src: url("./assets/fonts/newsreader-latin-opsz-italic.woff2") format("woff2");
+      font-weight: 200 800;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .ds-app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      background: var(--fg-canvas);
+      color: var(--fg-ink);
+    }
+
+    /* Fixed Editorial Rail */
+    .ds-rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--fg-sidebar);
+      border-right: 1px solid var(--fg-border);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      z-index: 30;
+    }
+
+    .ds-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--fg-ink);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+    }
+
+    .ds-brand-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--fg-accent);
+      color: var(--fg-accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ds-rail-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--fg-ink-muted);
+      padding-inline: 0.75rem;
+      margin-bottom: 0.375rem;
+    }
+
+    .ds-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .ds-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 44px;
+      padding: 0.5rem 0.875rem;
+      border-radius: 9999px;
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--fg-ink-secondary);
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .ds-nav-link:hover {
+      background: var(--fg-surface);
+      color: var(--fg-ink);
+    }
+
+    .ds-nav-link.is-active {
+      background: var(--fg-surface);
+      color: var(--fg-ink);
+      border-color: var(--fg-border);
+      font-weight: 600;
+      box-shadow: var(--fg-shadow-card);
+    }
+
+    .ds-rail-pine-card {
+      margin-top: auto;
+      background: #0D2A24;
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .ds-rail-pine-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #CFE0DA;
+      line-height: 1.45;
+    }
+
+    /* Main Content Stage */
+    .ds-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ds-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: color-mix(in srgb, var(--fg-canvas) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--fg-border);
+      padding: 0.875rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .ds-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .ds-mobile-menu-btn {
+      display: none;
+    }
+
+    .ds-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .ds-content {
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+      padding: 2.5rem 2rem 5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5rem;
+    }
+
+    /* Section Architecture */
+    .ds-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      scroll-margin-top: 84px;
+    }
+
+    .ds-eyebrow {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--fg-ink-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .ds-h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 4vw, 3.25rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      color: var(--fg-ink);
+    }
+
+    .ds-h2 {
+      margin: 0;
+      font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--fg-ink);
+    }
+
+    .ds-h3 {
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--fg-ink);
+    }
+
+    .ds-lead {
+      margin: 0;
+      font-size: 1.0625rem;
+      color: var(--fg-ink-secondary);
+      max-width: 66ch;
+      line-height: 1.6;
+    }
+
+    .ds-serif-italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    /* Cards & Surfaces */
+    .fg-card {
+      background: var(--fg-surface);
+      border: 1px solid var(--fg-border);
+      border-radius: var(--fg-radius-card);
+      padding: 1.5rem;
+      box-shadow: var(--fg-shadow-card);
+    }
+
+    .fg-card-hero-lime {
+      background: var(--fg-accent);
+      color: var(--fg-accent-ink);
+      border: 1px solid transparent;
+      border-radius: var(--fg-radius-hero);
+      padding: 1.5rem;
+    }
+
+    .fg-card-highlight {
+      background: var(--fg-surface-highlight);
+      color: var(--fg-ink);
+      border: 1px solid var(--fg-success-border);
+      border-radius: var(--fg-radius-card);
+      padding: 1.5rem;
+    }
+
+    .fg-card-pine {
+      background: #0D2A24;
+      color: #FFFFFF;
+      border: 1px solid #1C443B;
+      border-radius: var(--fg-radius-hero);
+      padding: 1.5rem;
+    }
+
+    /* Buttons (Full Pill Architecture) */
+    .fg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.625rem 1.25rem;
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    .fg-btn:focus-visible,
+    .fg-icon-btn:focus-visible,
+    .ds-nav-link:focus-visible,
+    .fg-input:focus-visible,
+    .fg-tab:focus-visible {
+      outline: 2px solid var(--fg-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .fg-btn-sm {
+      min-height: 38px;
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .fg-btn-pine {
+      background: #0D2A24;
+      color: #FFFFFF;
+    }
+    .fg-btn-pine:hover { background: #153E35; }
+
+    .fg-btn-lime {
+      background: #95EA63;
+      color: #0D2A24;
+    }
+    .fg-btn-lime:hover { background: #86DF52; }
+
+    .fg-btn-mist {
+      background: var(--fg-surface);
+      color: var(--fg-ink);
+      border-color: var(--fg-border);
+    }
+    .fg-btn-mist:hover { background: var(--fg-canvas-subtle); }
+
+    .fg-btn-outline {
+      background: transparent;
+      color: var(--fg-ink);
+      border-color: var(--fg-border-input);
+    }
+    .fg-btn-outline:hover { background: var(--fg-surface); }
+
+    .fg-btn-ghost {
+      background: transparent;
+      color: var(--fg-ink-secondary);
+    }
+    .fg-btn-ghost:hover { background: var(--fg-surface-muted); color: var(--fg-ink); }
+
+    .fg-btn-danger {
+      background: var(--fg-danger-solid);
+      color: #FFFFFF;
+    }
+
+    .fg-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--fg-surface);
+      color: var(--fg-ink);
+      border: 1px solid var(--fg-border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, transform 150ms ease;
+    }
+    .fg-icon-btn:hover { background: var(--fg-canvas-subtle); }
+
+    @media (min-width: 1081px) {
+      .ds-mobile-menu-btn {
+        display: none;
+      }
+    }
+
+    /* Badges (>= 14px UI Floor) */
+    .fg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      border: 1px solid transparent;
+      max-width: 100%;
+    }
+    .fg-badge-pine { background: #0D2A24; color: #FFFFFF; }
+    .fg-badge-lime { background: #95EA63; color: #0D2A24; }
+    .fg-badge-success { background: var(--fg-success-bg); border-color: var(--fg-success-border); color: var(--fg-success-text); }
+    .fg-badge-warning { background: var(--fg-warning-bg); border-color: var(--fg-warning-border); color: var(--fg-warning-text); }
+    .fg-badge-danger { background: var(--fg-danger-bg); border-color: var(--fg-danger-border); color: var(--fg-danger-text); }
+    .fg-badge-info { background: var(--fg-info-bg); border-color: var(--fg-info-border); color: var(--fg-info-text); }
+    .fg-badge-muted { background: var(--fg-canvas-subtle); border-color: var(--fg-border); color: var(--fg-ink-secondary); }
+
+    /* Grids & Bento */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+    .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
+    .col-span-4 { grid-column: span 4; }
+    .col-span-5 { grid-column: span 5; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-7 { grid-column: span 7; }
+    .col-span-8 { grid-column: span 8; }
+    .col-span-12 { grid-column: span 12; }
+
+    /* Hero Stage (Inspired by References 1, 3 & 8) */
+    .hero-stage {
+      background: var(--fg-surface);
+      border: 1px solid var(--fg-border);
+      border-radius: var(--fg-radius-hero);
+      padding: 2.25rem;
+      box-shadow: var(--fg-shadow-card);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .hero-visual-stack {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--fg-canvas-subtle);
+      border: 1px solid var(--fg-border);
+      min-height: 360px;
+    }
+
+    .hero-visual-stack img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-floating-kpi {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      background: var(--fg-accent);
+      color: #0D2A24;
+      border-radius: 18px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: var(--fg-shadow-float);
+    }
+
+    /* Case Structure Bento */
+    .case-bento {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .case-card-stat {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--fg-ink);
+      margin-top: 1.5rem;
+    }
+
+    /* Manifesto & Project Rows */
+    .manifesto-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .manifesto-quote {
+      font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--fg-ink-twotone);
+    }
+    .manifesto-quote strong {
+      color: var(--fg-ink);
+      font-weight: 600;
+    }
+    .meta-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--fg-surface);
+      border: 1px solid var(--fg-border);
+      border-radius: 9999px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9375rem;
+    }
+    .meta-pill-row span:first-child { color: var(--fg-ink-muted); }
+    .meta-pill-row strong { color: var(--fg-ink); font-weight: 600; }
+
+    /* Brand Logo Construction Grid */
+    .logo-grid-stage {
+      background: var(--fg-surface);
+      border: 1px solid var(--fg-border);
+      border-radius: 24px;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .logo-blueprint {
+      position: relative;
+      background: var(--fg-canvas-subtle);
+      border: 1px solid var(--fg-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      background-image:
+        linear-gradient(to right, var(--fg-border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--fg-border) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      min-height: 220px;
+      min-width: 0;
+    }
+    .logo-wordmark-specimen {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--fg-ink);
+      line-height: 1;
+    }
+
+    /* Color Swatches */
+    .swatch-lime-hero {
+      background: #95EA63;
+      color: #0D2A24;
+      border-radius: 24px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+    }
+    .swatch-trio-wrap {
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--fg-border);
+      background: var(--fg-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+    }
+    .swatch-trio-top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex: 1;
+    }
+    .swatch-cell {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .swatch-ramp {
+      height: 52px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    /* Typography Specimen */
+    .type-aa {
+      font-size: clamp(4.5rem, 8vw, 7rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+      color: var(--fg-ink);
+    }
+
+    /* Icon Pill Matrix (4x3 grid from Reference 4) */
+    .icon-well-grid {
+      background: var(--fg-surface-muted);
+      border-radius: 24px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.875rem;
+      justify-items: center;
+    }
+    .icon-well-pill {
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: var(--fg-surface);
+      color: var(--fg-ink);
+      border: 1px solid var(--fg-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--fg-shadow-card);
+    }
+
+    /* Inputs */
+    .fg-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+    .fg-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--fg-ink);
+    }
+    .fg-input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--fg-border-input);
+      background: var(--fg-surface);
+      color: var(--fg-ink);
+      padding: 0.5rem 0.875rem;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .fg-search-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0 1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--fg-border);
+      background: var(--fg-surface);
+      color: var(--fg-ink-muted);
+      min-width: 240px;
+    }
+    .fg-search-pill input {
+      border: 0;
+      background: transparent;
+      color: var(--fg-ink);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      width: 100%;
+      outline: none;
+    }
+
+    /* Payment Mode Selector Cards */
+    .pay-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .pay-mode-btn {
+      text-align: left;
+      padding: 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--fg-border);
+      background: var(--fg-canvas-subtle);
+      color: var(--fg-ink);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .pay-mode-btn.is-selected {
+      border: 2px solid var(--fg-ink);
+      background: var(--fg-surface-highlight);
+    }
+
+    /* Dot-Matrix Conversion Cluster (Reference 2) */
+    .dot-matrix {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-wrap: wrap;
+    }
+    .dot-node {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid currentColor;
+      opacity: 0.28;
+    }
+    .dot-node.is-filled {
+      background: currentColor;
+      opacity: 1;
+    }
+    .dot-node.is-lime {
+      border-color: #65B934;
+      background: #95EA63;
+      opacity: 1;
+    }
+
+    /* Stacked Cashflow Chart */
+    .bar-chart-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+      height: 220px;
+      padding-top: 1.5rem;
+    }
+    .bar-col-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      height: 100%;
+      justify-content: flex-end;
+      font-family: inherit;
+      color: var(--fg-ink-muted);
+    }
+    .bar-stack {
+      width: 100%;
+      max-width: 44px;
+      height: 165px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+      justify-content: flex-start;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+    }
+    .bar-col-btn.is-active .bar-stack {
+      border-color: var(--fg-ink);
+      background: var(--fg-canvas-subtle);
+    }
+    .bar-seg-base {
+      background: #0D2A24;
+      border-radius: 6px;
+      width: 100%;
+      transition: height 240ms var(--fg-ease-editorial);
+    }
+    .bar-seg-extra {
+      background: #95EA63;
+      border-radius: 6px;
+      width: 100%;
+      transition: height 240ms var(--fg-ease-editorial);
+    }
+    .dark .bar-seg-base,
+    [data-theme="darkroom"] .bar-seg-base {
+      background: #CFE0DA;
+    }
+
+    /* Dashboard Frame Preview */
+    .studio-frame {
+      background: var(--fg-canvas);
+      border: 1px solid var(--fg-border);
+      border-radius: 28px;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+    .studio-frame-sidebar {
+      background: var(--fg-surface);
+      border: 1px solid var(--fg-border);
+      border-radius: 20px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Interactive Client Gallery Proofing Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .photo-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--fg-surface);
+      border: 2px solid var(--fg-border);
+      transition: border-color 150ms ease, transform 240ms var(--fg-ease-editorial);
+    }
+    .photo-card.is-included {
+      border-color: #0D2A24;
+    }
+    .photo-card.is-extra {
+      border-color: #65B934;
+    }
+    .photo-card-media {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--fg-surface-muted);
+    }
+    .photo-card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 300ms var(--fg-ease-editorial);
+    }
+    .photo-card:hover .photo-card-media img {
+      transform: scale(1.03);
+    }
+    .photo-watermark-tag {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.55);
+      text-transform: uppercase;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+    .photo-top-overlay {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .photo-heart-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      border: 1px solid rgba(13, 42, 36, 0.14);
+      background: rgba(255, 255, 255, 0.94);
+      color: #0D2A24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease;
+    }
+    .photo-heart-btn.is-active-included {
+      background: #0D2A24;
+      color: #FFFFFF;
+      border-color: #0D2A24;
+    }
+    .photo-heart-btn.is-active-extra {
+      background: #95EA63;
+      color: #0D2A24;
+      border-color: #95EA63;
+    }
+    .photo-card-footer {
+      padding: 0.75rem 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--fg-surface);
+    }
+
+    /* Sticky Bottom Selection & Gamification Bar Preview */
+    .gallery-dock-bar {
+      background: #0D2A24;
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 1.125rem 1.375rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--fg-shadow-float);
+    }
+
+    /* Timeline Stepper (Reference 7) */
+    .timeline-track {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.75rem;
+      position: relative;
+      padding-top: 0.5rem;
+    }
+    @media (min-width: 1081px) {
+      .timeline-track::before {
+        content: "";
+        position: absolute;
+        top: 1.3125rem;
+        left: 8%;
+        right: 8%;
+        height: 4px;
+        border-radius: 9999px;
+        background: linear-gradient(to right, #95EA63 0%, #95EA63 62%, var(--fg-border) 62%, var(--fg-border) 100%);
+        z-index: 0;
+      }
+    }
+    .timeline-node {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.625rem;
+      text-align: center;
+    }
+    .timeline-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--fg-surface-muted);
+      border: 3px solid var(--fg-surface);
+      color: var(--fg-ink);
+    }
+    .timeline-node.is-done .timeline-dot {
+      background: #95EA63;
+      color: #0D2A24;
+    }
+    .timeline-node.is-current .timeline-dot {
+      background: #0D2A24;
+      color: #95EA63;
+    }
+
+    /* Dialogs */
+    .ds-dialog-body {
+      padding: 1.5rem;
+      max-width: min(560px, 92vw);
+    }
+    .ds-lightbox-body {
+      padding: 1.25rem;
+      max-width: min(860px, 94vw);
+    }
+
+    /* Responsive Breakpoints (1440px -> 960px -> 500px -> 390px) */
+    @media (max-width: 1080px) {
+      .ds-app {
+        grid-template-columns: 1fr;
+      }
+      .ds-rail {
+        display: none;
+      }
+      .ds-rail.is-open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 280px;
+        z-index: 60;
+        box-shadow: var(--fg-shadow-float);
+      }
+      .ds-mobile-menu-btn {
+        display: inline-flex;
+      }
+      .hero-stage,
+      .manifesto-grid,
+      .logo-grid-stage,
+      .studio-frame {
+        grid-template-columns: 1fr;
+      }
+      .case-bento,
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .col-span-4, .col-span-5, .col-span-6, .col-span-7, .col-span-8 {
+        grid-column: span 12;
+      }
+      .timeline-track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ds-topbar {
+        padding: 0.75rem 1rem;
+      }
+      .ds-content {
+        padding: 1.5rem 1rem 4rem;
+        gap: 3rem;
+      }
+      .hero-stage {
+        padding: 1.25rem;
+      }
+      .grid-2,
+      .grid-3,
+      .case-bento,
+      .grid-4,
+      .pay-mode-grid,
+      .gallery-grid,
+      .swatch-trio-top {
+        grid-template-columns: 1fr;
+      }
+      .icon-well-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .fg-search-pill {
+        display: none;
+      }
+      .ds-topbar-badge-text-long {
+        display: none;
+      }
+      .timeline-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .ds-backdrop-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 20, 17, 0.52);
+      z-index: 50;
+    }
+    .ds-backdrop-scrim.is-open {
+      display: block;
+    }
+
+    footer.ds-footer {
+      border-top: 1px solid var(--fg-border);
+      padding: 2rem;
+      background: var(--fg-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .ds-footer-legal {
+      font-size: 0.75rem; /* 12px permitidos exclusivamente em rodapé legal */
+      color: var(--fg-ink-muted);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="railScrim" class="ds-backdrop-scrim" aria-hidden="true"></div>
+
+  <div class="ds-app">
+    <!-- SIDEBAR RAIL -->
+    <aside id="dsRail" class="ds-rail" aria-label="Navegação do Design System">
+      <a href="#overview" class="ds-brand">
+        <span class="ds-brand-tile" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="currentColor" stroke-width="2" />
+            <path d="M12 6.5L16.8 12L12 17.5L7.2 12L12 6.5Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span>Fotogem DS</span>
+      </a>
+
+      <div>
+        <div class="ds-rail-label">/Design System</div>
+        <ul class="ds-nav-list">
+          <li><a class="ds-nav-link is-active" href="#overview"><span data-icon="layout-dashboard" data-size="18"></span>Visão &amp; Halo 50ms</a></li>
+          <li><a class="ds-nav-link" href="#brand"><span data-icon="aperture" data-size="18"></span>Marca &amp; Grid</a></li>
+          <li><a class="ds-nav-link" href="#colors"><span data-icon="sparkles" data-size="18"></span>Cores &amp; Contraste</a></li>
+          <li><a class="ds-nav-link" href="#typography"><span data-icon="file-text" data-size="18"></span>Tipografia &amp; Piso</a></li>
+          <li><a class="ds-nav-link" href="#components"><span data-icon="sliders-horizontal" data-size="18"></span>Componentes &amp; Regras</a></li>
+          <li><a class="ds-nav-link" href="#charts"><span data-icon="trending-up" data-size="18"></span>Métricas &amp; Gráficos</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="ds-rail-label">/Protótipos Vivos</div>
+        <ul class="ds-nav-list">
+          <li><a class="ds-nav-link" href="#studio-dashboard"><span data-icon="wallet" data-size="18"></span>Painel do Fotógrafo</a></li>
+          <li><a class="ds-nav-link" href="#client-gallery"><span data-icon="images" data-size="18"></span>Galeria Modo A &amp; B</a></li>
+          <li><a class="ds-nav-link" href="#journey"><span data-icon="file-pen-line" data-size="18"></span>Jornada do Cliente</a></li>
+        </ul>
+      </div>
+
+      <div class="ds-rail-pine-card">
+        <div style="display:flex;align-items:center;gap:0.625rem;">
+          <span style="width:36px;height:36px;border-radius:9999px;background:rgba(255,255,255,0.12);display:inline-flex;align-items:center;justify-content:center;color:#95EA63;">
+            <span data-icon="shield-check" data-size="18"></span>
+          </span>
+          <strong style="font-size:1rem;">Escopo Isolado</strong>
+        </div>
+        <p>Pasta dedicada em <code style="color:#95EA63;">/design system</code>. Zero alterações aplicadas ao código atual do sistema.</p>
+        <a href="#client-gallery" class="fg-btn fg-btn-lime fg-btn-sm" style="width:100%;">Testar Galeria Interativa</a>
+      </div>
+    </aside>
+
+    <!-- MAIN STAGE -->
+    <div class="ds-main">
+      <header class="ds-topbar">
+        <div class="ds-topbar-left">
+          <button id="openRailBtn" type="button" class="fg-icon-btn ds-mobile-menu-btn" aria-label="Abrir navegação do Design System">
+            <span data-icon="menu" data-size="20"></span>
+          </button>
+          <div>
+            <span class="fg-badge fg-badge-success"><span data-icon="circle-check" data-size="16"></span><span>v1.0<span class="ds-topbar-badge-text-long"> · Mineral Pine &amp; Lime</span></span></span>
+          </div>
+          <label class="fg-search-pill" aria-label="Filtrar seções ou tokens">
+            <span data-icon="search" data-size="18"></span>
+            <input id="quickJumpInput" type="search" placeholder="Ir para seção (ex: galeria, pix, cores)..." />
+          </label>
+        </div>
+
+        <div class="ds-topbar-actions">
+          <button id="themeToggleBtn" type="button" class="fg-btn fg-btn-mist fg-btn-sm" aria-pressed="false">
+            <span id="themeToggleIcon" data-icon="moon" data-size="18"></span>
+            <span id="themeToggleLabel">Darkroom</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="ds-content">
+        <!-- 01 · OVERVIEW & CASE STRUCTURE -->
+        <section id="overview" class="ds-section">
+          <div class="hero-stage">
+            <div style="display:flex;flex-direction:column;gap:1.25rem;">
+              <span class="ds-eyebrow">/Sistema Visual &amp; Arquitetura UI · Fotogem SaaS</span>
+              <h1 class="ds-h1 fg-editorial-two-tone">
+                Design System <span class="fg-muted-clause">Editorial &amp; Financeiro.</span>
+              </h1>
+              <p class="ds-lead">
+                Identidade completa para estúdios fotográficos no Brasil: neutros minerais que não competem com as fotos, tinta <strong>Deep Pine (#0D2A24)</strong> e um único destaque chapado <strong>Studio Lime (#95EA63)</strong> para conversão, Pix e upsell de fotos extras.
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.75rem;padding-top:0.25rem;">
+                <a href="#client-gallery" class="fg-btn fg-btn-pine">Explorar Galeria Modo A/B <span data-icon="arrow-right" data-size="18"></span></a>
+                <a href="#colors" class="fg-btn fg-btn-mist">Ver Tokens &amp; Contraste</a>
+              </div>
+            </div>
+
+            <div class="hero-visual-stack">
+              <img src="./assets/studio-desk-05.jpg" alt="Mesa editorial de estúdio fotográfico com álbum em linho e câmera médio formato" />
+              <div class="hero-floating-kpi">
+                <div>
+                  <div style="font-size:0.875rem;font-weight:600;opacity:0.85;">Saldo Disponível · Subconta Asaas</div>
+                  <div class="fg-tabular" style="font-size:1.75rem;font-weight:700;letter-spacing:-0.03em;">R$ 14.820,00</div>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                  <button type="button" class="fg-btn fg-btn-mist fg-btn-sm" data-open-pix>Sacar Pix</button>
+                  <a href="#studio-dashboard" class="fg-btn fg-btn-pine fg-btn-sm">Painel</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Case Structure Bento -->
+          <div class="case-bento">
+            <article class="fg-card-highlight">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="fg-icon-btn" aria-hidden="true"><span data-icon="eye" data-size="20"></span></span>
+                <span class="fg-badge fg-badge-pine">Efeito Halo</span>
+              </div>
+              <h2 class="ds-h3" style="margin-top:1rem;">50 ms</h2>
+              <p style="margin:0.375rem 0 0;font-size:0.875rem;color:var(--fg-ink-secondary);">Percepção imediata de estúdio de alto padrão na primeira dobra.</p>
+            </article>
+
+            <article class="fg-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="fg-icon-btn" aria-hidden="true"><span data-icon="shield-check" data-size="20"></span></span>
+                <span class="fg-badge fg-badge-muted">WCAG</span>
+              </div>
+              <div class="case-card-stat fg-tabular">10.36:1</div>
+              <p style="margin:0.375rem 0 0;font-size:0.875rem;color:var(--fg-ink-muted);">Contraste Deep Pine sobre Studio Lime (AAA garantido).</p>
+            </article>
+
+            <article class="fg-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="fg-icon-btn" aria-hidden="true"><span data-icon="file-text" data-size="20"></span></span>
+                <span class="fg-badge fg-badge-muted">Legibilidade</span>
+              </div>
+              <div class="case-card-stat fg-tabular">&ge; 14px</div>
+              <p style="margin:0.375rem 0 0;font-size:0.875rem;color:var(--fg-ink-muted);">Piso mínimo absoluto em todos os rótulos, eixos e badges.</p>
+            </article>
+
+            <article class="fg-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="fg-icon-btn" aria-hidden="true"><span data-icon="images" data-size="20"></span></span>
+                <span class="fg-badge fg-badge-muted">Modos A &amp; B</span>
+              </div>
+              <div class="case-card-stat fg-tabular">7 Telas</div>
+              <p style="margin:0.375rem 0 0;font-size:0.875rem;color:var(--fg-ink-muted);">Orçamento, Contrato SHA-256, Galeria, Asaas e WhatsApp.</p>
+            </article>
+          </div>
+
+          <!-- Editorial Manifesto & Metadata -->
+          <div class="manifesto-grid">
+            <div class="fg-card" style="padding:2rem;">
+              <p class="manifesto-quote">
+                &ldquo;Fotogem é a <strong>plataforma para estúdios fotográficos que simplifica</strong> propostas, contratos digitais, cobranças Pix e galerias que faturam com fotos extras.&rdquo;
+              </p>
+              <div style="display:flex;align-items:center;gap:0.875rem;margin-top:1.5rem;">
+                <img src="./assets/portrait-03.jpg" alt="Retrato editorial de fotógrafa no estúdio" style="width:48px;height:48px;border-radius:9999px;object-fit:cover;" />
+                <div>
+                  <strong style="display:block;font-size:1rem;">Estúdio Lumière · Persona Piloto</strong>
+                  <span style="font-size:0.875rem;color:var(--fg-ink-muted);">Direção de Produto &amp; Fluxo Comercial</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.625rem;">
+              <div class="ds-eyebrow" style="padding-inline:0.5rem;">/Especificação do Projeto</div>
+              <div class="meta-pill-row"><span>Produto</span><strong>Fotogem SaaS</strong></div>
+              <div class="meta-pill-row"><span>Stack Alvo</span><strong>Next.js 15 · Tailwind v4 · shadcn/ui</strong></div>
+              <div class="meta-pill-row"><span>Integrações</span><strong>Asaas · Cloudflare R2 · Evolution</strong></div>
+              <div class="meta-pill-row"><span>Regra Crítica</span><strong>Zero alteração no sistema atual</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 · BRAND MARK & CONSTRUCTION GRID -->
+        <section id="brand" class="ds-section">
+          <div>
+            <span class="ds-eyebrow">/Identidade da Marca</span>
+            <h2 class="ds-h2 fg-editorial-two-tone">Como construímos <span class="fg-muted-clause">o Símbolo Fotogem.</span></h2>
+          </div>
+
+          <div class="logo-grid-stage">
+            <div class="logo-blueprint">
+              <div style="border:1px dashed var(--fg-ink-muted);padding:1rem;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;background:var(--fg-surface);">
+                <svg width="72" height="72" viewBox="0 0 24 24" fill="none" aria-label="Monograma geométrico Fotogem">
+                  <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="#0D2A24" stroke-width="1.8" />
+                  <path d="M12 6.2L17.2 12L12 17.8L6.8 12L12 6.2Z" fill="#95EA63" stroke="#0D2A24" stroke-width="1.5" />
+                  <circle cx="12" cy="12" r="2.1" fill="#0D2A24" />
+                </svg>
+              </div>
+              <span class="logo-wordmark-specimen">Fotogem</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:1rem;">
+              <p style="margin:0;color:var(--fg-ink-secondary);font-size:1rem;">
+                O prisma hexagonal representa a gema de valor do estúdio; o losango interno de 45° remete ao obturador e à moldura fotográfica.
+              </p>
+              <div style="display:flex;gap:1rem;align-items:center;">
+                <div style="width:76px;height:76px;border-radius:20px;background:#95EA63;color:#0D2A24;display:flex;align-items:center;justify-content:center;">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 6.8L16.8 12L12 17.2L7.2 12L12 6.8Z" fill="currentColor" />
+                  </svg>
+                </div>
+                <div style="width:76px;height:76px;border-radius:20px;background:#0D2A24;color:#95EA63;display:flex;align-items:center;justify-content:center;">
+                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="currentColor" stroke-width="2" />
+                    <path d="M12 6.8L16.8 12L12 17.2L7.2 12L12 6.8Z" fill="currentColor" />
+                  </svg>
+                </div>
+                <div style="font-size:0.875rem;color:var(--fg-ink-muted);">
+                  <div><strong>Unidade base:</strong> 4u / 16u / 24u</div>
+                  <div><strong>Raio app tile:</strong> 22% (20px)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 · COLOR SYSTEM & CONTRAST MATRIX -->
+        <section id="colors" class="ds-section">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
+            <div>
+              <span class="ds-eyebrow">/Paleta Cromática &amp; WCAG AAA</span>
+              <h2 class="ds-h2 fg-editorial-two-tone">1 Cor Chapada. <span class="fg-muted-clause">Zero Gradientes em UI.</span></h2>
+            </div>
+            <button id="themeToggleSectionBtn" type="button" class="fg-btn fg-btn-pine fg-btn-sm">
+              Alternar Light / Darkroom Atelier
+            </button>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-span-5 swatch-lime-hero">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                  <strong style="font-size:1.25rem;display:block;">Studio Lime · Accent Único</strong>
+                  <span style="font-size:0.875rem;">Sempre com tinta #0D2A24 (10.36:1 AAA)</span>
+                </div>
+                <span class="fg-badge fg-badge-pine">Flat Solid</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--font-mono);font-size:0.875rem;">
+                <span>#95EA63</span>
+                <span>Hover #86DF52 · Soft #E3F7D5</span>
+              </div>
+            </div>
+
+            <div class="col-span-7 swatch-trio-wrap">
+              <div class="swatch-trio-top">
+                <div class="swatch-cell" style="background:#0D2A24;color:#FFFFFF;">
+                  <span>Deep Pine Ink</span>
+                  <span style="font-family:var(--font-mono);">#0D2A24 · 15.29:1</span>
+                </div>
+                <div class="swatch-cell" style="background:#5B6662;color:#FFFFFF;">
+                  <span>Mineral Muted</span>
+                  <span style="font-family:var(--font-mono);">#5B6662 · 5.96:1</span>
+                </div>
+                <div class="swatch-cell" style="background:#FFFFFF;color:#0D2A24;">
+                  <span>Pure Card</span>
+                  <span style="font-family:var(--font-mono);">#FFFFFF · Canvas #EBEEEC</span>
+                </div>
+              </div>
+              <div class="swatch-ramp" aria-label="Escala tonal mineral de 6 passos">
+                <div style="background:#0D2A24;" title="#0D2A24"></div>
+                <div style="background:#2C453F;" title="#2C453F"></div>
+                <div style="background:#5B6662;" title="#5B6662"></div>
+                <div style="background:#85908C;" title="#85908C"></div>
+                <div style="background:#DCE1DE;" title="#DCE1DE"></div>
+                <div style="background:#EBEEEC;" title="#EBEEEC"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="fg-card" style="display:flex;flex-direction:column;gap:0.5rem;">
+              <span class="fg-badge fg-badge-success"><span data-icon="circle-check" data-size="16"></span>Recebido · 8.04:1</span>
+              <strong style="font-size:1rem;">Sucesso &amp; Pix Pago</strong>
+              <span style="font-size:0.875rem;color:var(--fg-ink-muted);font-family:var(--font-mono);">#E3F7D5 / #14532D</span>
+            </div>
+            <div class="fg-card" style="display:flex;flex-direction:column;gap:0.5rem;">
+              <span class="fg-badge fg-badge-warning"><span data-icon="clock" data-size="16"></span>Pendente · 7.09:1</span>
+              <strong style="font-size:1rem;">Aguardando Sinal / 48h</strong>
+              <span style="font-size:0.875rem;color:var(--fg-ink-muted);font-family:var(--font-mono);">#FEF3C7 / #714908</span>
+            </div>
+            <div class="fg-card" style="display:flex;flex-direction:column;gap:0.5rem;">
+              <span class="fg-badge fg-badge-danger"><span data-icon="circle-alert" data-size="16"></span>Em Atraso · 7.45:1</span>
+              <strong style="font-size:1rem;">Inadimplência / Bloqueio</strong>
+              <span style="font-size:0.875rem;color:var(--fg-ink-muted);font-family:var(--font-mono);">#FEE2E2 / #8C1D1D</span>
+            </div>
+            <div class="fg-card" style="display:flex;flex-direction:column;gap:0.5rem;">
+              <span class="fg-badge fg-badge-info"><span data-icon="sliders-horizontal" data-size="16"></span>Modo A · 12.6:1</span>
+              <strong style="font-size:1rem;">Em Tratamento (Lightroom)</strong>
+              <span style="font-size:0.875rem;color:var(--fg-ink-muted);font-family:var(--font-mono);">#E5ECEA / #0D2A24</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 · TYPOGRAPHY & LEGIBILITY FLOOR -->
+        <section id="typography" class="ds-section">
+          <div>
+            <span class="ds-eyebrow">/Sistema Tipográfico</span>
+            <h2 class="ds-h2 fg-editorial-two-tone">Plus Jakarta Sans <span class="fg-muted-clause">+ Newsreader Seletiva.</span></h2>
+          </div>
+
+          <div class="grid-12">
+            <div class="col-span-5 fg-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;">
+              <div class="type-aa">Aa</div>
+              <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div>
+                  <strong style="display:block;font-size:1rem;">Plus Jakarta Sans Variable</strong>
+                  <span style="font-size:0.875rem;color:var(--fg-ink-muted);">UI, Dashboards, Tabelas &amp; Números Tabulares (R$ 14.820,00)</span>
+                </div>
+                <div>
+                  <strong class="ds-serif-italic" style="display:block;font-size:1.25rem;">Newsreader Italic Seletivo</strong>
+                  <span style="font-size:0.875rem;color:var(--fg-ink-muted);">Apenas palavras-chave em galerias públicas &amp; contratos</span>
+                </div>
+                <div>
+                  <strong style="display:block;font-size:0.9375rem;font-family:var(--font-mono);">IMG_4821.JPG · SHA-256 · 00020126...</strong>
+                  <span style="font-size:0.875rem;color:var(--fg-ink-muted);">JetBrains Mono para arquivos Lightroom, tokens e Pix</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-7 fg-card" style="display:flex;flex-direction:column;gap:1rem;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--fg-border);padding-bottom:0.75rem;">
+                <span style="font-size:2.25rem;font-weight:600;letter-spacing:-0.03em;">Memórias em <em class="ds-serif-italic">alta luz.</em></span>
+                <span class="fg-badge fg-badge-muted">H1 · 36–52px</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--fg-border);padding-bottom:0.75rem;">
+                <span class="fg-tabular" style="font-size:1.75rem;font-weight:700;letter-spacing:-0.03em;">R$ 14.820,00</span>
+                <span class="fg-badge fg-badge-muted">KPI · 28–44px</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--fg-border);padding-bottom:0.75rem;">
+                <span style="font-size:1.25rem;font-weight:600;">Ensaio Gestante Ouro · 20 fotos inclusas</span>
+                <span class="fg-badge fg-badge-muted">H4 · 20px</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--fg-border);padding-bottom:0.75rem;">
+                <span style="font-size:1rem;">Contrato validado com hash SHA-256 e carimbo UTC.</span>
+                <span class="fg-badge fg-badge-muted">Body · 16px</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:0.875rem;font-weight:600;color:var(--fg-ink-muted);">Selecionadas: 18 de 20 inclusas no pacote (Piso UI mínimo)</span>
+                <span class="fg-badge fg-badge-lime">Piso 14px</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 · COMPONENTS, LUCIDE ICONS & FLEXIBLE PROPOSAL SIMULATOR -->
+        <section id="components" class="ds-section">
+          <div>
+            <span class="ds-eyebrow">/Componentes, Ícones &amp; Regras de Negócio</span>
+            <h2 class="ds-h2 fg-editorial-two-tone">Botões em Pílula, <span class="fg-muted-clause">Iconografia Lucide &amp; Regra de Entrada.</span></h2>
+          </div>
+
+          <div class="grid-12">
+            <!-- Buttons & Badges -->
+            <div class="col-span-7 fg-card" style="display:flex;flex-direction:column;gap:1.5rem;">
+              <div>
+                <h3 class="ds-h3" style="margin-bottom:0.875rem;">Hierarquia de Botões (Raio Pílula · Alvo &ge; 44px)</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:0.625rem;">
+                  <button type="button" class="fg-btn fg-btn-pine">Assinar Contrato <span data-icon="arrow-right" data-size="18"></span></button>
+                  <button type="button" class="fg-btn fg-btn-lime">Sacar via Pix</button>
+                  <button type="button" class="fg-btn fg-btn-mist">Copiar Códigos</button>
+                  <button type="button" class="fg-btn fg-btn-outline">Filtrar</button>
+                  <button type="button" class="fg-btn fg-btn-ghost">Cancelar</button>
+                  <button type="button" class="fg-icon-btn" aria-label="Adicionar novo item"><span data-icon="plus" data-size="20"></span></button>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="ds-h3" style="margin-bottom:0.875rem;">Estados Semânticos do Domínio Prisma</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                  <span class="fg-badge fg-badge-info"><span data-icon="sliders-horizontal" data-size="16"></span>Modo A · Prova Primeiro</span>
+                  <span class="fg-badge fg-badge-success"><span data-icon="download" data-size="16"></span>Modo B · Download Imediato</span>
+                  <span class="fg-badge fg-badge-lime"><span data-icon="sparkles" data-size="16"></span>Extra · R$ 20/un</span>
+                  <span class="fg-badge fg-badge-pine"><span data-icon="shield-check" data-size="16"></span>Contrato ACTIVE</span>
+                  <span class="fg-badge fg-badge-warning"><span data-icon="clock" data-size="16"></span>Aguardando Pix</span>
+                  <span class="fg-badge fg-badge-danger"><span data-icon="circle-alert" data-size="16"></span>Parcela OVERDUE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4x3 Lucide Icon Capsule Showcase (Reference 4) -->
+            <div class="col-span-5" style="display:flex;flex-direction:column;gap:0.875rem;">
+              <div class="icon-well-grid" aria-label="Grade de ícones Lucide em cápsulas circulares">
+                <div class="icon-well-pill" title="Dashboard"><span data-icon="layout-dashboard" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Clientes"><span data-icon="users" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Orçamentos"><span data-icon="receipt-text" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Contratos"><span data-icon="file-pen-line" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Galerias"><span data-icon="images" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Carteira Asaas"><span data-icon="wallet" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Pix QR Code"><span data-icon="qr-code" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Upload R2"><span data-icon="cloud-upload" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Favoritar"><span data-icon="heart" data-size="20"></span></div>
+                <div class="icon-well-pill" title="WhatsApp"><span data-icon="message-circle" data-size="20"></span></div>
+                <div class="icon-well-pill" title="PIN Segurança"><span data-icon="lock" data-size="20"></span></div>
+                <div class="icon-well-pill" title="Configurações"><span data-icon="settings" data-size="20"></span></div>
+              </div>
+              <p style="margin:0;font-size:0.875rem;color:var(--fg-ink-muted);text-align:center;">
+                100% Lucide v1.72.0 (traço 1.75px) em cápsulas circulares 52px.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Flexible Payment Proposal Simulator -->
+          <div class="fg-card" style="padding:1.75rem;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem;">
+              <div>
+                <span class="ds-eyebrow">/Regra Crítica · Orçamentos Flexíveis (PRD §3.2)</span>
+                <h3 class="ds-h3" style="margin-top:0.25rem;">Simulador Interativo de Sinal &amp; Parcelas</h3>
+              </div>
+              <span class="fg-badge fg-badge-muted fg-tabular">Pacote Ensaio Gestante Ouro · R$ 2.400,00</span>
+            </div>
+
+            <div class="pay-mode-grid" role="radiogroup" aria-label="Modalidade de entrada da proposta">
+              <button type="button" class="pay-mode-btn is-selected" data-pay-mode="FULL_AMOUNT">
+                <strong>100% no Ato</strong>
+                <span style="font-size:0.875rem;color:var(--fg-ink-secondary);">Quitação integral na assinatura</span>
+              </button>
+              <button type="button" class="pay-mode-btn" data-pay-mode="FIXED_VALUE">
+                <strong>Entrada Fixa (R$)</strong>
+                <span style="font-size:0.875rem;color:var(--fg-ink-secondary);">Ex.: Sinal fixo de R$ 600,00</span>
+              </button>
+              <button type="button" class="pay-mode-btn" data-pay-mode="PERCENTAGE">
+                <strong>Entrada Percentual (%)</strong>
+                <span style="font-size:0.875rem;color:var(--fg-ink-secondary);">Ex.: 30% agora + 70% agendado</span>
+              </button>
+            </div>
+
+            <div class="grid-3" style="margin-top:1.25rem;align-items:end;">
+              <div class="fg-field">
+                <label class="fg-label" for="proposalTotalInput">Valor Total do Contrato (R$)</label>
+                <input id="proposalTotalInput" class="fg-input fg-tabular" type="number" value="2400" min="100" step="50" />
+              </div>
+              <div class="fg-field">
+                <label class="fg-label" id="entryConfigLabel" for="entryConfigInput">Valor Integral (%)</label>
+                <input id="entryConfigInput" class="fg-input fg-tabular" type="number" value="100" min="1" />
+              </div>
+              <div class="fg-card-highlight" style="padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <div style="font-size:0.875rem;color:var(--fg-ink-secondary);">Entrada Agora (Ativa Agenda)</div>
+                  <strong id="entryOutAmount" class="fg-tabular" style="font-size:1.375rem;">R$ 2.400,00</strong>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.875rem;color:var(--fg-ink-secondary);">Restante</div>
+                  <strong id="remainingOutAmount" class="fg-tabular" style="font-size:1.125rem;">R$ 0,00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 · CHARTS & DOT-MATRIX CONVERSION METRICS -->
+        <section id="charts" class="ds-section">
+          <div>
+            <span class="ds-eyebrow">/Visualização de Dados &amp; Indicadores</span>
+            <h2 class="ds-h2 fg-editorial-two-tone">Dot-Matrix, Barras Empilhadas <span class="fg-muted-clause">&amp; Donut por Origem.</span></h2>
+          </div>
+
+          <!-- 3-Card Dot Matrix Cluster (Reference 2) -->
+          <div class="grid-3" style="align-items:stretch;">
+            <article class="fg-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+              <span class="ds-eyebrow">Métrica 01 · Upsell</span>
+              <div class="fg-tabular" style="font-size:2.5rem;font-weight:700;letter-spacing:-0.03em;">80%</div>
+              <p style="margin:0;font-size:0.875rem;color:var(--fg-ink-muted);">das galerias entregues geraram compra de fotos extras pelo celular.</p>
+              <div class="dot-matrix" aria-label="80 porcento">
+                <span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node"></span><span class="dot-node"></span>
+              </div>
+            </article>
+
+            <article class="fg-card-hero-lime" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+              <span style="font-size:0.875rem;font-weight:700;">Métrica 02 · Conversão Proposta</span>
+              <div class="fg-tabular" style="font-size:2.75rem;font-weight:700;letter-spacing:-0.03em;">70%</div>
+              <p style="margin:0;font-size:0.875rem;">dos orçamentos enviados via WhatsApp viraram contratos assinados com sinal Pix.</p>
+              <div class="dot-matrix" aria-label="70 porcento">
+                <span class="dot-node is-filled"></span><span class="dot-node is-filled"></span><span class="dot-node is-filled"></span><span class="dot-node is-filled"></span><span class="dot-node is-filled"></span><span class="dot-node is-filled"></span><span class="dot-node is-filled"></span><span class="dot-node"></span><span class="dot-node"></span><span class="dot-node"></span>
+              </div>
+            </article>
+
+            <article class="fg-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem;">
+              <span class="ds-eyebrow">Métrica 03 · Retorno</span>
+              <div class="fg-tabular" style="font-size:2.5rem;font-weight:700;letter-spacing:-0.03em;">90%</div>
+              <p style="margin:0;font-size:0.875rem;color:var(--fg-ink-muted);">dos pagamentos de entrada compensados em menos de 15 segundos via Pix.</p>
+              <div class="dot-matrix" aria-label="90 porcento">
+                <span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node is-lime"></span><span class="dot-node"></span>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-12">
+            <!-- Stacked Cashflow Chart -->
+            <article class="col-span-7 fg-card">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                <div>
+                  <h3 class="ds-h3">Faturamento Mensal &amp; Fotos Extras</h3>
+                  <p id="chartMonthSummary" class="fg-tabular" style="margin:0.25rem 0 0;font-size:0.9375rem;color:var(--fg-ink-muted);">
+                    Out/2026: R$ 18.400 pacotes + R$ 4.250 fotos extras
+                  </p>
+                </div>
+                <div style="display:flex;gap:1rem;font-size:0.875rem;">
+                  <span style="display:inline-flex;align-items:center;gap:0.375rem;"><span style="width:12px;height:12px;border-radius:4px;background:#0D2A24;"></span>Pacotes</span>
+                  <span style="display:inline-flex;align-items:center;gap:0.375rem;"><span style="width:12px;height:12px;border-radius:4px;background:#95EA63;"></span>Extras</span>
+                </div>
+              </div>
+
+              <div class="bar-chart-grid" role="group" aria-label="Gráfico mensal interativo de faturamento">
+                <button type="button" class="bar-col-btn" data-month="Jun" data-base="11200" data-extra="2100">
+                  <div class="bar-stack"><div class="bar-seg-base" style="height:48%;"></div><div class="bar-seg-extra" style="height:14%;"></div></div>
+                  <span style="font-size:0.875rem;">Jun</span>
+                </button>
+                <button type="button" class="bar-col-btn" data-month="Jul" data-base="13400" data-extra="2950">
+                  <div class="bar-stack"><div class="bar-seg-base" style="height:56%;"></div><div class="bar-seg-extra" style="height:18%;"></div></div>
+                  <span style="font-size:0.875rem;">Jul</span>
+                </button>
+                <button type="button" class="bar-col-btn" data-month="Ago" data-base="12800" data-extra="3400">
+                  <div class="bar-stack"><div class="bar-seg-base" style="height:54%;"></div><div class="bar-seg-extra" style="height:22%;"></div></div>
+                  <span style="font-size:0.875rem;">Ago</span>
+                </button>
+                <button type="button" class="bar-col-btn" data-month="Set" data-base="15600" data-extra="3800">
+                  <div class="bar-stack"><div class="bar-seg-base" style="height:64%;"></div><div class="bar-seg-extra" style="height:24%;"></div></div>
+                  <span style="font-size:0.875rem;">Set</span>
+                </button>
+                <button type="button" class="bar-col-btn is-active" data-month="Out" data-base="18400" data-extra="4250">
+                  <div class="bar-stack"><div class="bar-seg-base" style="height:70%;"></div><div class="bar-seg-extra" style="height:26%;"></div></div>
+                  <span style="font-size:0.875rem;font-weight:700;color:var(--fg-ink);">Out</span>
+                </button>
+                <button type="button" class="bar-col-btn" data-month="Nov" data-base="14900" data-extra="3100">
+                  <div class="bar-stack"><div class="bar-seg-base" style="height:60%;"></div><div class="bar-seg-extra" style="height:20%;"></div></div>
+                  <span style="font-size:0.875rem;">Nov</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Segmented Donut with Accessible Tabs -->
+            <article class="col-span-5 fg-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <h3 class="ds-h3">Receita por Origem</h3>
+                <span class="fg-badge fg-badge-muted">30 dias</span>
+              </div>
+
+              <div class="fg-tablist" role="tablist" aria-label="Origem da receita">
+                <button id="tab-contratos" type="button" class="fg-tab" role="tab" aria-selected="true" data-donut-tab="contratos">Entradas &amp; Parcelas</button>
+                <button id="tab-extras" type="button" class="fg-tab" role="tab" aria-selected="false" data-donut-tab="extras">Fotos Extras</button>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:1.5rem;padding-top:1.5rem;flex-wrap:wrap;">
+                <div style="position:relative;width:152px;height:152px;border-radius:9999px;background:conic-gradient(#0D2A24 0% 58%, #95EA63 58% 84%, #C5CCC8 84% 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;" id="donutRing">
+                  <div style="width:104px;height:104px;border-radius:9999px;background:var(--fg-surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                    <span style="font-size:0.875rem;color:var(--fg-ink-muted);">Total</span>
+                    <strong id="donutTotal" class="fg-tabular" style="font-size:1.125rem;">R$ 22.650</strong>
+                  </div>
+                </div>
+                <div id="donutLegend" style="display:flex;flex-direction:column;gap:0.625rem;font-size:0.9375rem;">
+                  <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#0D2A24;"></span><span>Sinais &amp; Pacotes <strong>58%</strong></span></div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#95EA63;"></span><span>Fotos Extras <strong>26%</strong></span></div>
+                  <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#C5CCC8;"></span><span>Parcelas Cartão <strong>16%</strong></span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 07 · STUDIO DASHBOARD SCREEN BLUEPRINT -->
+        <section id="studio-dashboard" class="ds-section">
+          <div>
+            <span class="ds-eyebrow">/Blueprint Vivo · Painel do Fotógrafo</span>
+            <h2 class="ds-h2 fg-editorial-two-tone">Estúdio Lumière: <span class="fg-muted-clause">Visão Financeira &amp; Operacional.</span></h2>
+          </div>
+
+          <div class="studio-frame">
+            <div class="studio-frame-sidebar">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:1rem;">Estúdio Lumière</strong>
+                <span class="fg-badge fg-badge-pine">PRO</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;font-size:0.9375rem;">
+                <div class="ds-nav-link is-active" style="cursor:default;"><span data-icon="layout-dashboard" data-size="18"></span>Visão Geral</div>
+                <div class="ds-nav-link" style="cursor:default;"><span data-icon="users" data-size="18"></span>Clientes</div>
+                <div class="ds-nav-link" style="cursor:default;"><span data-icon="receipt-text" data-size="18"></span>Orçamentos</div>
+                <div class="ds-nav-link" style="cursor:default;"><span data-icon="images" data-size="18"></span>Galerias</div>
+                <div class="ds-nav-link" style="cursor:default;"><span data-icon="wallet" data-size="18"></span>Financeiro</div>
+              </div>
+              <div style="margin-top:auto;padding-top:0.75rem;border-top:1px solid var(--fg-border);display:flex;flex-direction:column;gap:0.5rem;">
+                <div style="display:flex;justify-content:space-between;font-size:0.875rem;">
+                  <span>Cloudflare R2</span>
+                  <strong class="fg-tabular">18,4 / 50 GB</strong>
+                </div>
+                <progress class="fg-progress" value="37" max="100" style="width:100%;height:8px;border-radius:9999px;"></progress>
+                <span class="fg-badge fg-badge-success"><span data-icon="message-circle" data-size="16"></span>WhatsApp Online</span>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:1.25rem;min-width:0;">
+              <div class="grid-3">
+                <div class="fg-card-hero-lime" style="padding:1.25rem;">
+                  <div style="font-size:0.875rem;font-weight:600;">Saldo para Saque</div>
+                  <div class="fg-tabular" style="font-size:1.75rem;font-weight:700;margin:0.375rem 0 0.75rem;">R$ 14.820,00</div>
+                  <button type="button" class="fg-btn fg-btn-pine fg-btn-sm" data-open-pix>Solicitar Saque Pix</button>
+                </div>
+                <div class="fg-card" style="padding:1.25rem;">
+                  <div style="font-size:0.875rem;color:var(--fg-ink-muted);">A Receber (Parcelas)</div>
+                  <div class="fg-tabular" style="font-size:1.75rem;font-weight:700;margin:0.375rem 0 0.5rem;">R$ 9.400,00</div>
+                  <span class="fg-badge fg-badge-muted">6 cobranças agendadas</span>
+                </div>
+                <div class="fg-card" style="padding:1.25rem;">
+                  <div style="font-size:0.875rem;color:var(--fg-ink-muted);">Fotos Extras no Mês</div>
+                  <div class="fg-tabular" style="font-size:1.75rem;font-weight:700;margin:0.375rem 0 0.5rem;">R$ 4.250,00</div>
+                  <span class="fg-badge fg-badge-success"><span data-icon="trending-up" data-size="16"></span>+28% vs mês anterior</span>
+                </div>
+              </div>
+
+              <!-- Container-Query Responsive Data Table -->
+              <div tabindex="0" role="region" aria-labelledby="tx-table-caption" class="fg-table-wrapper">
+                <table class="fg-table" style="--label-2:'Origem';--label-3:'Método';--label-4:'Líquido';--label-5:'Status';">
+                  <caption id="tx-table-caption" class="visually-hidden">Movimentações recentes na subconta Asaas</caption>
+                  <thead>
+                    <tr>
+                      <th>Cliente / Álbum</th>
+                      <th>Origem</th>
+                      <th>Método</th>
+                      <th>Valor Líquido</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Clara &amp; Rafael · Gestante</th>
+                      <td>Fotos Extras (6 un)</td>
+                      <td>Pix Instantâneo</td>
+                      <td class="fg-tabular"><strong>R$ 117,00</strong></td>
+                      <td><span class="fg-badge fg-badge-success"><span data-icon="circle-check" data-size="16"></span>Recebido</span></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Marina &amp; Pedro · Casamento</th>
+                      <td>Entrada 30%</td>
+                      <td>Pix</td>
+                      <td class="fg-tabular"><strong>R$ 1.950,00</strong></td>
+                      <td><span class="fg-badge fg-badge-success"><span data-icon="circle-check" data-size="16"></span>Recebido</span></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Família Rocha · Newborn</th>
+                      <td>Parcela 2/2</td>
+                      <td>Cartão Crédito</td>
+                      <td class="fg-tabular"><strong>R$ 682,50</strong></td>
+                      <td><span class="fg-badge fg-badge-warning"><span data-icon="clock" data-size="16"></span>Aguardando</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 08 · INTERACTIVE CLIENT GALLERY (MODO A & B + GAMIFICATION + LIGHTBOX + PIX) -->
+        <section id="client-gallery" class="ds-section">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
+            <div>
+              <span class="ds-eyebrow">/Protótipo Interativo · Galeria do Cliente Final (`/g/[token]`)</span>
+              <h2 class="ds-h2 fg-editorial-two-tone">
+                Ensaio Clara &amp; Rafael · <em class="ds-serif-italic">clique nos corações</em>
+              </h2>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;" role="group" aria-label="Alternar modo da galeria">
+              <button type="button" class="fg-btn fg-btn-pine fg-btn-sm" data-gallery-mode="PROOFING_FIRST">Modo A · Seleção Primeiro</button>
+              <button type="button" class="fg-btn fg-btn-mist fg-btn-sm" data-gallery-mode="READY_TO_DOWNLOAD">Modo B · Download Imediato</button>
+            </div>
+          </div>
+
+          <!-- Gallery Rules Banner -->
+          <div class="fg-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.625rem;">
+              <span id="galleryModeBadge" class="fg-badge fg-badge-info"><span data-icon="sliders-horizontal" data-size="16"></span>Modo A · Seleção Primeiro</span>
+              <span class="fg-badge fg-badge-muted">2 inclusas</span>
+              <span class="fg-badge fg-badge-muted">Extras: R$ 25 (4+: R$ 20)</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+              <button type="button" class="fg-btn fg-btn-pine fg-btn-sm" data-gallery-filter="all">Todas (6)</button>
+              <button type="button" class="fg-btn fg-btn-mist fg-btn-sm" data-gallery-filter="selected">Selecionadas</button>
+            </div>
+          </div>
+
+          <!-- Real Photo Proofing Grid -->
+          <div id="galleryGrid" class="gallery-grid">
+            <!-- Populated cleanly via JS -->
+          </div>
+
+          <!-- Sticky Bottom Selection & Gamification Dock -->
+          <div class="gallery-dock-bar" role="region" aria-live="polite" aria-label="Resumo de seleção da galeria">
+            <div style="display:flex;flex-direction:column;gap:0.375rem;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
+                <strong id="dockCounter" class="fg-tabular" style="font-size:1.125rem;">Selecionadas: 1 de 2 inclusas no pacote</strong>
+                <span id="dockExtraPill" class="fg-badge fg-badge-lime" style="display:none;">+0 extras</span>
+              </div>
+              <div id="dockGamification" style="font-size:0.9375rem;color:#CFE0DA;">
+                Selecione mais 1 foto inclusa sem custo adicional.
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
+              <button type="button" id="dockActionBtn" class="fg-btn fg-btn-lime">
+                Finalizar Seleção <span data-icon="arrow-right" data-size="18"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 09 · END-TO-END TIMELINE STEPPER -->
+        <section id="journey" class="ds-section">
+          <div>
+            <span class="ds-eyebrow">/Jornada Ponta a Ponta (Reference Stepper)</span>
+            <h2 class="ds-h2 fg-editorial-two-tone">Do Orçamento ao Download <span class="fg-muted-clause">em 6 Estados Claros.</span></h2>
+          </div>
+
+          <div class="fg-card" style="padding:2rem;">
+            <div class="timeline-track">
+              <div class="timeline-node is-done">
+                <div class="timeline-dot"><span data-icon="check" data-size="16"></span></div>
+                <strong style="font-size:0.9375rem;">1. Orçamento</strong>
+                <span class="fg-badge fg-badge-success">Enviado</span>
+              </div>
+              <div class="timeline-node is-done">
+                <div class="timeline-dot"><span data-icon="check" data-size="16"></span></div>
+                <strong style="font-size:0.9375rem;">2. Contrato SHA-256</strong>
+                <span class="fg-badge fg-badge-success">Assinado</span>
+              </div>
+              <div class="timeline-node is-done">
+                <div class="timeline-dot"><span data-icon="check" data-size="16"></span></div>
+                <strong style="font-size:0.9375rem;">3. Sinal Pix</strong>
+                <span class="fg-badge fg-badge-success">Reserva Ativa</span>
+              </div>
+              <div class="timeline-node is-current">
+                <div class="timeline-dot"><span data-icon="heart" data-size="14"></span></div>
+                <strong style="font-size:0.9375rem;">4. Galeria &amp; Extras</strong>
+                <span class="fg-badge fg-badge-lime">Etapa Atual</span>
+              </div>
+              <div class="timeline-node">
+                <div class="timeline-dot"><span data-icon="sliders-horizontal" data-size="14"></span></div>
+                <strong style="font-size:0.9375rem;">5. Tratamento Modo A</strong>
+                <span class="fg-badge fg-badge-muted">Lightroom</span>
+              </div>
+              <div class="timeline-node">
+                <div class="timeline-dot"><span data-icon="download" data-size="14"></span></div>
+                <strong style="font-size:0.9375rem;">6. Alta Resolução</strong>
+                <span class="fg-badge fg-badge-muted">Presigned R2</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="ds-footer">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <span class="ds-brand-tile" style="width:32px;height:32px;border-radius:10px;" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="currentColor" stroke-width="2" />
+              <path d="M12 6.8L16.8 12L12 17.2L7.2 12L12 6.8Z" fill="currentColor" />
+            </svg>
+          </span>
+          <strong style="font-size:1rem;">Fotogem Design System</strong>
+        </div>
+        <p class="ds-footer-legal">
+          Fotogem · Especificação visual isolada em /design system. Nenhum arquivo da aplicação em produção foi modificado.
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- NATIVE DIALOG: DARKROOM LIGHTBOX -->
+  <dialog id="lightboxDialog" class="fg-dialog fg-lightbox-darkroom" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="ds-lightbox-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <h3 id="lightboxTitle" style="margin:0;font-size:1.125rem;font-family:var(--font-mono);color:#F0F4F2;">IMG_0452.JPG</h3>
+          <span id="lightboxModeNote" style="font-size:0.875rem;color:#9BA8A3;">Preview 1600px com marca d'água · Modo Darkroom</span>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="fg-icon-btn" style="background:#132A24;color:#F0F4F2;border-color:#244239;" aria-label="Fechar Lightbox">
+            <span data-icon="x" data-size="20"></span>
+          </button>
+        </form>
+      </div>
+      <div style="border-radius:16px;overflow:hidden;background:#081411;max-height:60vh;display:flex;justify-content:center;">
+        <img id="lightboxImg" src="./assets/maternity-01.jpg" alt="Visualização ampliada da foto" style="max-height:60vh;width:auto;max-width:100%;object-fit:contain;" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;">
+        <button id="lightboxToggleHeart" type="button" class="fg-btn fg-btn-lime">
+          <span data-icon="heart" data-size="18"></span>
+          <span id="lightboxHeartLabel">Selecionar Foto</span>
+        </button>
+        <span id="lightboxStatusLabel" class="fg-badge fg-badge-muted">Inclusa ou Extra calculada em tempo real</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- NATIVE DIALOG: PIX CHECKOUT / SAQUE MODAL -->
+  <dialog id="pixDialog" class="fg-dialog" closedby="any" aria-labelledby="pixDialogTitle">
+    <div class="ds-dialog-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+        <div>
+          <span class="ds-eyebrow">/Checkout Instantâneo Asaas Pix</span>
+          <h3 id="pixDialogTitle" class="ds-h3" style="margin-top:0.25rem;">Pagamento de Fotos Extras</h3>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="fg-icon-btn" aria-label="Fechar janela Pix">
+            <span data-icon="x" data-size="20"></span>
+          </button>
+        </form>
+      </div>
+
+      <div id="pixDialogSubtitle" style="margin-top:0.75rem;font-size:1rem;color:var(--fg-ink-secondary);">
+        Escaneie o QR Code ou copie o código Pix Copia e Cola. A liberação ocorre em segundos via webhook.
+      </div>
+
+      <div style="margin-top:1.25rem;background:var(--fg-canvas-subtle);border:1px solid var(--fg-border);border-radius:20px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;">
+        <div style="width:164px;height:164px;border-radius:16px;background:#FFFFFF;border:1px solid #DCE1DE;display:flex;align-items:center;justify-content:center;color:#0D2A24;">
+          <span data-icon="qr-code" data-size="120" data-stroke="1.4"></span>
+        </div>
+        <div>
+          <div style="font-size:0.875rem;color:var(--fg-ink-muted);">Valor Total Pix</div>
+          <strong id="pixAmountValue" class="fg-tabular" style="font-size:1.75rem;color:var(--fg-ink);">R$ 80,00</strong>
+        </div>
+        <div style="width:100%;display:flex;gap:0.5rem;align-items:center;">
+          <input id="pixCodeInput" class="fg-input" readonly value="00020126580014BR.GOV.BCB.PIX0136fotogem-asaas-split-demo" style="font-family:var(--font-mono);font-size:0.875rem;" aria-label="Código Pix Copia e Cola" />
+          <button id="copyPixBtn" type="button" class="fg-btn fg-btn-lime fg-btn-sm">
+            <span data-icon="copy" data-size="16"></span> Copiar
+          </button>
+        </div>
+        <div id="copyFeedback" role="status" aria-live="polite" style="font-size:0.875rem;color:var(--fg-accent-text);min-height:1.25rem;"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./assets/lucide-icons.js"></script>
+  <script>
+    (function () {
+      // 1. Render all genuine Lucide SVG icons
+      if (typeof window.renderLucideIcons === "function") {
+        window.renderLucideIcons();
+      }
+
+      // 2. Theme Switcher (Mineral Light <-> Darkroom Atelier)
+      const root = document.documentElement;
+      const themeBtns = [
+        document.getElementById("themeToggleBtn"),
+        document.getElementById("themeToggleSectionBtn"),
+      ].filter(Boolean);
+
+      function syncThemeUi(isDark) {
+        const label = document.getElementById("themeToggleLabel");
+        const topBtn = document.getElementById("themeToggleBtn");
+        if (label) label.textContent = isDark ? "Mineral Light" : "Darkroom";
+        if (topBtn) topBtn.setAttribute("aria-pressed", String(isDark));
+      }
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextDark = root.getAttribute("data-theme") !== "darkroom";
+          root.setAttribute("data-theme", nextDark ? "darkroom" : "light");
+          root.classList.toggle("dark", nextDark);
+          syncThemeUi(nextDark);
+        });
+      });
+
+      // 3. Mobile Rail Drawer
+      const rail = document.getElementById("dsRail");
+      const scrim = document.getElementById("railScrim");
+      const openRailBtn = document.getElementById("openRailBtn");
+      function closeRail() {
+        rail.classList.remove("is-open");
+        scrim.classList.remove("is-open");
+      }
+      if (openRailBtn) {
+        openRailBtn.addEventListener("click", () => {
+          rail.classList.add("is-open");
+          scrim.classList.add("is-open");
+        });
+      }
+      if (scrim) scrim.addEventListener("click", closeRail);
+      document.querySelectorAll(".ds-nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          document.querySelectorAll(".ds-nav-link").forEach((n) => n.classList.remove("is-active"));
+          link.classList.add("is-active");
+          closeRail();
+        });
+      });
+
+      // 4. Quick Section Jump Search
+      const jumpInput = document.getElementById("quickJumpInput");
+      if (jumpInput) {
+        const map = [
+          { keys: ["visao", "halo", "hero", "overview"], id: "overview" },
+          { keys: ["marca", "logo", "grid", "brand"], id: "brand" },
+          { keys: ["cor", "paleta", "wcag", "lime", "pine"], id: "colors" },
+          { keys: ["tipo", "fonte", "piso", "14px", "jakarta"], id: "typography" },
+          { keys: ["botao", "badge", "regra", "entrada", "parcela"], id: "components" },
+          { keys: ["grafico", "chart", "donut", "metrica"], id: "charts" },
+          { keys: ["painel", "dashboard", "asaas", "r2"], id: "studio-dashboard" },
+          { keys: ["galeria", "modo", "prova", "extra", "pix", "lightbox"], id: "client-gallery" },
+          { keys: ["jornada", "timeline", "contrato"], id: "journey" },
+        ];
+        jumpInput.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          const q = jumpInput.value.trim().toLowerCase();
+          const match = map.find((m) => m.keys.some((k) => q.includes(k)));
+          if (match) {
+            document.getElementById(match.id)?.scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      }
+
+      // 5. Interactive Proposal Flexible Entry Calculator (PRD §3.2)
+      let currentPayMode = "FULL_AMOUNT";
+      const totalInput = document.getElementById("proposalTotalInput");
+      const configInput = document.getElementById("entryConfigInput");
+      const configLabel = document.getElementById("entryConfigLabel");
+      const entryOut = document.getElementById("entryOutAmount");
+      const remainingOut = document.getElementById("remainingOutAmount");
+
+      function formatBrl(val) {
+        return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function recalcProposal() {
+        const total = Math.max(0, Number(totalInput.value) || 0);
+        const cfg = Math.max(0, Number(configInput.value) || 0);
+        let entry = total;
+        if (currentPayMode === "FIXED_VALUE") {
+          entry = Math.min(cfg, total);
+        } else if (currentPayMode === "PERCENTAGE") {
+          entry = Math.min(total, (total * Math.min(100, cfg)) / 100);
+        }
+        const rem = Math.max(0, total - entry);
+        entryOut.textContent = formatBrl(entry);
+        remainingOut.textContent = formatBrl(rem);
+      }
+
+      document.querySelectorAll("[data-pay-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-pay-mode]").forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          currentPayMode = btn.getAttribute("data-pay-mode");
+          if (currentPayMode === "FULL_AMOUNT") {
+            configLabel.textContent = "Valor Integral (%)";
+            configInput.value = "100";
+            configInput.disabled = true;
+          } else if (currentPayMode === "FIXED_VALUE") {
+            configLabel.textContent = "Valor Fixo de Entrada (R$)";
+            configInput.value = "600";
+            configInput.disabled = false;
+          } else {
+            configLabel.textContent = "Percentual de Entrada (%)";
+            configInput.value = "30";
+            configInput.disabled = false;
+          }
+          recalcProposal();
+        });
+      });
+      if (totalInput && configInput) {
+        totalInput.addEventListener("input", recalcProposal);
+        configInput.addEventListener("input", recalcProposal);
+        configInput.disabled = true;
+        recalcProposal();
+      }
+
+      // 6. Stacked Chart Month Selector
+      const chartSummary = document.getElementById("chartMonthSummary");
+      document.querySelectorAll(".bar-col-btn").forEach((col) => {
+        col.addEventListener("click", () => {
+          document.querySelectorAll(".bar-col-btn").forEach((c) => c.classList.remove("is-active"));
+          col.classList.add("is-active");
+          const m = col.getAttribute("data-month");
+          const b = Number(col.getAttribute("data-base"));
+          const ex = Number(col.getAttribute("data-extra"));
+          if (chartSummary) {
+            chartSummary.textContent = `${m}/2026: ${formatBrl(b)} pacotes + ${formatBrl(ex)} fotos extras`;
+          }
+        });
+      });
+
+      // 7. Segmented Donut Tabs (modern-web-guidance: aria-selected controls state)
+      const donutRing = document.getElementById("donutRing");
+      const donutTotal = document.getElementById("donutTotal");
+      const donutLegend = document.getElementById("donutLegend");
+      document.querySelectorAll("[data-donut-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("[data-donut-tab]").forEach((t) => {
+            t.setAttribute("aria-selected", String(t === tab));
+          });
+          const key = tab.getAttribute("data-donut-tab");
+          if (key === "extras") {
+            donutRing.style.background = "conic-gradient(#95EA63 0% 64%, #0D2A24 64% 92%, #C5CCC8 92% 100%)";
+            donutTotal.textContent = "R$ 4.250";
+            donutLegend.innerHTML = `
+              <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#95EA63;"></span><span>Modo B Imediato <strong>64%</strong></span></div>
+              <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#0D2A24;"></span><span>Modo A Pós-Prova <strong>28%</strong></span></div>
+              <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#C5CCC8;"></span><span>Descontos Faixa <strong>8%</strong></span></div>
+            `;
+          } else {
+            donutRing.style.background = "conic-gradient(#0D2A24 0% 58%, #95EA63 58% 84%, #C5CCC8 84% 100%)";
+            donutTotal.textContent = "R$ 22.650";
+            donutLegend.innerHTML = `
+              <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#0D2A24;"></span><span>Sinais &amp; Pacotes <strong>58%</strong></span></div>
+              <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#95EA63;"></span><span>Fotos Extras <strong>26%</strong></span></div>
+              <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:12px;height:12px;border-radius:9999px;background:#C5CCC8;"></span><span>Parcelas Cartão <strong>16%</strong></span></div>
+            `;
+          }
+        });
+      });
+
+      // 8. Interactive Client Gallery Simulator (Modo A & B + Progressive Tier Gamification)
+      const INCLUDED_LIMIT = 2;
+      let galleryMode = "PROOFING_FIRST";
+      let galleryFilter = "all";
+      let activeLightboxId = null;
+
+      const photos = [
+        { id: "p1", code: "IMG_0452.JPG", src: "./assets/maternity-01.jpg", alt: "Retrato gestante em vestido de linho sob luz natural", selectedOrder: 1, comment: "Manter tom suave" },
+        { id: "p2", code: "IMG_0468.JPG", src: "./assets/maternity-02.jpg", alt: "Casal gestante em estúdio minimalista com luz de eucalipto", selectedOrder: null, comment: "" },
+        { id: "p3", code: "IMG_0489.JPG", src: "./assets/wedding-02.jpg", alt: "Casal de noivos sorrindo em pátio arquitetônico no pôr do sol", selectedOrder: null, comment: "" },
+        { id: "p4", code: "IMG_0504.JPG", src: "./assets/portrait-03.jpg", alt: "Retrato editorial feminino em estúdio com janela lateral", selectedOrder: null, comment: "" },
+        { id: "p5", code: "IMG_0519.JPG", src: "./assets/newborn-04.jpg", alt: "Recém-nascido dormindo enrolado em tecido de linho natural", selectedOrder: null, comment: "" },
+        { id: "p6", code: "IMG_0531.JPG", src: "./assets/studio-desk-05.jpg", alt: "Mesa editorial com fotolivro e câmera médio formato", selectedOrder: null, comment: "" },
+      ];
+      let nextOrderSeq = 2;
+
+      const galleryGrid = document.getElementById("galleryGrid");
+      const dockCounter = document.getElementById("dockCounter");
+      const dockExtraPill = document.getElementById("dockExtraPill");
+      const dockGamification = document.getElementById("dockGamification");
+      const dockActionBtn = document.getElementById("dockActionBtn");
+      const galleryModeBadge = document.getElementById("galleryModeBadge");
+
+      function computeGallerySummary() {
+        const selected = photos
+          .filter((p) => p.selectedOrder !== null)
+          .sort((a, b) => a.selectedOrder - b.selectedOrder);
+        const total = selected.length;
+        const extraCount = Math.max(0, total - INCLUDED_LIMIT);
+        const unitPrice = extraCount >= 4 ? 20 : 25;
+        const extraTotal = extraCount * unitPrice;
+        const stateMap = new Map();
+        selected.forEach((p, idx) => {
+          stateMap.set(p.id, idx < INCLUDED_LIMIT ? "INCLUDED" : "EXTRA");
+        });
+        return { total, extraCount, unitPrice, extraTotal, stateMap };
+      }
+
+      function renderGallery() {
+        const summary = computeGallerySummary();
+        const visible = galleryFilter === "selected"
+          ? photos.filter((p) => p.selectedOrder !== null)
+          : photos;
+
+        galleryGrid.innerHTML = "";
+        visible.forEach((photo) => {
+          const state = summary.stateMap.get(photo.id) || "UNSELECTED";
+          const card = document.createElement("article");
+          card.className = "photo-card" + (state === "INCLUDED" ? " is-included" : state === "EXTRA" ? " is-extra" : "");
+
+          let badgeHtml = `<span class="fg-badge fg-badge-muted" style="background:rgba(255,255,255,0.92);color:#0D2A24;">Disponível</span>`;
+          if (state === "INCLUDED") {
+            badgeHtml = `<span class="fg-badge fg-badge-pine">Inclusa no pacote</span>`;
+          } else if (state === "EXTRA") {
+            badgeHtml = `<span class="fg-badge fg-badge-lime">Extra · ${formatBrl(summary.unitPrice)}</span>`;
+          }
+
+          const heartCls = state === "INCLUDED"
+            ? "photo-heart-btn is-active-included"
+            : state === "EXTRA"
+            ? "photo-heart-btn is-active-extra"
+            : "photo-heart-btn";
+
+          card.innerHTML = `
+            <div class="photo-card-media">
+              <img src="${photo.src}" alt="${photo.alt}" />
+              <div class="photo-watermark-tag">FOTOGEM · PROVA</div>
+              <div class="photo-top-overlay">
+                ${badgeHtml}
+                <button type="button" class="${heartCls}" data-toggle-id="${photo.id}" aria-pressed="${state !== "UNSELECTED"}" aria-label="${state !== "UNSELECTED" ? "Remover seleção de" : "Selecionar"} ${photo.code}">
+                  <span data-icon="heart" data-size="20" data-fill="${state !== "UNSELECTED" ? "currentColor" : "none"}"></span>
+                </button>
+              </div>
+            </div>
+            <div class="photo-card-footer">
+              <span style="font-family:var(--font-mono);font-size:0.875rem;font-weight:600;">${photo.code}</span>
+              <button type="button" class="fg-btn fg-btn-ghost fg-btn-sm" data-zoom-id="${photo.id}" aria-label="Ampliar ${photo.code}">
+                <span data-icon="zoom-in" data-size="16"></span> Ampliar
+              </button>
+            </div>
+          `;
+          galleryGrid.appendChild(card);
+        });
+
+        if (typeof window.renderLucideIcons === "function") {
+          window.renderLucideIcons(galleryGrid);
+        }
+
+        // Update Sticky Dock & Progressive Gamification
+        dockCounter.textContent = `Selecionadas: ${summary.total} de ${INCLUDED_LIMIT} inclusas no pacote`;
+        if (summary.extraCount > 0) {
+          dockExtraPill.style.display = "inline-flex";
+          dockExtraPill.textContent = `+${summary.extraCount} extra(s) · ${formatBrl(summary.extraTotal)}`;
+          if (summary.extraCount < 4) {
+            const missing = 4 - summary.extraCount;
+            dockGamification.innerHTML = `<span style="color:#95EA63;font-weight:600;">Faltam ${missing} foto(s) extra(s)</span> para o preço unitário cair de R$ 25,00 para R$ 20,00!`;
+          } else {
+            dockGamification.innerHTML = `<span style="color:#95EA63;font-weight:600;">Faixa Desconto Ativa!</span> Você está pagando apenas R$ 20,00 por foto extra.`;
+          }
+          dockActionBtn.textContent = galleryMode === "READY_TO_DOWNLOAD"
+            ? `Pagar ${formatBrl(summary.extraTotal)} via Pix e Baixar`
+            : `Pagar ${formatBrl(summary.extraTotal)} e Enviar p/ Edição`;
+        } else {
+          dockExtraPill.style.display = "none";
+          const rem = Math.max(0, INCLUDED_LIMIT - summary.total);
+          dockGamification.textContent = rem > 0
+            ? `Selecione mais ${rem} foto(s) inclusa(s) sem custo adicional.`
+            : "Franquia completa! Clique em mais fotos para testar o cálculo de extras.";
+          dockActionBtn.textContent = galleryMode === "READY_TO_DOWNLOAD"
+            ? "Liberar Download em Alta"
+            : "Finalizar Seleção (Modo A)";
+        }
+      }
+
+      galleryGrid.addEventListener("click", (e) => {
+        const heartBtn = e.target.closest("[data-toggle-id]");
+        if (heartBtn) {
+          const id = heartBtn.getAttribute("data-toggle-id");
+          const item = photos.find((p) => p.id === id);
+          if (item) {
+            item.selectedOrder = item.selectedOrder === null ? nextOrderSeq++ : null;
+            renderGallery();
+          }
+          return;
+        }
+        const zoomBtn = e.target.closest("[data-zoom-id]");
+        if (zoomBtn) {
+          openLightbox(zoomBtn.getAttribute("data-zoom-id"));
+        }
+      });
+
+      document.querySelectorAll("[data-gallery-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-gallery-filter]").forEach((b) => {
+            b.classList.remove("fg-btn-pine");
+            b.classList.add("fg-btn-mist");
+          });
+          btn.classList.remove("fg-btn-mist");
+          btn.classList.add("fg-btn-pine");
+          galleryFilter = btn.getAttribute("data-gallery-filter");
+          renderGallery();
+        });
+      });
+
+      document.querySelectorAll("[data-gallery-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-gallery-mode]").forEach((b) => {
+            b.classList.remove("fg-btn-pine");
+            b.classList.add("fg-btn-mist");
+          });
+          btn.classList.remove("fg-btn-mist");
+          btn.classList.add("fg-btn-pine");
+          galleryMode = btn.getAttribute("data-gallery-mode");
+          if (galleryMode === "PROOFING_FIRST") {
+            galleryModeBadge.className = "fg-badge fg-badge-info";
+            galleryModeBadge.textContent = "Modo A · Seleção Primeiro (Prova com Marca d'Água)";
+          } else {
+            galleryModeBadge.className = "fg-badge fg-badge-success";
+            galleryModeBadge.textContent = "Modo B · Fotos Prontas para Download Imediato";
+          }
+          renderGallery();
+        });
+      });
+
+      // 9. Native <dialog> Lightbox & Pix Checkout (with pointer fallback for closedby="any")
+      const lightboxDialog = document.getElementById("lightboxDialog");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxTitle = document.getElementById("lightboxTitle");
+      const lightboxHeartLabel = document.getElementById("lightboxHeartLabel");
+      const lightboxToggleHeart = document.getElementById("lightboxToggleHeart");
+
+      function openLightbox(photoId) {
+        const photo = photos.find((p) => p.id === photoId);
+        if (!photo || !lightboxDialog) return;
+        activeLightboxId = photo.id;
+        lightboxImg.src = photo.src;
+        lightboxImg.alt = photo.alt;
+        lightboxTitle.textContent = photo.code;
+        lightboxHeartLabel.textContent = photo.selectedOrder !== null ? "Remover Seleção" : "Selecionar Foto";
+        lightboxDialog.showModal();
+      }
+
+      if (lightboxToggleHeart) {
+        lightboxToggleHeart.addEventListener("click", () => {
+          const photo = photos.find((p) => p.id === activeLightboxId);
+          if (!photo) return;
+          photo.selectedOrder = photo.selectedOrder === null ? nextOrderSeq++ : null;
+          lightboxHeartLabel.textContent = photo.selectedOrder !== null ? "Remover Seleção" : "Selecionar Foto";
+          renderGallery();
+        });
+      }
+
+      const pixDialog = document.getElementById("pixDialog");
+      const pixDialogTitle = document.getElementById("pixDialogTitle");
+      const pixAmountValue = document.getElementById("pixAmountValue");
+      const copyPixBtn = document.getElementById("copyPixBtn");
+      const copyFeedback = document.getElementById("copyFeedback");
+      const pixCodeInput = document.getElementById("pixCodeInput");
+
+      function openPixModal(title, amount) {
+        pixDialogTitle.textContent = title;
+        pixAmountValue.textContent = formatBrl(amount);
+        copyFeedback.textContent = "";
+        pixDialog.showModal();
+      }
+
+      document.querySelectorAll("[data-open-pix]").forEach((btn) => {
+        btn.addEventListener("click", () => openPixModal("Solicitar Saque Pix · Subconta Asaas", 14820));
+      });
+
+      if (dockActionBtn) {
+        dockActionBtn.addEventListener("click", () => {
+          const summary = computeGallerySummary();
+          if (summary.extraCount > 0) {
+            openPixModal(`Checkout Pix · ${summary.extraCount} Foto(s) Extra(s)`, summary.extraTotal);
+          } else {
+            openPixModal(
+              galleryMode === "READY_TO_DOWNLOAD"
+                ? "Download Liberado (Sem Custo Extra)"
+                : "Seleção Enviada p/ Tratamento (Modo A)",
+              0
+            );
+          }
+        });
+      }
+
+      if (copyPixBtn) {
+        copyPixBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pixCodeInput.value);
+            copyFeedback.textContent = "Código Pix copiado para a área de transferência!";
+          } catch {
+            pixCodeInput.select();
+            copyFeedback.textContent = "Código selecionado — pressione Ctrl+C para copiar.";
+          }
+        });
+      }
+
+      // Light-dismiss fallback for browsers without native closedby="any"
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach((dlg) => {
+          let downOutside = false;
+          dlg.addEventListener("pointerdown", (e) => { downOutside = outside(e, dlg); });
+          dlg.addEventListener("pointerup", (e) => { if (downOutside && outside(e, dlg)) dlg.close(); });
+        });
+      }
+
+      // Initial render
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>

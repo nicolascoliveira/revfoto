@@ -1,0 +1,13 @@
+{
+  "id": "P034",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho um fluxo que funciona bem com orçamento em PDF no WhatsApp, Pix direto e entrega no Google Drive. Meus clientes são leigos e já entendem o Drive, então migrar tudo para um sistema novo agora só me daria mais trabalho.",
+  "objection": "Meu maior receio é o cliente se confundir com uma plataforma diferente para assinar ou baixar as fotos e eu virar suporte técnico, além de os arquivos em alta sumirem depois de 60 dias e o casal me cobrar o link meses depois.",
+  "would_change_my_mind": "Se eu visse que o cliente abre pelo WhatsApp sem cadastro nenhum nem dúvida, e que os contratos e lembretes automáticos realmente tirassem trabalho braçal da minha semana sem limitar o prazo de download tão rápido.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 119,
+  "price_too_expensive": 189
+}

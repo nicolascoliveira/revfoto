@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já pago cerca de R$ 50 a R$ 60 no meu sistema atual e uso o Google One de R$ 14,99 pelos 200 GB, então não vou ter o trabalho de migrar tudo para pagar os mesmos R$ 59 no Revelo sem ter certeza de que vou vender mais fotos extras.",
+  "objection": "O limite de 50 GB no plano de R$ 59 com exclusão dos arquivos em alta após 60 dias me preocupa se alguma cliente atrasar o download, além do trabalho de trocar de ferramenta respondendo tudo pelo celular entre um ensaio e outro.",
+  "would_change_my_mind": "Se eu testasse nos 14 dias grátis pelo celular e visse clientes fechando orçamento com Pix, assinando contrato e comprando fotos extras sozinhas sem eu perder tempo no WhatsApp, ou se o plano de R$ 59 já viesse com 200 GB sem precisar pagar à parte.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

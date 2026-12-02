@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Hoje meu fluxo de mandar orçamento em PDF no WhatsApp, receber o sinal na chave Pix direta e entregar pelo Google Drive já funciona, e mudar todo o processo dá trabalho. Tenho receio de meus clientes de casamento e eventos, que são leigos, estranharem uma plataforma nova.",
+  "objection": "Meus clientes já entendem o Google Drive e o WhatsApp; tenho medo de trocar por um sistema novo e acabar tendo mais trabalho dando suporte para cliente que não sabe usar do que cobrando parcela na mão.",
+  "would_change_my_mind": "Ver na prática que um cliente totalmente leigo consegue assinar, pagar o Pix e baixar as fotos do evento no link sem pedir ajuda, e conseguir migrar meus pacotes sem perder horas configurando.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 199
+}

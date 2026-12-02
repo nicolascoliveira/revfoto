@@ -1,0 +1,13 @@
+{
+  "id": "P031",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Hoje eu já fecho ensaio mandando PDF e chave Pix no WhatsApp e entrego no Drive gratuito, então não quero gastar minhas noites de edição configurando ferramenta nova.",
+  "objection": "Tenho muito medo de perder horas configurando gateway de pagamento, modelo de contrato e conexão de WhatsApp pra no fim travar na mão do cliente.",
+  "would_change_my_mind": "Ver um vídeo curto mostrando na prática que o Pix e os avisos já funcionam sem configurar gateway complicado nem mexer no meu WhatsApp, e com modelo de contrato pronto.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

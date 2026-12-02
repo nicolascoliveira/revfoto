@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "Como dependo da venda de fotos extras para fazer o ensaio render, o Passe Avulso de R$ 19,90 sem mensalidade fixa e os 14 dias grátis sem cartão tiram o peso dos meses com agenda mais fraca. Com 0% de comissão e garantia de devolução no Pix se as extras não pagarem o custo, vale testar em um ensaio de verdade.",
+  "objection": "Fico com pé atrás de perder tempo à noite configurando gateway para o Pix automático e de o cliente, que está acostumado a abrir tudo no WhatsApp, ignorar os avisos por e-mail da plataforma.",
+  "would_change_my_mind": "",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 49,
+  "price_too_expensive": 79
+}

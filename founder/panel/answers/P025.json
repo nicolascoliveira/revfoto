@@ -1,0 +1,13 @@
+{
+  "id": "P025",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Como fotógrafa iniciante em meio período, R$ 59 todo mês pesa no meu orçamento, principalmente nos meses em que fecho poucos ensaios. Prefiro gastar R$ 14,99 no Google One ou pagar créditos avulsos de R$ 19,90 só quando realmente tenho trabalho.",
+  "objection": "Assinatura mensal fixa de R$ 59 por apenas 50 GB ativos sendo que hoje resolvo entrega com Google One a R$ 14,99 e seleção barata ou avulsa sem compromisso todo mês.",
+  "would_change_my_mind": "Ter um plano avulso por galeria na faixa de R$ 19,90 ou uma mensalidade de entrada em torno de R$ 25 a R$ 29 para quem faz poucos ensaios no mês.",
+  "price_too_cheap": 10,
+  "price_cheap": 25,
+  "price_expensive": 40,
+  "price_too_expensive": 55
+}

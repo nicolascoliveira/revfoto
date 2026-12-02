@@ -1,0 +1,13 @@
+{
+  "id": "P039",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Já tenho meu fluxo de orçamentos, contratos e galerias rodando no sistema que uso hoje e não vejo ganho claro para enfrentar uma migração agora. Em casamentos e eventos, os clientes pedem os arquivos em alta muito tempo depois, então a exclusão em 60 dias mais atrapalha do que ajuda.",
+  "objection": "Não quero perder acesso às galerias antigas em alta resolução depois de 60 dias e ter que depender de HD externo ou pagar um Cofre Permanente à parte sem nem saber o valor.",
+  "would_change_my_mind": "Se as galerias em alta resolução ficassem disponíveis por pelo menos 1 ou 2 anos dentro do próprio plano Estúdio e houvesse uma forma simples de trazer meus modelos de orçamento e contrato sem retrabalho.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 119,
+  "price_too_expensive": 199
+}

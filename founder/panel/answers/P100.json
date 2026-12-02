@@ -1,0 +1,13 @@
+{
+  "id": "P100",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Já vivo correndo entre ensaios e edição e não quero o retrabalho de buscar fotos no HD e reenviar tudo quando um cliente pedir a entrega em alta depois de 60 dias. Também não tenho tempo agora para configurar orçamento, contrato e galeria do zero em uma ferramenta nova.",
+  "objection": "Os arquivos em alta resolução expirarem em 60 dias no plano de R$ 59 me trava, porque cliente sempre deixa para baixar depois e volta meses mais tarde pedindo o link; e a opção de Cofre Permanente só aparece no plano de R$ 119 e ainda é paga à parte.",
+  "would_change_my_mind": "Se eu não perdesse o acesso rápido aos arquivos em alta depois de 60 dias já no plano de entrada e conseguisse enviar meu primeiro orçamento e contrato pelo celular em poucos minutos, sem precisar configurar um monte de coisa antes.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 89,
+  "price_too_expensive": 129
+}

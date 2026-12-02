@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Já pago cerca de R$ 50 a R$ 60 em concorrente brasileiro consolidado, então não vou arriscar migrar entregas de casamento e venda de extras para uma plataforma nova pelo mesmo valor e com limite de 120 GB.",
+  "objection": "Colocar contrato, Pix e entrega de eventos grandes numa ferramenta em turma de fundadores gera medo de instabilidade, além de que 120 GB no plano de R$ 49,90 acabam rápido perto dos 200 GB por R$ 14,99 do Google One e aviso só por e-mail não resolve o cliente que só responde no WhatsApp.",
+  "would_change_my_mind": "Ver outros estúdios de casamento usando no dia a dia sem bugs, ter pelo menos 250 GB já no plano de R$ 49,90 e cobrança de parcelas e lembrete de download rodando automático no WhatsApp.",
+  "price_too_cheap": 19,
+  "price_cheap": 35,
+  "price_expensive": 69,
+  "price_too_expensive": 99
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P071",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A galeria com venda automática de fotos extras e o orçamento com Pix pelo celular fazem muito sentido para o meu trabalho, mas não confio em colocar um sistema de avisos automáticos sem saber se ele depende do meu WhatsApp principal.",
+  "objection": "Tenho muito receio de conectar meu WhatsApp comercial principal e sofrer queda ou bloqueio do número, porque é por ali que respondo todos os clientes entre um ensaio e outro.",
+  "would_change_my_mind": "Garantir que os avisos automáticos funcionem sem risco de bloqueio, usando API oficial, número da própria plataforma ou apenas link e e-mail sem precisar plugar meu WhatsApp.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 69,
+  "price_too_expensive": 110
+}

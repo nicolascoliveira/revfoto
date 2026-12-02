@@ -1,0 +1,13 @@
+{
+  "id": "P077",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Como ainda trabalho meio período e me viro bem enviando orçamento em PDF no WhatsApp e entregando pelo Google Drive sem custo fixo, não me sinto segura pagando R$ 59 por mês num sistema em que as fotos em alta expiram em 60 dias.",
+  "objection": "Não quero perder o acesso às fotos em alta resolução das galerias antigas se algum cliente pedir o link de novo meses depois, ainda mais vendo que o Cofre Permanente é pago à parte e atrelado ao plano de R$ 119 por mês.",
+  "would_change_my_mind": "Manter os arquivos em alta resolução acessíveis por muito mais tempo ou já incluir uma opção barata de arquivo permanente sem precisar subir para o plano de R$ 119 por mês.",
+  "price_too_cheap": 15,
+  "price_cheap": 29,
+  "price_expensive": 49,
+  "price_too_expensive": 69
+}

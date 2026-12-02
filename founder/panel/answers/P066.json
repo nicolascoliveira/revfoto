@@ -1,0 +1,13 @@
+{
+  "id": "P066",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Faço fotografia só meio período e R$ 59 por mês pesa demais no meu orçamento, principalmente nos meses mais fracos. Para o meu volume atual, prefiro continuar no Google One de R$ 14,99 ou pagar crédito avulso só quando fecho ensaio.",
+  "objection": "Ter que assumir uma mensalidade fixa de R$ 59 todo mês mesmo quando não tenho cliente suficiente, sendo que o básico eu já resolvo gastando bem menos.",
+  "would_change_my_mind": "Ter uma opção de créditos avulsos por galeria ou um plano de entrada bem mais em conta, na faixa de R$ 20 a R$ 30 por mês.",
+  "price_too_cheap": 10,
+  "price_cheap": 20,
+  "price_expensive": 35,
+  "price_too_expensive": 55
+}

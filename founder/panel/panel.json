@@ -1,0 +1,86 @@
+{
+ "n": 100,
+ "seed": 119899,
+ "customer": {
+  "business": "Revelo — Plataforma de orçamentos, contratos digitais, cobrança Pix/Cartão, WhatsApp e galerias com venda automática de fotos extras para fotógrafos no Brasil",
+  "target": "Fotógrafos independentes e estúdios fotográficos no Brasil (ensaios, família, gestante, newborn, eventos e casamentos), com renda anual estimada informada em Reais (R$)",
+  "where": "Brasil (100% online)",
+  "age": [
+   23,
+   52
+  ],
+  "segments": [
+   {
+    "name": "Iniciante / Meio período (renda anual em R$)",
+    "share": 0.35,
+    "income": [
+     24000,
+     54000
+    ]
+   },
+   {
+    "name": "Fotógrafo de ensaios em crescimento (renda anual em R$)",
+    "share": 0.4,
+    "income": [
+     54000,
+     120000
+    ]
+   },
+   {
+    "name": "Estúdio consolidado / Casamentos e eventos (renda anual em R$)",
+    "share": 0.25,
+    "income": [
+     120000,
+     260000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Fluxo manual (Drive + WhatsApp)",
+    "share": 0.28,
+    "how": "Manda orçamento em PDF no WhatsApp, recebe sinal na chave Pix direta e entrega fotos pelo Google Drive ou WeTransfer gratuito."
+   },
+   {
+    "name": "Já usa concorrente brasileiro",
+    "share": 0.22,
+    "how": "Já assina Alboom, EPICS Select, Beeld, Seleto Foto ou AgendaFoto; só muda se houver ganho claro de receita ou economia de trabalho."
+   },
+   {
+    "name": "Focado em venda de fotos extras",
+    "share": 0.18,
+    "how": "Entrega pacotes enxutos (ex.: 15 a 25 fotos) e depende da escolha do cliente para faturar com venda de fotos adicionais."
+   },
+   {
+    "name": "Sensível a preço / avulso",
+    "share": 0.14,
+    "how": "Compara toda assinatura com Google One (R$ 9,99–14,99/mês) ou créditos avulsos (Selpics R$ 19,90); foge de mensalidade alta e taxas."
+   },
+   {
+    "name": "Sem tempo / solo sobrecarregado",
+    "share": 0.1,
+    "how": "Faz tudo sozinho entre ensaios e edição; abandona ferramentas que exigem muita configuração antes do primeiro resultado."
+   },
+   {
+    "name": "Exigente em apresentação editorial",
+    "share": 0.08,
+    "how": "Valoriza estética sofisticada para justificar preço alto ao cliente final e download simples no celular."
+   }
+  ],
+  "objections": [
+   "Não quero perder acesso às galerias antigas se os arquivos em alta expirarem em 60 dias",
+   "No Google One pago R$ 14,99 por 200 GB e nos concorrentes brasileiros pago ~R$ 50–60/mês",
+   "Tenho medo de perder horas configurando gateway de pagamento, contratos e WhatsApp",
+   "Tenho receio de conectar meu WhatsApp comercial principal por risco de queda ou bloqueio",
+   "Faço poucos ensaios por mês; mensalidade fixa pesa quando a agenda cai",
+   "Meus clientes são leigos e já entendem o Google Drive, mudar dá trabalho"
+  ],
+  "habits": [
+   "edita fotos à noite no Lightroom e manda o link da seleção para o cliente abrir no WhatsApp",
+   "cobra parcelas e lembra clientes de baixar as fotos antes do link expirar manualmente no WhatsApp",
+   "responde pedidos de orçamento pelo celular entre um ensaio e outro",
+   "apaga galerias antigas ou paga planos extras na nuvem quando o espaço acaba"
+  ]
+ },
+ "pitch": "Revelo — sistema online no Brasil que une orçamento com Pix automático, contrato digital assinado no link, avisos automáticos e galeria de seleção com venda automática de fotos extras (faixas progressivas de desconto).\nPlano Essencial R$ 59/mês (0% de comissão do Revelo nas suas vendas, galerias ilimitadas): provas leves em WebP ilimitadas para o cliente escolher sem gastar seu espaço, mais 50 GB de Entrega Ativa reciclável em alta resolução (os arquivos em alta ficam disponíveis para download por 60 dias após a entrega e depois são reciclados automaticamente para liberar espaço, mantendo o álbum WebP permanente no ar no mesmo link).\nPlano Estúdio R$ 119/mês: 200 GB de Entrega Ativa reciclável, tudo ilimitado, 0% de comissão do Revelo e opção de Cofre Permanente pago à parte só se quiser guardar arquivos pesados por anos.\nTeste gratuito de 14 dias sem cartão; crie sua primeira galeria ou orçamento em 5 minutos."
+}
