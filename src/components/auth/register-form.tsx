@@ -16,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function RegisterForm({
-  platformName = "Enquadra",
   startPlanLabel = "Plano Start 30 GB · 0% comissão",
   initialEmail = "",
   initialName = "",
@@ -154,7 +153,7 @@ export function RegisterForm({
           Novo Estúdio · {startPlanLabel}
         </p>
         <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-          Crie sua conta no <em className="italic">{platformName}</em>
+          Cadastre seu estúdio
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed">
           Configure seu painel multi-tenant para enviar propostas, assinar
