@@ -260,7 +260,7 @@ export function ResetPasswordForm({
             type="submit"
             variant="accent"
             size="lg"
-            className="w-full"
+            className="btn btn--primary w-full"
             disabled={isSubmitting}
           >
             {isSubmitting ? (

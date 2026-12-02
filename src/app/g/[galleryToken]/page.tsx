@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 import { loadPublicGalleryData } from "@/lib/public-gallery";
-import { BrandLogo } from "@/components/brand-logo";
+import { PublicWordmark } from "@/components/public-desktop/public-wordmark";
+import "@/components/public-desktop/public-desktop.css";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PublicGalleryClient } from "@/components/public-gallery/public-gallery-client";
 
@@ -45,7 +46,7 @@ export default async function PublicGalleryPage({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div data-public-desktop className="desktop-studio-public min-h-screen flex flex-col bg-background text-foreground">
       <a
         href="#conteudo-galeria"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
@@ -120,7 +121,7 @@ export default async function PublicGalleryPage({
           </div>
           <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
             <span>Entregue com</span>
-            <BrandLogo href={null} tone="dark" className="scale-90 origin-left" />
+            <PublicWordmark href={null} tone="dark" className="scale-90 origin-left" />
           </div>
         </div>
       </footer>

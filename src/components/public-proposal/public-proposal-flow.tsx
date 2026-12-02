@@ -947,7 +947,7 @@ export function PublicProposalFlow({
   return (
     <div className="space-y-6">
       {/* Cabeçalho da Proposta */}
-      <section className="space-y-3 border-b border-border pb-6">
+      <section className="proposal-summary space-y-3 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
           {proposal.photographer.logoUrl && (
             <Image

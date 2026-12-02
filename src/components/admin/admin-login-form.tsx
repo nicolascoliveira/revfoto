@@ -255,7 +255,7 @@ export function AdminLoginForm({
         <Button
           type="submit"
           disabled={isPending}
-          className="min-h-12 w-full bg-accent text-accent-foreground hover:bg-accent-hover text-base font-medium cursor-pointer"
+          className="btn btn--primary min-h-12 w-full bg-accent text-accent-foreground hover:bg-accent-hover text-base font-medium cursor-pointer"
         >
           {isPending ? (
             <>

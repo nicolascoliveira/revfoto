@@ -232,7 +232,7 @@ export function LoginForm({
         <Button
           type="submit"
           size="lg"
-          className="w-full"
+          className="btn btn--primary w-full"
           disabled={busy}
         >
           {isPending ? (
@@ -307,7 +307,7 @@ export function LoginForm({
 
       <div className="border-t border-border pt-6 space-y-2.5 text-center sm:text-left">
         <p className="text-sm text-muted-foreground">
-          Ainda não possui conta no Enquadra?{" "}
+          Ainda não possui conta no Fotogem?{" "}
           <Link
             href="/cadastro"
             className="font-semibold text-accent-text underline-offset-4 hover:underline"

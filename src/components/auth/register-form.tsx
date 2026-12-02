@@ -419,7 +419,7 @@ export function RegisterForm({
         <Button
           type="submit"
           size="lg"
-          className="w-full mt-2"
+          className="btn btn--primary w-full mt-2"
           disabled={isPending}
         >
           {isPending ? (

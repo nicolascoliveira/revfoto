@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { headers } from "next/headers";
+import { userAgentFromString } from "next/server";
+import { StudioEntry } from "@/components/public-desktop/studio-entry";
 
 export default async function RootPage() {
   const session = await auth();
@@ -12,5 +15,7 @@ export default async function RootPage() {
     redirect("/dashboard");
   }
 
-  redirect("/login");
+  const device = userAgentFromString((await headers()).get("user-agent") ?? "").device;
+  if (device.type === "mobile" || device.type === "tablet") redirect("/login");
+  return <StudioEntry />;
 }

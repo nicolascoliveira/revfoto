@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import "@/components/public-desktop/public-desktop.css";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { BrandLogo } from "@/components/brand-logo";
+import { PublicWordmark } from "@/components/public-desktop/public-wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 
@@ -27,8 +28,8 @@ export default async function AdminLoginPage({
   const params = await searchParams;
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-background">
-      <aside className="relative hidden lg:flex lg:col-span-5 xl:col-span-6 flex-col justify-between overflow-hidden bg-fg-pine p-10 xl:p-14">
+    <div data-public-desktop className="desktop-studio-auth desktop-studio-admin-login min-h-screen grid lg:grid-cols-12 bg-background">
+      <aside className="desktop-studio-auth-editorial relative hidden lg:flex lg:col-span-5 xl:col-span-6 flex-col justify-between overflow-hidden bg-fg-pine p-10 xl:p-14">
         <Image
           src="/images/studio-auth.jpg"
           alt="Câmera médio formato sobre bancada de madeira escura no estúdio"
@@ -43,7 +44,7 @@ export default async function AdminLoginPage({
         />
 
         <div className="relative z-10 flex items-center justify-between gap-4">
-          <BrandLogo href="/admin/login" tone="light" size="lg" />
+          <PublicWordmark href="/admin/login" tone="light" size="lg" />
           <span className="inline-flex items-center rounded-full border border-accent/35 bg-fg-darkroom/80 px-4 py-1.5 text-sm font-medium text-fg-cream">
             Painel da Plataforma
           </span>
@@ -52,7 +53,7 @@ export default async function AdminLoginPage({
         <div className="relative z-10 max-w-lg space-y-5">
           <h2 className="font-serif text-3xl xl:text-4xl font-medium leading-[1.12] tracking-tight text-fg-cream">
             Visão <em className="italic text-accent">360 graus</em> de toda a
-            operação Enquadra.
+            operação Fotogem.
           </h2>
           <p className="text-base leading-relaxed text-fg-cream-subtle">
             Acompanhe MRR, split automático via Mercado Pago, consumo de
@@ -76,9 +77,9 @@ export default async function AdminLoginPage({
         </div>
       </aside>
 
-      <div className="lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
+      <div className="desktop-studio-auth-form lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
         <header className="flex items-center justify-between lg:justify-end pb-4">
-          <BrandLogo href="/admin/login" tone="dark" className="lg:hidden" />
+          <PublicWordmark href="/admin/login" tone="dark" className="desktop-studio-auth-brand lg:hidden" />
           <ThemeToggle />
         </header>
 
@@ -93,7 +94,7 @@ export default async function AdminLoginPage({
 
         <footer className="pt-6 text-center lg:text-left">
           <p className="text-xs text-muted-foreground">
-            © 2026 Enquadra. Console administrativo protegido com registro de
+            © 2026 Fotogem. Console administrativo protegido com registro de
             auditoria.
           </p>
         </footer>

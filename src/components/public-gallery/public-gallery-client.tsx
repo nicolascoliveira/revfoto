@@ -728,7 +728,7 @@ export function PublicGalleryClient({
             </div>
           </div>
         ) : (
-          <div className="border-b border-border pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="gallery-intro border-b border-border pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-2 max-w-2xl">
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {gallery.studioDisplayName}
@@ -773,6 +773,7 @@ export function PublicGalleryClient({
           {journeySteps.map((step) => (
             <div
               key={step.num}
+              aria-current={step.current ? "step" : undefined}
               className={`rounded-2xl border px-3.5 py-2.5 flex items-center gap-2.5 text-sm transition-colors ${
                 step.current
                   ? "border-primary bg-card font-semibold text-foreground shadow-xs"

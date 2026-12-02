@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { BrandLogo } from "@/components/brand-logo";
+import "@/components/public-desktop/public-desktop.css";
+import { PublicWordmark } from "@/components/public-desktop/public-wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({
@@ -8,9 +9,9 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-background">
+    <div data-public-desktop className="desktop-studio-auth min-h-screen grid lg:grid-cols-12 bg-background">
       {/* Coluna Editorial com Fotografia Real do Estúdio */}
-      <aside className="relative hidden lg:flex lg:col-span-5 xl:col-span-6 flex-col justify-between overflow-hidden bg-fg-pine p-10 xl:p-14">
+      <aside className="desktop-studio-auth-editorial relative hidden lg:flex lg:col-span-5 xl:col-span-6 flex-col justify-between overflow-hidden bg-fg-pine p-10 xl:p-14">
         <Image
           src="/images/studio-auth.jpg"
           alt="Mesa de estúdio fotográfico com câmera médio formato e álbum de linho"
@@ -25,7 +26,7 @@ export default function AuthLayout({
         />
 
         <div className="relative z-10">
-          <BrandLogo href="/login" tone="light" size="lg" />
+          <PublicWordmark href="/login" tone="light" size="lg" />
         </div>
 
         <div className="relative z-10 max-w-lg space-y-4">
@@ -46,9 +47,9 @@ export default function AuthLayout({
       </aside>
 
       {/* Coluna Funcional de Autenticação */}
-      <div className="lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
+      <div className="desktop-studio-auth-form lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
         <header className="flex items-center justify-between lg:justify-end pb-4">
-          <BrandLogo href="/login" tone="dark" className="lg:hidden" />
+          <PublicWordmark href="/login" tone="dark" className="desktop-studio-auth-brand lg:hidden" />
           <ThemeToggle />
         </header>
 
@@ -58,7 +59,7 @@ export default function AuthLayout({
 
         <footer className="pt-6 text-center lg:text-left">
           <p className="text-xs text-muted-foreground">
-            © 2026 Enquadra. Infraestrutura comercial, contratual e galerias para
+            © 2026 Fotogem. Infraestrutura comercial, contratual e galerias para
             fotógrafos no Brasil.
           </p>
         </footer>
