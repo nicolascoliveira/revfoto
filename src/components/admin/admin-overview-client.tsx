@@ -16,7 +16,7 @@ import {
   ShieldAlert,
   TrendingUp,
 } from "lucide-react";
-import type { AdminOverviewData } from "@/services/admin.service";
+import type { AdminOverviewData } from "@/modules/admin/api";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ const METRIC_LABELS: Record<SeriesMetric, string> = {
 
 export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
   const [data, setData] = useState<AdminOverviewData>(initialData);
+  const [activeTab, setActiveTab] = useState<"summary" | "analytics">("summary");
   const [selectedMetric, setSelectedMetric] = useState<SeriesMetric>("gmv");
   const [isRefreshing, startRefresh] = useTransition();
   const { notify } = useAdminToast();
@@ -75,19 +76,15 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Cabeçalho Executivo */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
+    <div className="space-y-6">
+      {/* Cabeçalho Executivo (frame 13:4) */}
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
         <div className="space-y-1.5">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Centro de Comando SaaS
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
-            Saúde Global da Plataforma
-          </h2>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Visão global
+          </h1>
           <p className="text-base text-muted-foreground max-w-2xl">
-            Receita recorrente, comissões de split, consumo real do Cloudflare
-            R2 e monitoramento operacional multi-tenant.
+            Acompanhe estúdios, pagamentos e operação da plataforma.
           </p>
         </div>
 
@@ -116,10 +113,30 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
         </div>
       </section>
 
+      {/* Abas Resumo e Evolução (frame 13:4) */}
+      <div role="tablist" aria-label="Visões da plataforma" className="inline-flex flex-wrap gap-2">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "summary"}
+          onClick={() => setActiveTab("summary")}
+        >
+          Resumo
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "analytics"}
+          onClick={() => setActiveTab("analytics")}
+        >
+          Atividade e evolução
+        </button>
+      </div>
+
       {/* KPIs Executivos Primários */}
       <section aria-label="Indicadores executivos">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Card className="border-border bg-card">
+        <div className="desktop-studio-kpis grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card tone="lime">
             <CardContent className="p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-medium text-muted-foreground">
@@ -196,7 +213,183 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
         </div>
       </section>
 
-      {/* Série Mensal + Distribuição de Planos e Anel de R2 */}
+      {/* Atividade Recente em largura total logo após os 4 KPIs (frame 13:4) */}
+      <section aria-label="Atividade recente">
+        <Card className="border-border bg-card overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
+            <div>
+              <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
+                <Activity className="h-5 w-5 text-accent-text" aria-hidden="true" />
+                Atividade recente
+              </CardTitle>
+            </div>
+            <Link
+              href="/admin/audit"
+              className="inline-flex min-h-10 items-center text-sm font-semibold text-accent-text hover:underline"
+            >
+              Trilha completa →
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {alerts.length > 0 && (
+              <div className="space-y-2">
+                {alerts.map((alert) => (
+                  <Link
+                    key={alert.id}
+                    href={alert.href}
+                    className={cn(
+                      "flex items-start justify-between gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-secondary/40",
+                      alert.severity === "critical"
+                        ? "border-fg-danger-border bg-fg-danger-bg text-fg-danger-text"
+                        : "border-fg-warning-border bg-fg-warning-bg text-fg-warning-text"
+                    )}
+                  >
+                    <div className="flex items-start gap-3">
+                      {alert.severity === "critical" ? (
+                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-fg-danger-text" aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-fg-warning-text" aria-hidden="true" />
+                      )}
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">{alert.title}</p>
+                        <p className="text-sm text-muted-foreground">{alert.description}</p>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="table-wrapper" tabIndex={0} role="region" aria-label="Atividade recente da plataforma">
+              <table className="fotogem-table">
+                <thead>
+                  <tr>
+                    <th>Registro</th>
+                    <th>Operador / Estúdio</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentAuditLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-6 text-center text-muted-foreground">
+                        Nenhuma ação registrada até o momento.
+                      </td>
+                    </tr>
+                  ) : (
+                    recentAuditLogs.slice(0, 5).map((log) => (
+                      <tr key={log.id}>
+                        <td className="font-medium text-foreground">{log.summary}</td>
+                        <td className="text-muted-foreground">
+                          {log.adminEmail}
+                        </td>
+                        <td className="whitespace-nowrap tabular-nums text-muted-foreground">
+                          {new Date(log.createdAt).toLocaleString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-sm font-medium text-foreground">
+                            Concluído
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Saúde da Operação logo após a tabela (frame 13:4) */}
+      <section aria-label="Saúde da operação">
+        <Card className="border-border bg-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
+              <Server className="h-5 w-5 text-accent-text" />
+              Saúde da operação
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {[
+              {
+                label: "Banco PostgreSQL (Prisma)",
+                ok: infra.databaseOnline,
+                detail: infra.databaseOnline ? "Conectado" : "Indisponível",
+              },
+              {
+                label: "Armazenamento de Mídia",
+                ok: true,
+                detail:
+                  infra.storageMode === "r2"
+                    ? "Cloudflare R2 Produção"
+                    : "Fallback R2 Local",
+              },
+              {
+                label: "Gateway Asaas Master",
+                ok: infra.asaasMasterConfigured,
+                detail: infra.asaasMasterConfigured
+                  ? infra.asaasBaseUrl
+                  : "Modo Sandbox Simulado",
+              },
+              {
+                label: "Evolution API v2 Master",
+                ok: infra.evolutionConfigured,
+                detail: infra.evolutionConfigured
+                  ? infra.evolutionBaseUrl
+                  : "Sem URL configurada",
+              },
+              {
+                label: "Resend Transacional",
+                ok: infra.resendConfigured,
+                detail: infra.resendConfigured ? "Ativo" : "Fallback Log",
+              },
+              {
+                label: "Redis / Filas BullMQ",
+                ok: infra.queues.redisReachable,
+                detail: infra.queues.redisReachable
+                  ? `Img ${infra.queues.imageQueueWaiting}w/${infra.queues.imageQueueFailed}f · WA ${infra.queues.whatsappQueueWaiting}w/${infra.queues.whatsappQueueFailed}f`
+                  : "Redis desconectado",
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                  <p className="text-sm text-muted-foreground truncate">{item.detail}</p>
+                </div>
+                <span
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-medium",
+                    item.ok
+                      ? "border-fg-success-border bg-fg-success-bg text-fg-success-text"
+                      : "border-fg-warning-border bg-fg-warning-bg text-fg-warning-text"
+                  )}
+                >
+                  {item.ok ? (
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Database className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {item.ok ? "OK" : "Atenção"}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Evolução de Volume + Distribuição de Planos na aba secundária ou abaixo */}
+      {activeTab === "analytics" && (
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-7 border-border bg-card">
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -401,184 +594,7 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
           </CardContent>
         </Card>
       </section>
-
-      {/* Saúde de Integrações + Alertas & Auditoria */}
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <Card className="xl:col-span-5 border-border bg-card">
-          <CardHeader>
-            <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
-              <Server className="h-5 w-5 text-accent-text" />
-              Integrações & Infraestrutura
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {[
-              {
-                label: "Banco PostgreSQL (Prisma)",
-                ok: infra.databaseOnline,
-                detail: infra.databaseOnline ? "Conectado" : "Indisponível",
-              },
-              {
-                label: "Armazenamento de Mídia",
-                ok: true,
-                detail:
-                  infra.storageMode === "r2"
-                    ? "Cloudflare R2 Produção"
-                    : "Fallback R2 Local",
-              },
-              {
-                label: "Gateway Asaas Master",
-                ok: infra.asaasMasterConfigured,
-                detail: infra.asaasMasterConfigured
-                  ? infra.asaasBaseUrl
-                  : "Modo Sandbox Simulado",
-              },
-              {
-                label: "Evolution API v2 Master",
-                ok: infra.evolutionConfigured,
-                detail: infra.evolutionConfigured
-                  ? infra.evolutionBaseUrl
-                  : "Sem URL configurada",
-              },
-              {
-                label: "Resend Transacional",
-                ok: infra.resendConfigured,
-                detail: infra.resendConfigured ? "Ativo" : "Fallback Log",
-              },
-              {
-                label: "Redis / Filas BullMQ",
-                ok: infra.queues.redisReachable,
-                detail: infra.queues.redisReachable
-                  ? `Img ${infra.queues.imageQueueWaiting}w/${infra.queues.imageQueueFailed}f · WA ${infra.queues.whatsappQueueWaiting}w/${infra.queues.whatsappQueueFailed}f`
-                  : "Redis desconectado",
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">
-                    {item.label}
-                  </p>
-                  <p className="text-sm text-muted-foreground truncate">
-                    {item.detail}
-                  </p>
-                </div>
-                <span
-                  className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-medium",
-                    item.ok
-                      ? "border-fg-success-border bg-fg-success-bg text-fg-success-text"
-                      : "border-fg-warning-border bg-fg-warning-bg text-fg-warning-text"
-                  )}
-                >
-                  {item.ok ? (
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Database className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  {item.ok ? "OK" : "Atenção"}
-                </span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card className="xl:col-span-7 border-border bg-card">
-          <CardHeader className="flex flex-row items-center justify-between gap-4">
-            <div>
-              <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
-                <Activity className="h-5 w-5 text-accent-text" aria-hidden="true" />
-                Alertas Operacionais & Auditoria Recente
-              </CardTitle>
-            </div>
-            <Link
-              href="/admin/audit"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text hover:underline"
-            >
-              Trilha completa →
-            </Link>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {alerts.length === 0 ? (
-              <div className="rounded-lg border border-fg-success-border bg-fg-success-bg px-4 py-3 text-sm text-fg-success-text">
-                Nenhum alerta crítico pendente no momento. Filas, saques e cotas
-                dentro dos parâmetros normais.
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {alerts.map((alert) => (
-                  <Link
-                    key={alert.id}
-                    href={alert.href}
-                    className={cn(
-                      "flex items-start justify-between gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-secondary/40",
-                      alert.severity === "critical"
-                        ? "border-fg-danger-border bg-fg-danger-bg text-fg-danger-text"
-                        : "border-fg-warning-border bg-fg-warning-bg text-fg-warning-text"
-                    )}
-                  >
-                    <div className="flex items-start gap-3">
-                      {alert.severity === "critical" ? (
-                        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-fg-danger-text" aria-hidden="true" />
-                      ) : (
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-fg-warning-text" aria-hidden="true" />
-                      )}
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">
-                          {alert.title}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {alert.description}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </Link>
-                ))}
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                Últimas ações de Super Admin
-              </h3>
-              {recentAuditLogs.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  Nenhuma ação registrada até o momento.
-                </p>
-              ) : (
-                <div className="divide-y divide-border rounded-lg border border-border">
-                  {recentAuditLogs.slice(0, 5).map((log) => (
-                    <div
-                      key={log.id}
-                      className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground">
-                          {log.summary}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {log.adminEmail} · {log.action}
-                        </p>
-                      </div>
-                      <span className="text-sm text-muted-foreground shrink-0">
-                        {new Date(log.createdAt).toLocaleString("pt-BR", {
-                          day: "2-digit",
-                          month: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+      )}
     </div>
   );
 }

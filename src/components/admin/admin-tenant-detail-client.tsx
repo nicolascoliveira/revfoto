@@ -236,19 +236,25 @@ export function AdminTenantDetailClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-2">
-          <Link
-            href="/admin/tenants"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Voltar para todos os estúdios
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-1.5">
+          <p className="text-sm text-muted-foreground inline-flex items-center gap-2">
+            <Link
+              href="/admin/tenants"
+              className="inline-flex items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Estúdios
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-foreground font-medium">
               {tenant.studioName || tenant.name}
-            </h2>
+            </span>
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+              {tenant.studioName || tenant.name}
+            </h1>
             <span
               className={cn(
                 "inline-flex items-center rounded-full px-3 py-1 text-sm font-medium",
@@ -289,58 +295,7 @@ export function AdminTenantDetailClient({
         </div>
       </div>
 
-      {/* KPIs do Tenant */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <p className="text-sm text-muted-foreground">GMV Confirmado</p>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {formatCurrencyBrl(tenant.financials.confirmedGmv)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Split retido: {formatCurrencyBrl(tenant.financials.totalSplitRevenue)}
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <p className="text-sm text-muted-foreground">Assinatura & Split</p>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {tenant.planTier} ·{" "}
-              {formatCurrencyBrl(tenant.effectiveMonthlyPrice)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Taxa Split: {tenant.platformFeePercent.toFixed(2)}%
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <p className="text-sm text-muted-foreground">Nuvem R2</p>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {formatBytesToGb(tenant.storageUsedBytes)} /{" "}
-              {formatBytesToGb(tenant.storageLimitBytes)} GB
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Real auditado: {formatBytesToGb(tenant.realCalculatedStorageBytes)} GB
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <p className="text-sm text-muted-foreground">Volume Operacional</p>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {tenant.counts.galleries} galerias · {tenant.counts.photos} fotos
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {tenant.counts.clients} clientes · {tenant.counts.contracts}{" "}
-              contratos
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Navegação em Tabs Single-Row WAI-ARIA (modern-web-guidance: tabs) */}
+      {/* Navegação em Tabs Single-Row WAI-ARIA logo abaixo do cabeçalho (frame 13:153) */}
       <div
         role="tablist"
         aria-label="Seções do Raio-X do estúdio"
@@ -367,18 +322,19 @@ export function AdminTenantDetailClient({
         ))}
       </div>
 
-      {/* Tab 1: Visão & Governança */}
+      {/* Tab 1: Visão geral — ordem fiel ao frame 13:153: Plano e acesso -> Conta e cobrança -> Recursos do estúdio */}
       {activeTab === "overview" && (
         <div
           id="panel-overview"
           role="tabpanel"
           aria-labelledby="tab-overview"
-          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+          className="space-y-6"
         >
-          <Card className="lg:col-span-7 border-border bg-card">
+          {/* 1. Plano e acesso (~y191) */}
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="font-serif text-2xl font-medium">
-                Controles Administrativos
+                Plano e acesso
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -518,29 +474,39 @@ export function AdminTenantDetailClient({
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-5 border-border bg-card">
+          {/* 2. Conta e cobrança (~y533) */}
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="font-serif text-2xl font-medium">
-                Credenciais Mascaradas & Status
+                Conta e cobrança
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="rounded-lg border border-border bg-background p-4 space-y-2 text-sm">
+            <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div className="rounded-lg border border-border bg-background p-4 space-y-1 text-sm">
+                <p className="text-muted-foreground">GMV confirmado</p>
+                <p className="font-serif text-2xl font-medium tabular-nums text-foreground">
+                  {formatCurrencyBrl(tenant.financials.confirmedGmv)}
+                </p>
+                <p className="text-muted-foreground">
+                  Split retido: {formatCurrencyBrl(tenant.financials.totalSplitRevenue)}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background p-4 space-y-1 text-sm">
+                <p className="text-muted-foreground">Assinatura e split</p>
+                <p className="font-serif text-2xl font-medium tabular-nums text-foreground">
+                  {tenant.planTier} · {formatCurrencyBrl(tenant.effectiveMonthlyPrice)}
+                </p>
+                <p className="text-muted-foreground">
+                  Taxa split: {tenant.platformFeePercent.toFixed(2)}%
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background p-4 space-y-1.5 text-sm">
                 <p className="font-semibold text-foreground flex items-center gap-2">
                   <Landmark className="h-4 w-4 text-accent-text" />
-                  Subconta Asaas
+                  Subconta Asaas ({tenant.asaasOnboardingStatus})
                 </p>
                 <p className="text-muted-foreground">
-                  Status:{" "}
-                  <strong className="text-foreground">
-                    {tenant.asaasOnboardingStatus}
-                  </strong>
-                </p>
-                <p className="text-muted-foreground">
-                  Account ID: <span className="font-mono">{tenant.asaasAccountIdMasked}</span>
-                </p>
-                <p className="text-muted-foreground">
-                  Wallet ID: <span className="font-mono">{tenant.asaasWalletIdMasked}</span>
+                  Account: <span className="font-mono">{tenant.asaasAccountIdMasked}</span>
                 </p>
                 <p className="text-muted-foreground">
                   Chave Pix ({tenant.pixKeyType ?? "—"}):{" "}
@@ -551,21 +517,47 @@ export function AdminTenantDetailClient({
                     type="button"
                     variant="outline"
                     disabled={isPending}
-                    onClick={() =>
-                      handleOperationalAction("approve_asaas_sandbox")
-                    }
-                    className="mt-2 min-h-11 w-full cursor-pointer"
+                    onClick={() => handleOperationalAction("approve_asaas_sandbox")}
+                    className="mt-2 min-h-10 w-full cursor-pointer"
                   >
                     <CheckCircle2 className="mr-2 h-4 w-4" />
                     Aprovar Subconta (Sandbox)
                   </Button>
                 )}
               </div>
+            </CardContent>
+          </Card>
 
-              <div className="rounded-lg border border-border bg-background p-4 space-y-2 text-sm">
+          {/* 3. Recursos do estúdio (~y807) */}
+          <Card className="border-border bg-card">
+            <CardHeader>
+              <CardTitle className="font-serif text-2xl font-medium">
+                Recursos do estúdio
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div className="rounded-lg border border-border bg-background p-4 space-y-1 text-sm">
+                <p className="text-muted-foreground">Armazenamento R2</p>
+                <p className="font-serif text-2xl font-medium tabular-nums text-foreground">
+                  {formatBytesToGb(tenant.storageUsedBytes)} / {formatBytesToGb(tenant.storageLimitBytes)} GB
+                </p>
+                <p className="text-muted-foreground">
+                  Real auditado: {formatBytesToGb(tenant.realCalculatedStorageBytes)} GB
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background p-4 space-y-1 text-sm">
+                <p className="text-muted-foreground">Volume operacional</p>
+                <p className="font-serif text-2xl font-medium tabular-nums text-foreground">
+                  {tenant.counts.galleries} galerias · {tenant.counts.photos} fotos
+                </p>
+                <p className="text-muted-foreground">
+                  {tenant.counts.clients} clientes · {tenant.counts.contracts} contratos
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-background p-4 space-y-1.5 text-sm">
                 <p className="font-semibold text-foreground flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 text-accent-text" />
-                  Instância Evolution WhatsApp
+                  Evolution WhatsApp
                 </p>
                 <p className="text-muted-foreground">
                   Conectado:{" "}

@@ -75,6 +75,15 @@ const ICONS = {
   ShieldCheck,
 } as const;
 
+const ADMIN_DESK_LABELS: Record<string, string> = {
+  "/admin": "Visão global",
+  "/admin/tenants": "Estúdios",
+  "/admin/plans": "Planos",
+  "/admin/finance": "Financeiro",
+  "/admin/infrastructure": "Infraestrutura",
+  "/admin/audit": "Auditoria",
+};
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "SA";
@@ -293,6 +302,173 @@ function AdminSidebar({
   );
 }
 
+function AdminProductionSidebar({
+  admin,
+  platformStatus,
+  pathname,
+  pendingHref,
+  onPendingChange,
+  onIntentPrefetch,
+  onCancelIntentPrefetch,
+  onNavigate,
+  onLogout,
+  isLoggingOut,
+}: {
+  admin: AdminShellProps["admin"];
+  platformStatus: AdminShellProps["platformStatus"];
+  pathname: string;
+  pendingHref: string | null;
+  onPendingChange: (href: string, pending: boolean) => void;
+  onIntentPrefetch?: (href: string) => void;
+  onCancelIntentPrefetch?: () => void;
+  onNavigate?: (href: string) => void;
+  onLogout: () => void;
+  isLoggingOut: boolean;
+}) {
+  return (
+    <div className="flex h-full flex-col bg-[#F8F8F8] text-[#111111]">
+      {/* Marca Fotogem */}
+      <div className="px-[19px] pt-[23px]">
+        <Link
+          href="/admin"
+          onClick={() => onNavigate?.("/admin")}
+          className="inline-flex items-center gap-[10px] pl-[4px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#111111] text-[23px] font-bold leading-none text-white"
+          >
+            f
+          </span>
+          <span className="text-[23px] font-bold leading-none tracking-[-0.01em] text-[#111111]">
+            Fotogem
+          </span>
+        </Link>
+
+        <div className="mt-[25px] h-px w-full bg-[#DDDDDD]" />
+
+        {/* Bloco Super Admin (abre menu da conta/logout) */}
+        <div className="mt-[20px] px-[4px]">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Menu do administrador ${admin.name}`}
+                className="group w-full cursor-pointer rounded-xl py-0.5 text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+              >
+                <p className="truncate text-[16px] font-bold leading-snug text-[#111111]">
+                  {admin.name}
+                </p>
+                <p className="mt-[2px] truncate text-[13px] font-normal leading-normal text-[#5B5B5B]">
+                  Super Admin · Plataforma
+                </p>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-60">
+              <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col space-y-0.5">
+                  <p className="truncate text-sm font-semibold text-[#111111]">
+                    {admin.name}
+                  </p>
+                  <p className="truncate text-sm text-[#5B5B5B]">{admin.email}</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/admin/plans">
+                  <Layers className="h-4 w-4 text-[#5B5B5B]" />
+                  Planos e governança
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/admin/audit">
+                  <ShieldCheck className="h-4 w-4 text-[#5B5B5B]" />
+                  Segurança e 2FA TOTP
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={onLogout}
+                disabled={isLoggingOut}
+                className="text-destructive focus:text-destructive"
+              >
+                <LogOut className="h-4 w-4" />
+                {isLoggingOut ? "Saindo..." : "Sair do Super Admin"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Navegação Administrativa */}
+      <nav
+        aria-label="Navegação administrativa do Fotogem"
+        className="mt-[28px] flex-1 space-y-[6px] overflow-y-auto px-[15px]"
+      >
+        {ADMIN_NAV_ITEMS.map((item) => {
+          const isRouteActive = isNavActive(pathname, item.href);
+          const isTargetPending = pendingHref === item.href;
+          const active = pendingHref ? isTargetPending : isRouteActive;
+          const Icon = ICONS[item.iconName];
+          const label = ADMIN_DESK_LABELS[item.href] ?? item.label;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={true}
+              onMouseEnter={() => onIntentPrefetch?.(item.href)}
+              onFocus={() => onIntentPrefetch?.(item.href)}
+              onMouseLeave={onCancelIntentPrefetch}
+              onClick={() => onNavigate?.(item.href)}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex h-[40px] items-center gap-[10px] rounded-full px-[12px] text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]",
+                active
+                  ? "bg-[#111111] text-white"
+                  : "text-[#111111] hover:bg-[#ECECEC]"
+              )}
+            >
+              <Icon
+                className="h-[20px] w-[20px] shrink-0"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span className="truncate">{label}</span>
+              <AdminNavLinkPendingIndicator
+                href={item.href}
+                onPendingChange={onPendingChange}
+              />
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Rodapé: Status da Plataforma + 2FA */}
+      <div className="mt-auto px-[19px] pb-[24px] pt-4">
+        <div className="mb-[18px] h-px w-full bg-[#DDDDDD]" />
+        <div className="px-[4px]">
+          <p className="truncate text-[14px] font-semibold leading-snug text-[#111111]">
+            {platformStatus.maintenanceMode
+              ? "Modo manutenção"
+              : "Plataforma operando"}
+          </p>
+          <Link
+            href="/admin/audit"
+            onClick={() => onNavigate?.("/admin/audit")}
+            className="mt-[4px] inline-flex items-center gap-1 rounded text-[13px] font-normal text-[#5B5B5B] transition-colors hover:text-[#111111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+          >
+            <span>
+              {admin.twoFactorEnabled ? "2FA TOTP ativo" : "Ativar 2FA TOTP"}
+            </span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminShell({
   admin,
   platformStatus,
@@ -395,17 +571,17 @@ export function AdminShell({
 
   return (
     <AdminToastProvider>
-      <div className="min-h-screen flex bg-background text-foreground">
+      <div className="fg-mesa-desk min-h-screen flex bg-[#F1F1F1] text-[#111111]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#111111] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Pular para o conteúdo principal
         </a>
-        {/* Sidebar Desktop Fixa */}
-        <aside className="hidden lg:block w-[272px] shrink-0 border-r border-border">
+        {/* Sidebar Desktop Fixa (232px Mesa de Produção) */}
+        <aside className="hidden lg:block w-[232px] shrink-0 border-r border-[#DDDDDD] bg-[#F8F8F8]">
           <div className="sticky top-0 h-screen">
-            <AdminSidebar
+            <AdminProductionSidebar
               admin={admin}
               platformStatus={platformStatus}
               pathname={pathname}
@@ -420,8 +596,14 @@ export function AdminShell({
           </div>
         </aside>
 
-        <div className="flex-1 min-w-0 flex flex-col">
-          <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <div className="flex-1 min-w-0 flex flex-col relative">
+          {isNavigating && (
+            <progress
+              aria-label="Carregando página"
+              className="enquadra-nav-progress fixed inset-x-0 top-0 z-40"
+            />
+          )}
+          <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 lg:hidden">
             {isNavigating && (
               <progress
                 aria-label="Carregando página"
@@ -558,7 +740,7 @@ export function AdminShell({
             id="main-content"
             tabIndex={-1}
             className={cn(
-              "flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto focus:outline-none transition-opacity duration-150",
+              "flex-1 w-full max-w-[1208px] mx-auto px-4 py-6 sm:px-6 lg:px-7 lg:pt-[29px] lg:pb-12 focus:outline-none transition-opacity duration-150",
               isNavigating && "opacity-75"
             )}
           >

@@ -279,20 +279,17 @@ export function AdminSecurityAuditClient({
   }
 
   const twoFactorActive = Boolean(data.currentAdmin?.twoFactorEnabled);
+  const [activeTab, setActiveTab] = useState<"audit" | "operators" | "2fa">("audit");
 
   return (
-    <div className="space-y-8">
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Segurança & Compliance
-          </p>
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
-            2FA TOTP, Equipe & Auditoria Imutável
-          </h2>
+    <div className="space-y-6">
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+        <div className="space-y-1.5">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Segurança e auditoria
+          </h1>
           <p className="text-base text-muted-foreground">
-            Proteja contas operadoras com verificação em duas etapas e audite
-            cada alteração administrativa feita na plataforma.
+            Consulte ações de operadores e gerencie acessos administrativos.
           </p>
         </div>
 
@@ -305,13 +302,44 @@ export function AdminSecurityAuditClient({
           className="min-h-11 bg-accent text-accent-foreground hover:bg-accent-hover cursor-pointer"
         >
           <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-          Novo Operador Admin
+          Novo operador
         </Button>
       </section>
 
-      {/* Bloco 2FA Pessoal + Lista de Operadores */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5 border-border bg-card">
+      {/* Abas Auditoria, Operadores e 2FA (frame 13:372) */}
+      <div role="tablist" aria-label="Seções de segurança e auditoria" className="admin-tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "audit"}
+          onClick={() => setActiveTab("audit")}
+          className="admin-tab"
+        >
+          Auditoria ({filteredLogs.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "operators"}
+          onClick={() => setActiveTab("operators")}
+          className="admin-tab"
+        >
+          Operadores ({data.admins.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "2fa"}
+          onClick={() => setActiveTab("2fa")}
+          className="admin-tab"
+        >
+          2FA ({twoFactorActive ? "Ativo" : "Desligado"})
+        </button>
+      </div>
+
+      {/* Aba 2FA */}
+      {activeTab === "2fa" && (
+        <Card className="border-border bg-card max-w-2xl">
           <CardHeader>
             <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
               {twoFactorActive ? (
@@ -380,8 +408,11 @@ export function AdminSecurityAuditClient({
             )}
           </CardContent>
         </Card>
+      )}
 
-        <Card className="lg:col-span-7 border-border bg-card overflow-hidden">
+      {/* Aba Operadores */}
+      {activeTab === "operators" && (
+        <Card className="border-border bg-card overflow-hidden">
           <CardHeader>
             <CardTitle className="font-serif text-2xl font-medium">
               Operadores Super Admin ({data.admins.length})
@@ -418,12 +449,12 @@ export function AdminSecurityAuditClient({
                   const isSelf = op.id === data.currentAdmin?.id;
                   return (
                     <tr key={op.id}>
-                      <td>
+                      <td className="min-w-[210px]">
                         <div>
                           <p className="font-semibold text-foreground">
                             {op.name} {isSelf ? "(Você)" : ""}
                           </p>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-sm text-muted-foreground whitespace-nowrap">
                             {op.email}
                           </p>
                         </div>
@@ -475,10 +506,11 @@ export function AdminSecurityAuditClient({
             </table>
           </div>
         </Card>
-      </div>
+      )}
 
-      {/* Trilha Imutável de Auditoria */}
-      <section className="space-y-4">
+      {/* Aba Auditoria (aberta por padrão, frame 13:372) */}
+      {activeTab === "audit" && (
+      <section className="space-y-5">
         <Card className="border-border bg-card">
           <CardContent className="p-4 grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-8">
@@ -549,19 +581,35 @@ export function AdminSecurityAuditClient({
                 ) : (
                   filteredLogs.map((log) => (
                     <tr key={log.id}>
-                      <td className="font-mono text-sm font-semibold">
+                      <td
+                        className="max-w-[180px] truncate font-mono text-sm font-semibold"
+                        title={log.action}
+                      >
                         {log.action}
                       </td>
-                      <td>{log.adminEmail}</td>
-                      <td>{log.summary}</td>
-                      <td className="font-mono text-sm">
+                      <td
+                        className="max-w-[190px] truncate"
+                        title={log.adminEmail}
+                      >
+                        {log.adminEmail}
+                      </td>
+                      <td className="min-w-[220px] max-w-[300px]">
+                        {log.summary}
+                      </td>
+                      <td
+                        className="max-w-[165px] truncate font-mono text-sm"
+                        title={`${log.targetType}${log.targetId ? `:${log.targetId}` : ""}`}
+                      >
                         {log.targetType}
                         {log.targetId ? `:${log.targetId.slice(0, 8)}` : ""}
                       </td>
-                      <td className="font-mono text-sm">
+                      <td
+                        className="max-w-[125px] truncate font-mono text-sm"
+                        title={log.ipAddress ?? undefined}
+                      >
                         {log.ipAddress ?? "—"}
                       </td>
-                      <td>
+                      <td className="whitespace-nowrap tabular-nums">
                         {new Date(log.createdAt).toLocaleString("pt-BR")}
                       </td>
                     </tr>
@@ -571,7 +619,44 @@ export function AdminSecurityAuditClient({
             </table>
           </div>
         </Card>
+
+        {/* Resumo compacto de acessos administrativos abaixo da tabela (frame 13:372) */}
+        <Card className="border-border bg-card">
+          <CardContent className="p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground">
+                Acessos administrativos e verificação 2FA
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {data.admins.length} operador(es) cadastrados · Seu 2FA TOTP está{" "}
+                <strong className="text-foreground">
+                  {twoFactorActive ? "ativado" : "desativado"}
+                </strong>
+                .
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab("operators")}
+              >
+                Gerenciar operadores
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab("2fa")}
+              >
+                Configurar 2FA
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </section>
+      )}
 
       {/* Dialog Setup 2FA */}
       <Dialog open={setup2faOpen} onOpenChange={setSetup2faOpen}>

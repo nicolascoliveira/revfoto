@@ -19,7 +19,7 @@ import {
 import type {
   SerializedAdminTenantRow,
   SerializedSaasPlan,
-} from "@/services/admin.service";
+} from "@/modules/admin/api";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -302,17 +302,13 @@ export function AdminTenantsManager({
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Base Multi-Tenant
-          </p>
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
-            Estúdios & Governança
-          </h2>
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+        <div className="space-y-1.5">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Estúdios
+          </h1>
           <p className="text-base text-muted-foreground">
-            Gerencie planos, cotas R2, comissões de split, aprovações Asaas e
-            suspensão de acesso.
+            Consulte e administre as contas dos estúdios.
           </p>
         </div>
 
@@ -338,44 +334,19 @@ export function AdminTenantsManager({
             className="min-h-11 bg-accent text-accent-foreground hover:bg-accent-hover cursor-pointer"
           >
             <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
-            Novo Estúdio
+            Novo estúdio
           </Button>
         </div>
       </section>
 
-      {/* Resumo + Filtros */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="border-border bg-card">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Total Cadastrado</p>
-              <p className="font-serif text-2xl font-medium">{tenants.length}</p>
-            </div>
-            <Building2 className="h-5 w-5 text-accent-text" aria-hidden="true" />
-          </CardContent>
-        </Card>
-        <Card className="border-border bg-card">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Contas Ativas</p>
-              <p className="font-serif text-2xl font-medium">{activeCount}</p>
-            </div>
-            <CheckCircle2 className="h-5 w-5 text-fg-success-text" aria-hidden="true" />
-          </CardContent>
-        </Card>
-        <Card className="border-border bg-card">
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground">Contas Suspensas</p>
-              <p className="font-serif text-2xl font-medium">
-                {suspendedCount}
-              </p>
-            </div>
-            <ShieldAlert className="h-5 w-5 text-destructive" />
-          </CardContent>
-        </Card>
+      {/* Aba única de contexto (frame 13:87) */}
+      <div role="tablist" aria-label="Visão de estúdios" className="inline-flex">
+        <button type="button" role="tab" aria-selected={true}>
+          Estúdios ({tenants.length})
+        </button>
       </div>
 
+      {/* Busca e filtros no primeiro bloco (~y190) */}
       <Card className="border-border bg-card">
         <CardContent className="p-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -580,6 +551,37 @@ export function AdminTenantsManager({
           </table>
         </div>
       </Card>
+
+      {/* Contadores complementares abaixo da tabela (frame 13:87) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Total cadastrado</p>
+              <p className="font-serif text-2xl font-medium tabular-nums">{tenants.length}</p>
+            </div>
+            <Building2 className="h-5 w-5 text-accent-text" aria-hidden="true" />
+          </CardContent>
+        </Card>
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Contas ativas</p>
+              <p className="font-serif text-2xl font-medium tabular-nums">{activeCount}</p>
+            </div>
+            <CheckCircle2 className="h-5 w-5 text-fg-success-text" aria-hidden="true" />
+          </CardContent>
+        </Card>
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Contas suspensas</p>
+              <p className="font-serif text-2xl font-medium tabular-nums">{suspendedCount}</p>
+            </div>
+            <ShieldAlert className="h-5 w-5 text-destructive" />
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Dialog: Novo Estúdio */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

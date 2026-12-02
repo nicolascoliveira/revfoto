@@ -4,7 +4,6 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity,
   HardDrive,
   Images,
   MessageSquare,
@@ -151,94 +150,16 @@ export function AdminInfraManager({ initialData }: AdminInfraManagerProps) {
 
   return (
     <div className="space-y-6">
-      <section className="border-b border-border pb-6 space-y-1">
-        <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-          Infraestrutura, Filas & Canais
-        </p>
-        <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
-          Cloudflare R2, BullMQ & Mensageria
-        </h2>
+      <section className="border-b border-border pb-5 space-y-1.5">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+          Infraestrutura
+        </h1>
         <p className="text-base text-muted-foreground">
-          Audite consumo real de storage por estúdio, galerias mais pesadas,
-          filas Redis e disparos WhatsApp/E-mail.
+          Monitore armazenamento, galerias, mensageria e webhooks.
         </p>
       </section>
 
-      {/* Cards de Infraestrutura */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Modo Storage</span>
-              <HardDrive className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium">
-              {data.storageMode === "r2"
-                ? "Cloudflare R2"
-                : "Local Fallback R2"}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {data.tenantStorageRanking.length} estúdios monitorados
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
-                Fila Imagens (Sharp)
-              </span>
-              <Server className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {data.queues.imageQueueWaiting} aguardo ·{" "}
-              {data.queues.imageQueueFailed} falhas
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Redis: {data.queues.redisReachable ? "Conectado" : "Offline"}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
-                Fila WhatsApp
-              </span>
-              <Activity className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {data.queues.whatsappQueueWaiting} aguardo ·{" "}
-              {data.queues.whatsappQueueFailed} falhas
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Evolution API v2 + BullMQ
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">
-                Mensagens (Amostra {data.messagingStats.totalSampled})
-              </span>
-              <MessageSquare className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {data.messagingStats.whatsappDelivered} WA ·{" "}
-              {data.messagingStats.emailDelivered} E-mail
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Falhas recentes: {data.messagingStats.failedMessages}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Tabs Single-Row WAI-ARIA */}
+      {/* Tabs Single-Row WAI-ARIA no topo preservando as 4 abas (frame 13:450) */}
       <div
         role="tablist"
         aria-label="Módulos de infraestrutura"
@@ -263,6 +184,63 @@ export function AdminInfraManager({ initialData }: AdminInfraManagerProps) {
             {tab.label}
           </button>
         ))}
+      </div>
+
+      {/* Três KPIs de resumo agrupando mensageria (frame 13:450) */}
+      <div className="desktop-studio-kpis grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card tone="lime">
+          <CardContent className="p-5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Armazenamento R2</span>
+              <HardDrive className="h-4 w-4 text-accent-text" />
+            </div>
+            <p className="font-serif text-2xl font-medium">
+              {data.storageMode === "r2"
+                ? "Cloudflare R2"
+                : "Local Fallback R2"}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {data.tenantStorageRanking.length} estúdios monitorados
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border bg-card">
+          <CardContent className="p-5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">
+                Filas BullMQ (Imagens e WhatsApp)
+              </span>
+              <Server className="h-4 w-4 text-accent-text" />
+            </div>
+            <p className="font-serif text-2xl font-medium tabular-nums">
+              {data.queues.imageQueueWaiting + data.queues.whatsappQueueWaiting} em fila ·{" "}
+              {data.queues.imageQueueFailed + data.queues.whatsappQueueFailed} falhas
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Redis: {data.queues.redisReachable ? "Conectado" : "Offline"} · Sharp:{" "}
+              {data.queues.imageQueueWaiting} · WA: {data.queues.whatsappQueueWaiting}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border bg-card">
+          <CardContent className="p-5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">
+                Mensageria (Amostra {data.messagingStats.totalSampled})
+              </span>
+              <MessageSquare className="h-4 w-4 text-accent-text" />
+            </div>
+            <p className="font-serif text-2xl font-medium tabular-nums">
+              {data.messagingStats.whatsappDelivered} WA ·{" "}
+              {data.messagingStats.emailDelivered} E-mail
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Falhas recentes: {data.messagingStats.failedMessages} · Evolution API v2
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {activeTab === "storage" && (

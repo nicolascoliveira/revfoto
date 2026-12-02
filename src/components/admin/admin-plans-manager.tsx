@@ -5,7 +5,7 @@ import { Check, Layers, Loader2, Save, SlidersHorizontal } from "lucide-react";
 import type {
   SerializedPlatformConfig,
   SerializedSaasPlan,
-} from "@/services/admin.service";
+} from "@/modules/admin/api";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,9 +70,15 @@ export function AdminPlansManager({
     }
     return map;
   });
+  const [selectedTier, setSelectedTier] = useState<string>(
+    initialPlans[0]?.tier ?? "START"
+  );
+  const [activeTab, setActiveTab] = useState<"plans" | "policies">("plans");
   const [confirmSyncDraft, setConfirmSyncDraft] =
     useState<EditablePlanDraft | null>(null);
   const [isSavingPlan, startSavePlan] = useTransition();
+  const planList = Object.values(drafts);
+  const activeDraft = drafts[selectedTier] ?? planList[0];
 
   // Configuração Global da Plataforma
   const [platformName, setPlatformName] = useState(initialConfig.platformName);
@@ -220,221 +226,265 @@ export function AdminPlansManager({
   }
 
   return (
-    <div className="space-y-8">
-      <section className="border-b border-border pb-6 space-y-1">
-        <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-          Catálogo Comercial & Parâmetros SaaS
-        </p>
-        <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
-          Planos Dinâmicos & Governança Global
-        </h2>
+    <div className="space-y-6">
+      <section className="border-b border-border pb-5 space-y-1.5">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+          Planos e governança
+        </h1>
         <p className="text-base text-muted-foreground max-w-2xl">
-          Ajuste mensalidades, cotas de armazenamento R2, comissões de split
-          Asaas e controle a abertura de novos cadastros na plataforma.
+          Edite os limites dos planos e as configurações da plataforma.
         </p>
       </section>
 
-      {/* Cards Editáveis de Planos */}
-      <section aria-label="Configuração de planos SaaS">
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          {Object.values(drafts).map((draft) => (
-            <Card key={draft.tier} className="border-border bg-card flex flex-col">
+      {/* Abas Planos e Políticas da plataforma (frame 13:224) */}
+      <div role="tablist" aria-label="Planos e governança" className="admin-tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "plans"}
+          onClick={() => setActiveTab("plans")}
+          className="admin-tab"
+        >
+          Planos ({planList.length})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "policies"}
+          onClick={() => setActiveTab("policies")}
+          className="admin-tab"
+        >
+          Políticas da plataforma
+        </button>
+      </div>
+
+      {activeTab === "plans" && (
+        <>
+          {/* 1. Resumo compacto dos 3 planos em cartões selecionáveis (~y190) */}
+          <section aria-label="Resumo dos planos SaaS">
+            <div className="desktop-studio-kpis grid grid-cols-1 gap-4 md:grid-cols-3">
+              {planList.map((draft) => {
+                const isSelected = activeDraft?.tier === draft.tier;
+                return (
+                  <Card
+                    key={draft.tier}
+                    tone={isSelected ? "lime" : undefined}
+                    className={
+                      isSelected
+                        ? "cursor-pointer transition-colors"
+                        : "border-border bg-card cursor-pointer hover:border-foreground/30 transition-colors"
+                    }
+                    onClick={() => setSelectedTier(draft.tier)}
+                  >
+                    <CardContent className="p-5 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          {draft.displayName} ({draft.tier})
+                        </span>
+                        <Layers className="h-4 w-4 text-accent-text" />
+                      </div>
+                      <p className="font-serif text-3xl font-medium tabular-nums">
+                        {formatCurrencyBrl(Number(draft.monthlyPrice) || 0)}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {draft.defaultStorageGb} GB de armazenamento · Split{" "}
+                        {draft.defaultPlatformFeePercent}% ·{" "}
+                        {draft.active ? "Ativo" : "Inativo"}
+                      </p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 2. Limites do plano selecionado (~y340) */}
+          {activeDraft && (
+            <Card className="border-border bg-card">
               <CardHeader className="border-b border-border/70 pb-4">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
-                    <Layers className="h-5 w-5 text-accent-text" />
-                    Plano {draft.tier}
-                  </CardTitle>
-                  <div className="flex items-center gap-2">
-                    <Label
-                      htmlFor={`plan-active-${draft.tier}`}
-                      className="text-sm cursor-pointer"
-                    >
-                      Ativo
-                    </Label>
-                    <Switch
-                      id={`plan-active-${draft.tier}`}
-                      checked={draft.active}
-                      onCheckedChange={(checked) =>
-                        updateDraft(draft.tier, { active: checked })
-                      }
-                    />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <CardTitle className="font-serif text-2xl font-medium">
+                      Limites do plano · {activeDraft.displayName} ({activeDraft.tier})
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Clique em outro cartão acima para alternar entre START, PRO e STUDIO.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <Label
+                        htmlFor={`plan-active-${activeDraft.tier}`}
+                        className="text-sm cursor-pointer"
+                      >
+                        Plano ativo
+                      </Label>
+                      <Switch
+                        id={`plan-active-${activeDraft.tier}`}
+                        checked={activeDraft.active}
+                        onCheckedChange={(checked) =>
+                          updateDraft(activeDraft.tier, { active: checked })
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Label
+                        htmlFor={`featured-${activeDraft.tier}`}
+                        className="text-sm cursor-pointer"
+                      >
+                        Destacar
+                      </Label>
+                      <Switch
+                        id={`featured-${activeDraft.tier}`}
+                        checked={activeDraft.isFeatured}
+                        onCheckedChange={(checked) =>
+                          updateDraft(activeDraft.tier, { isFeatured: checked })
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  {formatCurrencyBrl(Number(draft.monthlyPrice) || 0)}/mês ·{" "}
-                  {draft.defaultStorageGb} GB R2
-                </p>
               </CardHeader>
 
-              <CardContent className="p-5 flex-1 flex flex-col justify-between gap-5">
-                <div className="space-y-4">
+              <CardContent className="p-5 space-y-5">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor={`name-${draft.tier}`}>Nome comercial</Label>
+                    <Label htmlFor={`name-${activeDraft.tier}`}>Nome comercial</Label>
                     <Input
-                      id={`name-${draft.tier}`}
-                      value={draft.displayName}
+                      id={`name-${activeDraft.tier}`}
+                      value={activeDraft.displayName}
                       onChange={(e) =>
-                        updateDraft(draft.tier, { displayName: e.target.value })
+                        updateDraft(activeDraft.tier, { displayName: e.target.value })
                       }
                       className="min-h-11"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor={`tagline-${draft.tier}`}>
+                    <Label htmlFor={`tagline-${activeDraft.tier}`}>
                       Subtítulo / Posicionamento
                     </Label>
                     <Input
-                      id={`tagline-${draft.tier}`}
-                      value={draft.tagline}
+                      id={`tagline-${activeDraft.tier}`}
+                      value={activeDraft.tagline}
                       onChange={(e) =>
-                        updateDraft(draft.tier, { tagline: e.target.value })
+                        updateDraft(activeDraft.tier, { tagline: e.target.value })
                       }
                       className="min-h-11"
                     />
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor={`price-${draft.tier}`}>
-                        Mensalidade (R$)
-                      </Label>
-                      <Input
-                        id={`price-${draft.tier}`}
-                        type="number"
-                        step="0.01"
-                        min={0}
-                        value={draft.monthlyPrice}
-                        onChange={(e) =>
-                          updateDraft(draft.tier, {
-                            monthlyPrice: e.target.value,
-                          })
-                        }
-                        className="min-h-11"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor={`fee-${draft.tier}`}>Split (%)</Label>
-                      <Input
-                        id={`fee-${draft.tier}`}
-                        type="number"
-                        step="0.1"
-                        min={0}
-                        max={50}
-                        value={draft.defaultPlatformFeePercent}
-                        onChange={(e) =>
-                          updateDraft(draft.tier, {
-                            defaultPlatformFeePercent: e.target.value,
-                          })
-                        }
-                        className="min-h-11"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor={`gb-${draft.tier}`}>Cota R2 (GB)</Label>
-                      <Input
-                        id={`gb-${draft.tier}`}
-                        type="number"
-                        min={1}
-                        value={draft.defaultStorageGb}
-                        onChange={(e) =>
-                          updateDraft(draft.tier, {
-                            defaultStorageGb: e.target.value,
-                          })
-                        }
-                        className="min-h-11"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor={`gal-${draft.tier}`}>
-                        Galerias / mês
-                      </Label>
-                      <Input
-                        id={`gal-${draft.tier}`}
-                        type="number"
-                        min={1}
-                        placeholder="Ilimitadas"
-                        value={draft.maxMonthlyGalleries}
-                        onChange={(e) =>
-                          updateDraft(draft.tier, {
-                            maxMonthlyGalleries: e.target.value,
-                          })
-                        }
-                        className="min-h-11"
-                      />
-                    </div>
-                  </div>
-
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor={`feat-${draft.tier}`}>
-                      Benefícios (1 por linha)
-                    </Label>
-                    <Textarea
-                      id={`feat-${draft.tier}`}
-                      rows={4}
-                      value={draft.featuresText}
+                    <Label htmlFor={`price-${activeDraft.tier}`}>Mensalidade (R$)</Label>
+                    <Input
+                      id={`price-${activeDraft.tier}`}
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      value={activeDraft.monthlyPrice}
                       onChange={(e) =>
-                        updateDraft(draft.tier, {
-                          featuresText: e.target.value,
-                        })
+                        updateDraft(activeDraft.tier, { monthlyPrice: e.target.value })
                       }
+                      className="min-h-11"
                     />
                   </div>
-
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3.5 py-2.5">
-                    <Label
-                      htmlFor={`featured-${draft.tier}`}
-                      className="text-sm font-medium cursor-pointer"
-                    >
-                      Destacar como recomendado
-                    </Label>
-                    <Switch
-                      id={`featured-${draft.tier}`}
-                      checked={draft.isFeatured}
-                      onCheckedChange={(checked) =>
-                        updateDraft(draft.tier, { isFeatured: checked })
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`fee-${activeDraft.tier}`}>Split (%)</Label>
+                    <Input
+                      id={`fee-${activeDraft.tier}`}
+                      type="number"
+                      step="0.1"
+                      min={0}
+                      max={50}
+                      value={activeDraft.defaultPlatformFeePercent}
+                      onChange={(e) =>
+                        updateDraft(activeDraft.tier, {
+                          defaultPlatformFeePercent: e.target.value,
+                        })
                       }
+                      className="min-h-11"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`gb-${activeDraft.tier}`}>Cota R2 (GB)</Label>
+                    <Input
+                      id={`gb-${activeDraft.tier}`}
+                      type="number"
+                      min={1}
+                      value={activeDraft.defaultStorageGb}
+                      onChange={(e) =>
+                        updateDraft(activeDraft.tier, {
+                          defaultStorageGb: e.target.value,
+                        })
+                      }
+                      className="min-h-11"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`gal-${activeDraft.tier}`}>Galerias / mês</Label>
+                    <Input
+                      id={`gal-${activeDraft.tier}`}
+                      type="number"
+                      min={1}
+                      placeholder="Ilimitadas"
+                      value={activeDraft.maxMonthlyGalleries}
+                      onChange={(e) =>
+                        updateDraft(activeDraft.tier, {
+                          maxMonthlyGalleries: e.target.value,
+                        })
+                      }
+                      className="min-h-11"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2 pt-2 border-t border-border">
+                <div className="space-y-1.5">
+                  <Label htmlFor={`feat-${activeDraft.tier}`}>Benefícios (1 por linha)</Label>
+                  <Textarea
+                    id={`feat-${activeDraft.tier}`}
+                    rows={3}
+                    value={activeDraft.featuresText}
+                    onChange={(e) =>
+                      updateDraft(activeDraft.tier, { featuresText: e.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border">
                   <Button
                     type="button"
                     disabled={isSavingPlan}
-                    onClick={() => submitPlanUpdate(draft, false)}
-                    className="min-h-11 w-full bg-accent text-accent-foreground hover:bg-accent-hover cursor-pointer"
+                    onClick={() => submitPlanUpdate(activeDraft, false)}
+                    className="min-h-11 bg-accent text-accent-foreground hover:bg-accent-hover cursor-pointer"
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    Salvar Catálogo
+                    Salvar catálogo
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     disabled={isSavingPlan}
-                    onClick={() => setConfirmSyncDraft(draft)}
-                    className="min-h-11 w-full cursor-pointer"
+                    onClick={() => setConfirmSyncDraft(activeDraft)}
+                    className="min-h-11 cursor-pointer"
                   >
                     <Check className="mr-2 h-4 w-4" />
-                    Salvar & Sincronizar Base Atual
+                    Salvar e sincronizar base atual
                   </Button>
                 </div>
               </CardContent>
             </Card>
-          ))}
-        </div>
-      </section>
+          )}
+        </>
+      )}
 
-      {/* Governança Global da Plataforma */}
+      {/* 3. Governança Global da Plataforma (~y681 na aba Planos e em destaque em Políticas) */}
       <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="font-serif text-2xl font-medium flex items-center gap-2">
             <SlidersHorizontal className="h-5 w-5 text-accent-text" />
-            Chaves Globais de Operação (PlatformConfig)
+            Governança da plataforma
           </CardTitle>
         </CardHeader>
         <CardContent>

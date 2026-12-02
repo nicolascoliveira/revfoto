@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  CheckCircle2,
   Coins,
   Download,
   Landmark,
@@ -226,17 +225,13 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-6">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent-text">
-            Torre Financeira & Split
-          </p>
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
-            Split da Plataforma, Ledger & Saques
-          </h2>
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+        <div className="space-y-1.5">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+            Financeiro e split
+          </h1>
           <p className="text-base text-muted-foreground">
-            Monitore comissões retidas em tempo real, exporte relatórios seguros
-            e revise solicitações de transferência Pix.
+            Consulte pagamentos, repasses e solicitações de saque.
           </p>
         </div>
 
@@ -250,71 +245,7 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
         </Button>
       </section>
 
-      {/* KPIs Financeiros */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Split SaaS Retido</span>
-              <Coins className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {formatCurrencyBrl(summary.platformSplitConfirmed)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Contratos: {formatCurrencyBrl(summary.contractsSplit)} · Extras:{" "}
-              {formatCurrencyBrl(summary.extraOrdersSplit)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">GMV Confirmado</span>
-              <Landmark className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {formatCurrencyBrl(summary.grossConfirmed)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Repasse líquido: {formatCurrencyBrl(summary.netPhotographersConfirmed)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Taxas de Gateway</span>
-              <Wallet className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {formatCurrencyBrl(summary.gatewayFeesConfirmed)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Custo operacional de cobrança
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border bg-card">
-          <CardContent className="p-5 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Pendente / Atrasado</span>
-              <CheckCircle2 className="h-4 w-4 text-accent-text" />
-            </div>
-            <p className="font-serif text-2xl font-medium tabular-nums">
-              {formatCurrencyBrl(summary.pendingVolume)}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Vencido: {formatCurrencyBrl(summary.overdueVolume)}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Tabs WAI-ARIA */}
+      {/* Tabs WAI-ARIA no topo (frame 13:294) */}
       <div
         role="tablist"
         aria-label="Visões financeiras"
@@ -334,7 +265,7 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
           onKeyDown={(e) => handleTabKeyDown(e, 0)}
           className="admin-tab"
         >
-          Ledger de Transações ({data.transactions.length})
+          Transações ({data.transactions.length})
         </button>
         <button
           ref={(el) => {
@@ -350,8 +281,58 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
           onKeyDown={(e) => handleTabKeyDown(e, 1)}
           className="admin-tab"
         >
-          Contingência de Saques Pix ({data.payouts.length})
+          Solicitações de saque ({data.payouts.length})
         </button>
+      </div>
+
+      {/* Três KPIs no resumo + 4ª métrica (taxas de gateway) como informação complementar (frame 13:294) */}
+      <div className="desktop-studio-kpis grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card tone="lime">
+          <CardContent className="p-5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Volume processado</span>
+              <Landmark className="h-4 w-4 text-accent-text" />
+            </div>
+            <p className="font-serif text-3xl font-medium tabular-nums">
+              {formatCurrencyBrl(summary.grossConfirmed)}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Repasse líquido: {formatCurrencyBrl(summary.netPhotographersConfirmed)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border bg-card">
+          <CardContent className="p-5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Comissão da plataforma</span>
+              <Coins className="h-4 w-4 text-accent-text" />
+            </div>
+            <p className="font-serif text-3xl font-medium tabular-nums">
+              {formatCurrencyBrl(summary.platformSplitConfirmed)}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Contratos: {formatCurrencyBrl(summary.contractsSplit)} · Taxas gateway:{" "}
+              {formatCurrencyBrl(summary.gatewayFeesConfirmed)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border bg-card">
+          <CardContent className="p-5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Pendente e saques</span>
+              <Wallet className="h-4 w-4 text-accent-text" />
+            </div>
+            <p className="font-serif text-3xl font-medium tabular-nums">
+              {formatCurrencyBrl(summary.pendingVolume)}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Vencido: {formatCurrencyBrl(summary.overdueVolume)} · Saques em análise:{" "}
+              {data.payouts.filter((p) => p.status === "PENDING" || p.status === "PROCESSING").length}
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {activeTab === "transactions" ? (
