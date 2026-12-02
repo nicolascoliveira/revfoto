@@ -1,0 +1,117 @@
+name: CI — Fotogem
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck-build:
+    name: Typecheck, Lint, Arquitetura e Build
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NODE_OPTIONS: "--max-old-space-size=3072"
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5433/fotosaas?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+      NEXTAUTH_SECRET: "ci-nextauth-secret-fotogem-placeholder-32ch"
+      NEXTAUTH_URL: "http://localhost:3000"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      AUTH_TRUST_HOST: "true"
+      ENCRYPTION_KEY: "fotogem_ci_encryption_key_32_bytes_ok"
+      CRON_SECRET: "ci-cron-secret-fotogem"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar Prisma Client
+        run: npx prisma generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Checar fronteiras modulares (se configurado)
+        run: |
+          if [ -f "scripts/check-architecture.mjs" ]; then
+            node scripts/check-architecture.mjs
+          else
+            echo "scripts/check-architecture.mjs ainda não configurado — pulando checagem modular."
+          fi
+
+      - name: Build Next.js
+        run: npm run build
+
+  integration-tests:
+    name: Testes de Integração (Vitest + Postgres + Redis)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: fotosaas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fotosaas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5433/fotosaas?schema=public"
+      REDIS_URL: "redis://localhost:6379"
+      NEXTAUTH_SECRET: "ci-nextauth-secret-fotogem-placeholder-32ch"
+      NEXTAUTH_URL: "http://localhost:3000"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      AUTH_TRUST_HOST: "true"
+      ENCRYPTION_KEY: "fotogem_ci_encryption_key_32_bytes_ok"
+      CRON_SECRET: "ci-cron-secret-fotogem"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar Prisma Client e aplicar schema
+        run: |
+          npx prisma generate
+          npx prisma db push --skip-generate
+
+      - name: Executar testes (Vitest)
+        run: npm run test
