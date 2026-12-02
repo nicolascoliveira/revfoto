@@ -1,0 +1,226 @@
+{
+  "$schema": "fotogem-architecture-exceptions-v1",
+  "description": "Registro declarativo e auditável de exceções arquiteturais legadas. Novas violações em src/modules/** ou novos acoplamentos legados são bloqueados automaticamente por scripts/check-architecture.mjs e pelo CI.",
+  "rules": {
+    "allowPrismaTypeOnlyInApi": true
+  },
+  "exceptions": [
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/app/api/g/[galleryToken]/download-zip/route.ts",
+      "to": "src/workers/zip.worker.ts",
+      "reason": "Legado pré-modularização: rota importa worker de ZIP diretamente.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/admin/admin-finance-manager.tsx",
+      "to": "src/services/admin.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de admin.service.",
+      "removeBy": "Fase 1 - Módulo admin"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/admin/admin-infra-manager.tsx",
+      "to": "src/services/admin.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de admin.service.",
+      "removeBy": "Fase 1 - Módulo admin"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/admin/admin-security-audit-client.tsx",
+      "to": "src/services/admin.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de admin.service.",
+      "removeBy": "Fase 1 - Módulo admin"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/admin/admin-tenant-detail-client.tsx",
+      "to": "src/services/admin.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de admin.service.",
+      "removeBy": "Fase 1 - Módulo admin"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/finance/finance-dashboard.tsx",
+      "to": "src/services/payment.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de payment.service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/finance/payment-connections-manager.tsx",
+      "to": "src/services/gateway-connection.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de gateway-connection.service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/finance/payment-connections-manager.tsx",
+      "to": "src/services/payment.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de payment.service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/galleries/gallery-form-dialog.tsx",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: UI importa utilitários puros de pricing.service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/galleries/watermark-settings-panel.tsx",
+      "to": "src/services/image-processing.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos/constantes de image-processing.service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/proposals/proposals-manager.tsx",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: UI importa utilitários puros de pricing.service.",
+      "removeBy": "Fase 1 - Módulo proposals"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/public-gallery/public-gallery-client.tsx",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: UI importa utilitários puros de pricing.service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/public-proposal/public-proposal-flow.tsx",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: UI importa utilitários puros de pricing.service.",
+      "removeBy": "Fase 1 - Módulo proposals"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/components/public-proposal/public-proposal-flow.tsx",
+      "to": "src/services/payment.service.ts",
+      "reason": "Legado pré-modularização: UI importa tipos de payment.service.",
+      "removeBy": "Fase 1 - Módulo proposals"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/addons.ts",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: lib importa cálculo puro de pricing.service.",
+      "removeBy": "Fase 1 - Módulo proposals"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/contract-variables.ts",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: lib importa cálculo puro de pricing.service.",
+      "removeBy": "Fase 1 - Módulo contracts"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/payments/factory.ts",
+      "to": "src/services/gateway-connection.service.ts",
+      "reason": "Legado pré-modularização: factory de pagamentos importa gateway-connection.service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/public-gallery.ts",
+      "to": "src/services/gallery.service.ts",
+      "reason": "Legado pré-modularização: helper de galeria pública importa gallery.service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/public-gallery.ts",
+      "to": "src/services/gateway-connection.service.ts",
+      "reason": "Legado pré-modularização: helper de galeria pública importa gateway-connection.service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/public-gallery.ts",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: helper de galeria pública importa pricing.service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/queues.ts",
+      "to": "src/services/image-processing.service.ts",
+      "reason": "Legado pré-modularização: filas importam image-processing.service diretamente.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/lib/webhook-queue.ts",
+      "to": "src/services/webhook.service.ts",
+      "reason": "Legado pré-modularização: fila de webhooks importa webhook.service diretamente.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/gallery.service.ts",
+      "to": "src/services/notification.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/gallery.service.ts",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo galleries"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/payment.service.ts",
+      "to": "src/services/gateway-connection.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/payment.service.ts",
+      "to": "src/services/gallery.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/payment.service.ts",
+      "to": "src/services/notification.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/payment.service.ts",
+      "to": "src/services/pricing.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/scheduler.service.ts",
+      "to": "src/services/gallery.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo notifications"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/scheduler.service.ts",
+      "to": "src/services/notification.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo notifications"
+    },
+    {
+      "rule": "FORBIDDEN_LEGACY_COUPLING",
+      "from": "src/services/webhook.service.ts",
+      "to": "src/services/payment.service.ts",
+      "reason": "Legado pré-modularização: acoplamento direto service->service.",
+      "removeBy": "Fase 1 - Módulo finance"
+    }
+  ]
+}

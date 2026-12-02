@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
+    "check:arch": "node scripts/check-architecture.mjs",
     "test": "vitest run",
     "worker:images": "tsx src/workers/image.worker.ts",
     "worker:whatsapp": "tsx src/workers/whatsapp.worker.ts",

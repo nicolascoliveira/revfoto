@@ -48,13 +48,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Checar fronteiras modulares (se configurado)
-        run: |
-          if [ -f "scripts/check-architecture.mjs" ]; then
-            node scripts/check-architecture.mjs
-          else
-            echo "scripts/check-architecture.mjs ainda não configurado — pulando checagem modular."
-          fi
+      - name: Checar fronteiras modulares (api / impl)
+        run: npm run check:arch
 
       - name: Build Next.js
         run: npm run build
