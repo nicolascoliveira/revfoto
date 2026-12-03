@@ -335,7 +335,7 @@ class PdfPageBuilder {
       footerOps.push(
         `q 0.5 w 0.850 0.835 0.800 RG ${MARGIN_X.toFixed(2)} 42.00 m ${(PAGE_WIDTH - MARGIN_X).toFixed(2)} 42.00 l S Q`
       );
-      const leftLabel = `Enquadra · Contrato Assinado Eletronicamente · Ref #${contractId.slice(-8).toUpperCase()}`;
+      const leftLabel = `Rev · Contrato Assinado Eletronicamente · Ref #${contractId.slice(-8).toUpperCase()}`;
       const rightLabel = `Página ${index + 1} de ${total}`;
       footerOps.push(
         `BT /F1 8 Tf 0.450 0.435 0.415 rg 1 0 0 1 ${MARGIN_X.toFixed(2)} 28.00 Tm ${encodePdfWinAnsiLiteral(leftLabel)} Tj ET`
@@ -367,7 +367,7 @@ export function generateSignedContractPdfBuffer(
     fillRgb: [0.85, 0.85, 0.88],
   });
 
-  builder.drawText(MARGIN_X + 18, bannerBottom + 48, "ENQUADRA", {
+  builder.drawText(MARGIN_X + 18, bannerBottom + 48, "REV", {
     font: "F2",
     size: 13,
     rgb: [0.98, 0.98, 0.99],
@@ -621,7 +621,7 @@ export function generateSignedContractPdfBuffer(
   builder.drawText(
     MARGIN_X + 14,
     certBottom + 10,
-    "Documento imutável armazenado em ambiente privado Enquadra (MP 2.200-2/2001 e Lei 14.063/2020).",
+    "Documento imutável armazenado em ambiente privado Rev (MP 2.200-2/2001 e Lei 14.063/2020).",
     {
       font: "F1",
       size: 7.8,

@@ -92,11 +92,11 @@ export async function POST(request: Request) {
         try {
           await sendResendEmail({
             to: photographer.email,
-            subject: "Redefinição de senha · Enquadra",
+            subject: "Redefinição de senha · Rev",
             text: [
               `Olá, ${studioLabel}!`,
               "",
-              "Recebemos uma solicitação para redefinir a senha de acesso ao seu estúdio no Enquadra.",
+              "Recebemos uma solicitação para redefinir a senha de acesso ao seu estúdio no Rev.",
               "Para cadastrar uma nova senha (link válido por 30 minutos e uso único), acesse:",
               resetUrl,
               "",
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
 
           if (!isResendConfigured() && process.env.NODE_ENV !== "production") {
             console.info(
-              `[Enquadra Auth Dev] Link de redefinição para ${photographer.email}: ${resetUrl}`
+              `[Rev Auth Dev] Link de redefinição para ${photographer.email}: ${resetUrl}`
             );
           }
         } catch (err) {

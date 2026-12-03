@@ -424,7 +424,7 @@ function ChargeInstructionsBox({
           >
             <a
               href={`https://wa.me/${studioWhatsappDigits}?text=${encodeURIComponent(
-                `Olá! Sobre o contrato "${proposalTitle}" no Enquadra (${chargeLabel}), selecionei ${intent.method} no valor de ${formatCurrencyBrl(intent.grossAmount)}.`
+                `Olá! Sobre o contrato "${proposalTitle}" no Rev (${chargeLabel}), selecionei ${intent.method} no valor de ${formatCurrencyBrl(intent.grossAmount)}.`
               )}`}
               target="_blank"
               rel="noopener noreferrer"

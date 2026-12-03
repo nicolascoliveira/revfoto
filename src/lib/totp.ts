@@ -125,7 +125,7 @@ export function buildTotpOtpAuthUri(params: {
   email: string;
   issuer?: string;
 }): string {
-  const issuer = params.issuer?.trim() || "Enquadra Admin";
+  const issuer = params.issuer?.trim() || "Rev Admin";
   const label = `${issuer}:${params.email.trim()}`;
   const query = new URLSearchParams({
     secret: params.secret.trim().toUpperCase(),

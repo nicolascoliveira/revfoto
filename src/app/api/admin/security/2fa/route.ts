@@ -111,7 +111,7 @@ export async function POST(request: Request) {
       const otpauthUri = buildTotpOtpAuthUri({
         secret,
         email: admin.email,
-        issuer: "Enquadra Admin",
+        issuer: "Rev Admin",
       });
       const qrDataUrl = await QRCode.toDataURL(otpauthUri, {
         width: 240,

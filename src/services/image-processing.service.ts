@@ -290,7 +290,7 @@ export function buildEnquadraPlatformTiledWatermarkSvg(params: {
           stroke-opacity="0.45"
           stroke-width="1.2"
           paint-order="stroke"
-        >ENQUADRA</text>
+        >REV</text>
         <text
           x="${textX}"
           y="${subY}"
@@ -507,7 +507,7 @@ export async function generateGalleryDerivatives(params: {
     const patternMode = normalizeWatermarkPatternMode(params.watermarkPatternMode);
     const opacity = clampOpacity(params.watermarkOpacity ?? 40);
     const scale = clampWatermarkScale(params.watermarkScale ?? 100);
-    const label = params.watermarkLabel || "Enquadra Studio";
+    const label = params.watermarkLabel || "Rev Studio";
 
     const [thumbLayers, previewLayers] = await Promise.all([
       buildWatermarkCompositeLayers({

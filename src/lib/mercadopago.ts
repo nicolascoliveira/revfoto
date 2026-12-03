@@ -348,7 +348,7 @@ export function renderMercadoPagoMobileAuthPage(params: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${safeTitle} — Enquadra</title>
+  <title>${safeTitle} — Rev</title>
   <style>
     body {
       margin: 0;
@@ -656,11 +656,11 @@ function buildMpPayer(customer: {
 }) {
   const parts = customer.name.trim().split(/\s+/);
   const firstName = parts[0] || "Cliente";
-  const lastName = parts.slice(1).join(" ") || "Enquadra";
+  const lastName = parts.slice(1).join(" ") || "Rev";
   const safeEmail =
     customer.email && customer.email.includes("@")
       ? customer.email.trim()
-      : "cliente@enquadra.local";
+      : "cliente@rev.local";
   const cpfDigits = normalizeDigits(customer.cpf ?? "");
 
   return {

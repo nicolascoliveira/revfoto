@@ -408,7 +408,7 @@ export function WhatsAppConnectionPanel({
                 Segurança anti-bloqueio do seu número principal
               </p>
               <p className="text-muted-foreground">
-                Não é obrigatório conectar o WhatsApp pessoal do estúdio: o Enquadra
+                Não é obrigatório conectar o WhatsApp pessoal do estúdio: o Rev
                 entrega notificações automáticas por e-mail oficial e disponibiliza
                 botões 1-clique para envio manual no WhatsApp. Caso opte pela
                 automação via QR Code, recomendamos utilizar um chip secundário do

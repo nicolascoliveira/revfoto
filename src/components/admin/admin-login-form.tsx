@@ -172,7 +172,7 @@ export function AdminLoginForm({
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="admin@enquadra.com.br"
+            placeholder="admin@rev.com.br"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);

@@ -27,21 +27,21 @@ const PATTERN_OPTIONS: Array<{
 }> = [
   {
     mode: "PLATFORM_TILED",
-    title: "Padrão Oficial Enquadra (Repetida)",
+    title: "Padrão Oficial Rev (Repetida)",
     description:
-      "Mosaico diagonal com emblema Enquadra e nome do estúdio cobrindo 100% da foto e das miniaturas.",
+      "Mosaico diagonal com emblema Rev e nome do estúdio cobrindo 100% da foto e das miniaturas.",
   },
   {
     mode: "STUDIO_TILED",
     title: "Logo do Estúdio Repetida",
     description:
-      "Repete o seu PNG personalizado em malha diagonal por toda a imagem (usa padrão Enquadra se não houver PNG).",
+      "Repete o seu PNG personalizado em malha diagonal por toda a imagem (usa padrão Rev se não houver PNG).",
   },
   {
     mode: "HYBRID_CENTER_PLUS_TILED",
-    title: "Híbrida (Central + Malha Enquadra)",
+    title: "Híbrida (Central + Malha Rev)",
     description:
-      "Destaca sua logo PNG no centro e protege as bordas com malha diagonal discreta do Enquadra.",
+      "Destaca sua logo PNG no centro e protege as bordas com malha diagonal discreta do Rev.",
   },
 ];
 
@@ -220,7 +220,7 @@ export function WatermarkSettingsPanel({
       }
       setWatermarkUrl(null);
       setStatusMsg(
-        `PNG personalizado removido. Provas usarão a marca oficial Enquadra repetida (${studioLabel}).`
+        `PNG personalizado removido. Provas usarão a marca oficial Rev repetida (${studioLabel}).`
       );
       onUpdated?.({
         watermarkImageUrl: null,
@@ -359,7 +359,7 @@ export function WatermarkSettingsPanel({
                     />
                   </svg>
                   <div className="leading-tight">
-                    <p className="text-sm font-bold tracking-[0.2em]">ENQUADRA</p>
+                    <p className="text-sm font-bold tracking-[0.2em]">REV</p>
                     <p className="text-sm font-medium uppercase tracking-[0.12em] opacity-90">
                       {patternMode === "PLATFORM_TILED"
                         ? `${studioLabel.slice(0, 14)} · PROVA`

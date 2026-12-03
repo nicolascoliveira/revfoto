@@ -44,7 +44,7 @@ export default async function CadastroPage({
 
   return (
     <RegisterForm
-      platformName={platformConfig?.platformName || "Enquadra"}
+      platformName={platformConfig?.platformName || "Rev"}
       startPlanLabel={`Plano ${startPlanName} ${startStorageGb} GB · 0% comissão`}
       initialEmail={params.email ?? ""}
       initialName={params.name ?? ""}

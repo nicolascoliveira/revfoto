@@ -47,7 +47,7 @@ async function main() {
       maxMonthlyGalleries: null,
       featuresJson: JSON.stringify([
         "30 GB de Espaço Ativo (provas WebP Modo A fora da cota)",
-        "0% de comissão do Enquadra nas vendas",
+        "0% de comissão do Rev nas vendas",
         "Galerias e contratos digitais SHA-256 ilimitados",
         "180 dias em alta resolução + Álbum WebP permanente",
         "Avisos por e-mail oficial + links WhatsApp 1-clique",
@@ -66,7 +66,7 @@ async function main() {
       maxMonthlyGalleries: null,
       featuresJson: JSON.stringify([
         "120 GB de Espaço Ativo (provas WebP Modo A fora da cota)",
-        "0% de comissão do Enquadra em contratos e fotos extras",
+        "0% de comissão do Rev em contratos e fotos extras",
         "1 ano (365 dias) em alta resolução + Álbum WebP permanente",
         "Faixas progressivas de desconto e liberação pós-Pix",
         "Garantia de retorno em 60 dias ou dinheiro de volta",
@@ -85,7 +85,7 @@ async function main() {
       maxMonthlyGalleries: null,
       featuresJson: JSON.stringify([
         "350 GB de Espaço Ativo (provas WebP Modo A fora da cota)",
-        "0% de comissão do Enquadra + galerias ilimitadas",
+        "0% de comissão do Rev + galerias ilimitadas",
         "2 anos (730 dias) em alta resolução + Álbum WebP permanente",
         "Gestão completa de despesas, equipe e múltiplos eventos",
         "Expansível com Cofre Permanente (+100 GB por R$ 19,90/mês)",
@@ -108,12 +108,12 @@ async function main() {
     update: {},
     create: {
       id: "global",
-      platformName: "Enquadra",
+      platformName: "Rev",
       allowPublicSignups: true,
       maintenanceMode: false,
       defaultPlatformFeePercent: "0.00",
       defaultStartStorageGb: 30,
-      supportEmail: "suporte@enquadra.com.br",
+      supportEmail: "suporte@rev.com.br",
     },
   });
 
@@ -175,7 +175,7 @@ async function main() {
 
     const superAdmin = await prisma.platformAdmin.create({
       data: {
-        name: "Operador Mestre Enquadra",
+        name: "Operador Mestre Rev",
         email: adminEmail,
         passwordHash: adminPasswordHash,
         isActive: true,

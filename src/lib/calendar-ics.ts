@@ -143,10 +143,10 @@ export function buildStudioCalendarIcs(params: {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Enquadra//Agenda do Estudio//PT-BR",
+    "PRODID:-//Rev//Agenda do Estudio//PT-BR",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    `X-WR-CALNAME:${escapeIcsText(`${params.studioName} - Agendo Enquadra`)}`,
+    `X-WR-CALNAME:${escapeIcsText(`${params.studioName} - Agenda Rev`)}`,
   ];
 
   for (const shoot of params.shoots) {

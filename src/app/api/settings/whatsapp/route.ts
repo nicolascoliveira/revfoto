@@ -204,7 +204,7 @@ export async function POST(request: Request) {
       subject: `Teste de disparo automático - ${studioName}`,
       messageText: `Olá ${
         photographer.name.split(" ")[0]
-      }! Este é um disparo de teste da fila Enquadra Studio (${instanceName}) para validar sua integração WhatsApp / fallback por e-mail.`,
+      }! Este é um disparo de teste da fila Rev Studio (${instanceName}) para validar sua integração WhatsApp / fallback por e-mail.`,
     });
 
     await dispatchStudioNotifications([job]);

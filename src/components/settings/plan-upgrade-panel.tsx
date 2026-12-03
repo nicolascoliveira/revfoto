@@ -117,7 +117,7 @@ export function PlanUpgradePanel({
             </CardTitle>
             <CardDescription className="mt-1">
               Espaço Ativo para fotos finais (provas WebP Modo A fora da cota),
-              0% de comissão do Enquadra e álbum WebP permanente.
+              0% de comissão do Rev e álbum WebP permanente.
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -139,7 +139,7 @@ export function PlanUpgradePanel({
               className="tabular-nums"
             >
               {platformFeePercent === 0
-                ? "0% comissão Enquadra"
+                ? "0% comissão Rev"
                 : `Taxa plataforma: ${platformFeePercent.toFixed(2)}%`}
             </Badge>
           </div>
@@ -269,7 +269,7 @@ export function PlanUpgradePanel({
                       <Check className="h-4 w-4 text-accent-text shrink-0 mt-0.5" />
                       <span>
                         {plan.defaultPlatformFeePercent === 0
-                          ? "0% comissão do Enquadra nas vendas"
+                          ? "0% comissão do Rev nas vendas"
                           : `Split plataforma ${plan.defaultPlatformFeePercent.toFixed(2)}%`}
                       </span>
                     </li>

@@ -3770,7 +3770,7 @@ export async function retryPayoutTransferAsAdmin(payoutId: string): Promise<{
           value: requestedAmount,
           pixAddressKey: normalizedPixKey,
           pixAddressKeyType: pixType,
-          description: "Reprocessamento Administrativo de Saque - Enquadra",
+          description: "Reprocessamento Administrativo de Saque - Rev",
           idempotencyKey: newIdempotencyKey,
         });
       } catch (err) {

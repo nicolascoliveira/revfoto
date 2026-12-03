@@ -42,7 +42,7 @@ export function buildEmvPixFallbackPayload(params: {
   amount: number;
   referenceId: string;
 }): string {
-  const key = (params.pixKey || "sandbox@enquadra.local").trim();
+  const key = (params.pixKey || "sandbox@rev.local").trim();
   const formattedAmt = Math.max(0.01, params.amount).toFixed(2);
   const merchant =
     params.studioName
@@ -50,12 +50,12 @@ export function buildEmvPixFallbackPayload(params: {
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^A-Za-z0-9 ]/g, "")
       .slice(0, 22)
-      .toUpperCase() || "ENQUADRA STUDIO";
+      .toUpperCase() || "REV STUDIO";
   const txid =
     params.referenceId
       .replace(/[^A-Za-z0-9]/g, "")
       .slice(-16)
-      .toUpperCase() || "ENQUADRATX";
+      .toUpperCase() || "REVTX";
 
   return `00020126580014br.gov.bcb.pix0136${key.slice(0, 36)}5204000053039865406${formattedAmt}5802BR5918${merchant}6009SAOPAULO62200516${txid}6304F070`;
 }

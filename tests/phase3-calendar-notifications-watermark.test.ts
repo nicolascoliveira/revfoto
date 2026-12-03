@@ -168,7 +168,7 @@ describe("Fase 3 — Notificações Híbridas (In-App + WhatsApp/Preferências),
       includeStudioLine: true,
     });
     expect(svg).toContain("<pattern");
-    expect(svg).toContain("ENQUADRA");
+    expect(svg).toContain("REV");
     expect(svg).toContain("ATELIER CLARA");
 
     const solidPhoto = await sharp({

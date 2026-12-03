@@ -66,7 +66,7 @@ const providers: NextAuthConfig["providers"] = [
   }),
   Credentials({
     id: "admin-credentials",
-    name: "Super Admin Enquadra",
+    name: "Super Admin Rev",
     credentials: {
       email: { label: "E-mail Admin", type: "email" },
       password: { label: "Senha", type: "password" },

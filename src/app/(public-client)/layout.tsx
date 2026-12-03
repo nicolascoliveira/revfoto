@@ -37,7 +37,7 @@ export default function PublicClientLayout({
 
       <footer className="border-t border-border bg-card/50 py-6">
         <div className="mx-auto flex max-w-4xl flex-col gap-2 px-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} Fotogem — Infraestrutura Comercial para Fotógrafos</p>
+          <p>© {new Date().getFullYear()} Rev — Infraestrutura Comercial para Fotógrafos</p>
           <p>Assinatura eletrônica auditada com IP, carimbo UTC e hash SHA-256</p>
         </div>
       </footer>

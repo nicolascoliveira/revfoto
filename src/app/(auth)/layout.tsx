@@ -59,7 +59,7 @@ export default function AuthLayout({
 
         <footer className="pt-6 text-center lg:text-left">
           <p className="text-xs text-muted-foreground">
-            © 2026 Fotogem. Infraestrutura comercial, contratual e galerias para
+            © 2026 Rev. Infraestrutura comercial, contratual e galerias para
             fotógrafos no Brasil.
           </p>
         </footer>

@@ -766,7 +766,7 @@ export function AdminSecurityAuditClient({
                 type="email"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
-                placeholder="operador@enquadra.com.br"
+                placeholder="operador@rev.com.br"
                 className="min-h-11"
                 required
               />

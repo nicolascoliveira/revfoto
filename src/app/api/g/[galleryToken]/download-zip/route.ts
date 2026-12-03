@@ -315,7 +315,7 @@ export async function GET(
     const safeTitle = sanitizeOriginalFilename(ctx.gallery.title)
       .replace(/\.[^.]+$/, "")
       .replace(/\s+/g, "-");
-    const zipFilename = `${safeTitle || "galeria-enquadra"}.zip`;
+    const zipFilename = `${safeTitle || "galeria-rev"}.zip`;
 
     if (isR2Configured()) {
       let cacheHit = false;

@@ -17,14 +17,14 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Enquadra — Gestão e Galerias para Estúdios Fotográficos",
-    template: "%s | Enquadra",
+    default: "Rev — Gestão e Galerias para Estúdios Fotográficos",
+    template: "%s | Rev",
   },
   description:
     "Plataforma completa para fotógrafos: orçamentos interativos, contratos digitais, cobranças com Pix, galerias de seleção e venda automática de fotos extras.",
   icons: {
-    icon: [{ url: "/images/enquadra-mark.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/images/enquadra-mark-light.png" }],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/images/rev-logo.png" }],
   },
   other: {
     google: "notranslate",

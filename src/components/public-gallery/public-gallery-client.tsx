@@ -406,7 +406,7 @@ export function PublicGalleryClient({
 
       const link = document.createElement("a");
       link.href = data.downloadUrl;
-      link.download = target?.originalFilename || "foto-enquadra.jpg";
+      link.download = target?.originalFilename || "foto-rev.jpg";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -448,7 +448,7 @@ export function PublicGalleryClient({
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
-      link.download = `${gallery.title.toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "galeria-enquadra"}.zip`;
+      link.download = `${gallery.title.toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "galeria-rev"}.zip`;
       document.body.appendChild(link);
       link.click();
       link.remove();

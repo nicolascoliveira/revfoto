@@ -32,7 +32,7 @@ export const FOUNDER_ADDON_OFFERS = {
   },
   guaranteeHeadline: "Garantia de retorno em 60 dias",
   guaranteeText:
-    "Se o Enquadra não se pagar vendendo fotos extras nos primeiros 60 dias, devolvemos 100% do seu dinheiro.",
+    "Se o Rev não se pagar vendendo fotos extras nos primeiros 60 dias, devolvemos 100% do seu dinheiro.",
 } as const;
 
 export function getPlanHighResRetentionDays(planTier: PlanTier): number {

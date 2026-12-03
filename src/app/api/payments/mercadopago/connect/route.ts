@@ -86,7 +86,7 @@ function renderMobilePairHtml(stateToken: string): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Conectar Mercado Pago — Enquadra</title>
+  <title>Conectar Mercado Pago — Rev</title>
   <style>
     body {
       margin: 0;

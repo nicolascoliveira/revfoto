@@ -1573,7 +1573,7 @@ export function GalleryWorkspace({
       <Dialog open={watermarkDialogOpen} onOpenChange={setWatermarkDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Marca d&apos;Água Enquadra &amp; Proteção de Provas</DialogTitle>
+            <DialogTitle>Marca d&apos;Água Rev &amp; Proteção de Provas</DialogTitle>
             <DialogDescription>
               Escolha o padrão repetido por toda a foto (provas 1600px e
               miniaturas 500px), ajuste opacidade/escala ou reaplique nas fotos

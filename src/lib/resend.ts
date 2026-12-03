@@ -27,7 +27,7 @@ export function isResendConfigured(): boolean {
 
 export function getResendFromAddress(): string {
   return (
-    process.env.EMAIL_FROM?.trim() || "Enquadra Studio <noreply@enquadra.local>"
+    process.env.EMAIL_FROM?.trim() || "Rev Studio <noreply@rev.local>"
   );
 }
 

@@ -65,7 +65,7 @@ export default async function AdminLoginPage({
         <div className="relative z-10 max-w-lg space-y-5">
           <h2 className="font-serif text-3xl xl:text-4xl font-medium leading-[1.12] tracking-tight text-fg-cream">
             Visão <em className="italic text-accent">360 graus</em> de toda a
-            operação Fotogem.
+            operação Rev.
           </h2>
           <p className="text-base leading-relaxed text-fg-cream-subtle">
             Acompanhe MRR, split automático via Mercado Pago, consumo de
@@ -107,7 +107,7 @@ export default async function AdminLoginPage({
 
         <footer className="pt-6 text-center lg:text-left">
           <p className="text-xs text-muted-foreground">
-            © 2026 Fotogem. Console administrativo protegido com registro de
+            © 2026 Rev. Console administrativo protegido com registro de
             auditoria.
           </p>
         </footer>

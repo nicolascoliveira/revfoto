@@ -741,7 +741,7 @@ describe("Auditoria de Segurança — Lote 2 (Altas, Médias e Baixas)", () => {
       payments: [],
       blockedDates: [],
     });
-    expect(ics).toContain("X-WR-CALNAME:Estúdio\\nINJECTED:LINE - Agendo Enquadra");
+    expect(ics).toContain("X-WR-CALNAME:Estúdio\\nINJECTED:LINE - Agenda Rev");
     expect(ics).not.toContain("\rINJECTED");
     expect(ics).not.toContain("\rFAKE");
 

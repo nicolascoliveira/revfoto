@@ -250,7 +250,7 @@ async function asaasRequest<T>(
     Accept: "application/json",
     "Content-Type": "application/json",
     access_token: options.apiKey,
-    "User-Agent": "Enquadra-SaaS/1.0",
+    "User-Agent": "Rev-SaaS/1.0",
   };
 
   if (options.idempotencyKey) {
@@ -436,7 +436,7 @@ export async function registerAsaasAccountWebhook(
 
   const authToken = process.env.ASAAS_WEBHOOK_SECRET?.trim();
   const payload: Record<string, unknown> = {
-    name: "Enquadra Multi-Gateway Webhook",
+    name: "Rev Multi-Gateway Webhook",
     url: webhookUrl,
     email: accountEmail,
     enabled: true,

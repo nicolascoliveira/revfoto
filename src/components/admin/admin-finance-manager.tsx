@@ -117,7 +117,7 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `enquadra-split-ledger-${new Date()
+    link.download = `rev-split-ledger-${new Date()
       .toISOString()
       .slice(0, 10)}.csv`;
     document.body.appendChild(link);
