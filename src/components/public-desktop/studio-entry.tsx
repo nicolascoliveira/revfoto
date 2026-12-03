@@ -3,204 +3,334 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   Camera,
   Check,
-  CheckCircle2,
   ChevronDown,
-  Clock,
-  FileCheck2,
-  FolderLock,
-  HardDrive,
+  FileText,
+  FolderOpen,
+  Heart,
   Images,
-  Lock,
   Menu,
-  MessageSquare,
+  MessageCircle,
   Plus,
-  QrCode,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
+  Users,
   Wallet,
   X,
-  Zap,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import "./trustly-landing.css";
+import "./rev-landing.css";
 
-type AudienceMode = "studios" | "clients";
-type ShowcaseStage = "proposal" | "gallery" | "pix";
-type PlanId = "START" | "PRO" | "STUDIO";
+type PlatformChapterId = "dashboard" | "proposals" | "galleries" | "agenda";
+type RoutineView = "before" | "after";
 
-const MARQUEE_ITEMS = [
-  { label: "Cloudflare R2 Privado", icon: HardDrive },
-  { label: "Mercado Pago Pix", icon: QrCode },
-  { label: "Contratos SHA-256", icon: FileCheck2 },
-  { label: "WhatsApp Evolution", icon: MessageSquare },
-  { label: "Filtro Lightroom", icon: Images },
-  { label: "Modo Prova & Modo Pronto", icon: Camera },
-  { label: "Segurança 2FA TOTP", icon: ShieldCheck },
-  { label: "Isolamento Multi-Tenant", icon: FolderLock },
+const STUDIO_PILLARS_MARQUEE = [
+  { label: "Agenda de ensaios", icon: Calendar },
+  { label: "Propostas interativas", icon: FileText },
+  { label: "Contratos prontos", icon: FileText },
+  { label: "Galerias de seleção", icon: Images },
+  { label: "Fotos extras", icon: Heart },
+  { label: "Cadastro de clientes", icon: Users },
+  { label: "Controle financeiro", icon: Wallet },
+  { label: "Lembretes automáticos", icon: MessageCircle },
 ] as const;
 
-const WORKFLOW_SLIDES = [
-  {
-    quote:
-      "No Modo A, envio 600 provas leves com marca d'água automática. A cliente escolhe no celular, paga as fotos extras via Pix e eu copio a lista de códigos direto para o filtro do Lightroom.",
-    author: "Fluxo Modo A · Seleção antes da edição",
-    role: "Ideal para ensaios de gestante, família e retratos",
-    metricBadge: "Zero retrabalho editando fotos não escolhidas",
-  },
-  {
-    quote:
-      "No Modo B, subo o ensaio já tratado. Assim que o webhook confirma o Pix das fotos extras, o sistema libera o download em alta resolução sozinho — inclusive de madrugada.",
-    author: "Fluxo Modo B · Liberação imediata pós-Pix",
-    role: "Ideal para coberturas rápidas, eventos e corporativo",
-    metricBadge: "Entrega em segundos após confirmação do pagamento",
-  },
-  {
-    quote:
-      "Na proposta interativa, o cliente escolhe o pacote, adiciona álbum ou maquiagem, assina o contrato com validade jurídica SHA-256 e já paga o sinal para reservar a data na agenda.",
-    author: "Orçamento -> Contrato -> Sinal em uma única tela",
-    role: "Receba 100% no ato, valor fixo de entrada ou percentual",
-    metricBadge: "Trilha completa com IP, carimbo UTC e PDF imutável",
-  },
-] as const;
+const MANIFESTO_WORDS =
+  "Você abriu seu estúdio para fotografar pessoas e histórias. Chega de perder a noite editando contrato no Word, mandando pasta solta no Drive e anotando pagamento em planilha.".split(
+    " "
+  );
 
-const STATS_ITEMS = [
+const PLATFORM_CHAPTERS: Array<{
+  id: PlatformChapterId;
+  step: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  screen: string;
+  screenAlt: string;
+  urlBar: string;
+  points: string[];
+}> = [
   {
-    value: "0%",
-    label: "Taxa de comissão cobrada pela plataforma nas suas vendas e contratos",
-  },
-  {
-    value: "Até 350 GB",
-    label: "Armazenamento ativo em Cloudflare R2 com provas WebP fora da cota",
-  },
-  {
-    value: "2 Modos",
-    label: "Operação flexível por galeria: seleção pré-edição ou download imediato",
-  },
-  {
-    value: "SHA-256",
-    label: "Assinatura eletrônica com hash criptográfico, IP e certificado em PDF",
-  },
-] as const;
-
-const SPECIALTIES = [
-  {
-    title: "Casamentos & Elopements",
+    id: "dashboard",
+    step: "01",
+    title: "Visão geral do estúdio",
+    subtitle: "Abra o dia sabendo exatamente o que importa.",
     description:
-      "Contratos com sinal percentual, parcelas agendadas e galerias extensas em alta resolução no R2.",
+      "Veja num relance os ensaios da semana, quanto entrou no mês, quanto falta receber e o lucro real de cada trabalho depois das suas despesas.",
+    screen: "/images/platform/screen-dashboard.png",
+    screenAlt: "Tela real da Visão Geral do estúdio na plataforma Rev",
+    urlBar: "revfoto.duckdns.org/dashboard",
+    points: [
+      "Faturamento mensal e despesas do estúdio lado a lado",
+      "Acompanhamento de propostas abertas e fechadas",
+    ],
+  },
+  {
+    id: "proposals",
+    step: "02",
+    title: "Propostas que o cliente entende",
+    subtitle: "Envie um link bonito em vez de um PDF travado.",
+    description:
+      "Monte seus pacotes uma vez e mande uma proposta clara pelo celular. Seu cliente escolhe o pacote, inclui extras como álbum impresso e já fecha com o contrato preenchido.",
+    screen: "/images/platform/screen-proposals.png",
+    screenAlt: "Tela real de Propostas do Estúdio na plataforma Rev",
+    urlBar: "revfoto.duckdns.org/proposals",
+    points: [
+      "O cliente escolhe pacote e adicionais na mesma página",
+      "Contrato gerado automaticamente com os dados preenchidos",
+    ],
+  },
+  {
+    id: "galleries",
+    step: "03",
+    title: "Galerias para escolher com calma",
+    subtitle: "Uma experiência elegante no celular do cliente.",
+    description:
+      "Chega de receber print cortado no WhatsApp com o número da foto. Seu cliente navega em uma galeria limpa, marca as favoritas com um toque e escolhe fotos extras quando se apaixona pelo ensaio.",
+    screen: "/images/platform/screen-galleries.png",
+    screenAlt: "Tela real de Galerias de Fotos na plataforma Rev",
+    urlBar: "revfoto.duckdns.org/galleries",
+    points: [
+      "Contagem automática das fotos do pacote e das extras",
+      "Entrega em alta resolução organizada no mesmo link",
+    ],
+  },
+  {
+    id: "agenda",
+    step: "04",
+    title: "Agenda, prazos e clientes",
+    subtitle: "Nada fica perdido entre conversas antigas.",
+    description:
+      "Cada cliente tem seu histórico completo: datas de ensaio, contratos fechados, galerias entregues e prazos da semana organizados em uma linha do tempo limpa.",
+    screen: "/images/platform/screen-agenda.png",
+    screenAlt: "Tela real da Agenda do Estúdio na plataforma Rev",
+    urlBar: "revfoto.duckdns.org/agenda",
+    points: [
+      "Datas reservadas automaticamente ao fechar o trabalho",
+      "Lembretes de entrega e ensaios próximos num só painel",
+    ],
+  },
+];
+
+const SIMULATOR_PHOTOS = [
+  {
+    id: "DSC_0412",
+    title: "Caminhada no jardim",
     image: "/images/landing/wedding-editorial.jpg",
-    alt: "Casal de noivos sorrindo ao ar livre na luz dourada do fim de tarde",
-    href: "/cadastro",
+    alt: "Noivos caminhando juntos ao ar livre no fim de tarde",
   },
   {
-    title: "Gestantes & Família",
-    description:
-      "Modo A com barra de seleção intuitiva e faixas progressivas que multiplicam a venda de fotos extras.",
+    id: "DSC_0438",
+    title: "Luz da janela",
     image: "/images/landing/maternity-family.jpg",
-    alt: "Gestante em vestido de linho natural ao lado de janela iluminada no estúdio",
-    href: "/cadastro",
+    alt: "Gestante em vestido claro ao lado de janela com cortina",
   },
   {
-    title: "Retratos & Posicionamento",
-    description:
-      "Propostas enxutas e Modo B com liberação instantânea das fotos finais assim que o Pix compensa.",
+    id: "DSC_0461",
+    title: "Retrato no estúdio",
     image: "/images/landing/portrait-studio.jpg",
-    alt: "Retrato editorial masculino em estúdio minimalista com iluminação suave",
-    href: "/cadastro",
+    alt: "Retrato masculino em estúdio minimalista",
   },
   {
-    title: "Eventos & Formaturas",
-    description:
-      "Álbuns protegidos por PIN individual, avisos automáticos no WhatsApp e controle de repasses.",
+    id: "DSC_0489",
+    title: "Brinde à noite",
     image: "/images/landing/events-graduation.jpg",
-    alt: "Brinde de celebração noturna sob luzes quentes em evento",
-    href: "/cadastro",
+    alt: "Pessoas brindando sob luzes quentes em festa",
+  },
+  {
+    id: "DSC_0514",
+    title: "Bastidores do ensaio",
+    image: "/images/studio-auth.jpg",
+    alt: "Câmera fotográfica sobre bancada de madeira no estúdio",
+  },
+  {
+    id: "DSC_0532",
+    title: "Detalhes da cerimônia",
+    image: "/images/landing/wedding-editorial.jpg",
+    alt: "Detalhe do ensaio de casamento ao pôr do sol",
   },
 ] as const;
 
-const PLANS: Record<
-  PlanId,
+const NICHES = [
   {
-    name: string;
-    price: string;
-    storage: string;
-    retention: string;
-    badge?: string;
-    highlights: string[];
+    title: "Casamentos",
+    caption:
+      "Acompanhe reuniões, parcelas do casal e galerias grandes sem perder nenhuma data do calendário.",
+    image: "/images/landing/wedding-editorial.jpg",
+    alt: "Casal de noivos sorrindo ao ar livre na luz natural",
+    offsetClass: "lg:mt-0",
+    parallax: -18,
+  },
+  {
+    title: "Gestantes e Família",
+    caption:
+      "Galerias simples para as mães escolherem as fotos no sofá e adicionarem memórias extras sem burocracia.",
+    image: "/images/landing/maternity-family.jpg",
+    alt: "Retrato de gestante em luz natural no estúdio",
+    offsetClass: "lg:mt-14",
+    parallax: 18,
+  },
+  {
+    title: "Retratos e Marcas",
+    caption:
+      "Propostas diretas, agendamento rápido e entrega ágil para clientes que precisam das fotos para ontem.",
+    image: "/images/landing/portrait-studio.jpg",
+    alt: "Retrato editorial de posicionamento em estúdio",
+    offsetClass: "lg:mt-0",
+    parallax: -18,
+  },
+  {
+    title: "Eventos e Formaturas",
+    caption:
+      "Organize múltiplos álbuns por turma ou evento com acesso organizado e acompanhamento do financeiro.",
+    image: "/images/landing/events-graduation.jpg",
+    alt: "Celebração noturna com brinde sob luzes",
+    offsetClass: "lg:mt-14",
+    parallax: 18,
+  },
+] as const;
+
+const ROUTINE_COMPARE: Record<
+  RoutineView,
+  {
+    heading: string;
+    summary: string;
+    items: Array<{ title: string; detail: string }>;
   }
 > = {
-  START: {
-    name: "Start",
-    price: "R$ 29,90",
-    storage: "30 GB ativos no R2",
-    retention: "180 dias em alta resolução + WebP permanente",
-    highlights: [
-      "0% de comissão em contratos e fotos extras",
-      "Orçamentos interativos e contratos SHA-256 ilimitados",
-      "Provas WebP do Modo A sem consumir sua cota R2",
+  before: {
+    heading: "Quando tudo fica espalhado",
+    summary:
+      "Quatro ferramentas diferentes que não conversam entre si e consomem horas toda semana.",
+    items: [
+      {
+        title: "Orçamento em PDF estático",
+        detail:
+          "Você manda um arquivo pelo WhatsApp, o cliente pede ajuste e você refaz tudo de novo.",
+      },
+      {
+        title: "Contrato copiado no Word",
+        detail:
+          "Troca nome, CPF e data na mão correndo risco de deixar dados do cliente anterior.",
+      },
+      {
+        title: "Seleção por print no WhatsApp",
+        detail:
+          "O cliente manda 30 prints fora de ordem e você perde uma hora procurando cada arquivo.",
+      },
+      {
+        title: "Caixa anotado em planilha",
+        detail:
+          "Fica difícil saber quanto entrou de sinal, o que vence na semana e quanto sobrou líquido.",
+      },
     ],
   },
-  PRO: {
-    name: "Pro",
-    price: "R$ 49,90",
-    storage: "120 GB ativos no R2",
-    retention: "365 dias em alta resolução + WebP permanente",
-    badge: "Mais escolhido",
-    highlights: [
-      "Faixas progressivas de desconto para fotos extras",
-      "Liberação automática de download pós-Pix em segundos",
-      "Automações WhatsApp Evolution + e-mail transacional",
-    ],
-  },
-  STUDIO: {
-    name: "Studio",
-    price: "R$ 89,90",
-    storage: "350 GB ativos no R2",
-    retention: "730 dias em alta resolução + WebP permanente",
-    highlights: [
-      "Volume elevado para casamentos e múltiplos eventos",
-      "Controle financeiro de despesas líquidas por contrato",
-      "Expansível sob demanda conforme o crescimento do estúdio",
+  after: {
+    heading: "Tudo no ritmo do seu estúdio",
+    summary:
+      "Um painel limpo que acompanha cada cliente desde a primeira mensagem até a entrega final.",
+    items: [
+      {
+        title: "Proposta interativa por link",
+        detail:
+          "O cliente compara seus pacotes no celular, marca os opcionais e aprova com um clique.",
+      },
+      {
+        title: "Contrato preenchido na hora",
+        detail:
+          "Os dados do cliente entram sozinhos no seu modelo e ficam salvos na ficha do trabalho.",
+      },
+      {
+        title: "Galeria de seleção limpa",
+        detail:
+          "O cliente marca as fotos favoritas com um coração, vê quantas faltam e já escolhe as extras.",
+      },
+      {
+        title: "Financeiro sempre em dia",
+        detail:
+          "Entradas, parcelas, fotos extras e custos do ensaio aparecem claros no painel do mês.",
+      },
     ],
   },
 };
 
+const PLANS = [
+  {
+    name: "Start",
+    price: "R$ 29,90",
+    tagline: "Para fotógrafos independentes organizando os primeiros ensaios.",
+    storage: "30 GB para galerias",
+    featured: false,
+    items: [
+      "Propostas interativas e contratos ilimitados",
+      "Agenda de ensaios e cadastro de clientes",
+      "Galerias de seleção com venda de fotos extras",
+      "Painel financeiro mensal do estúdio",
+    ],
+  },
+  {
+    name: "Pro",
+    price: "R$ 49,90",
+    tagline: "Para estúdios com agenda cheia que entregam galerias toda semana.",
+    storage: "120 GB para galerias",
+    featured: true,
+    badge: "Mais escolhido",
+    items: [
+      "Tudo do plano Start com 4x mais espaço",
+      "Faixas de desconto para incentivar fotos extras",
+      "Lembretes automáticos de ensaio e seleção",
+      "Controle de despesas e lucro real por evento",
+    ],
+  },
+  {
+    name: "Studio",
+    price: "R$ 89,90",
+    tagline: "Para quem fotografa casamentos, eventos grandes e alto volume.",
+    storage: "350 GB para galerias",
+    featured: false,
+    items: [
+      "Espaço amplo para entregas de grande porte",
+      "Histórico estendido de galerias em alta resolução",
+      "Gestão completa de vários eventos simultâneos",
+      "Expansão simples conforme o estúdio cresce",
+    ],
+  },
+] as const;
+
 const FAQ_ITEMS = [
   {
-    q: "A plataforma cobra alguma porcentagem sobre meus contratos ou fotos extras?",
-    a: "Não. A comissão da plataforma é 0% em todos os planos. Os pagamentos via Pix ou cartão caem diretamente na sua conta conectada do Mercado Pago ou Asaas.",
+    q: "Preciso instalar algum programa no computador?",
+    a: "Não. O Rev funciona direto no navegador, tanto no computador quanto no celular. Seu cliente também acessa propostas e galerias por um link simples, sem baixar aplicativo.",
   },
   {
-    q: "Qual a diferença prática entre o Modo A e o Modo B nas galerias?",
-    a: "No Modo A (Seleção primeiro), você sobe provas leves com marca d'água automática, o cliente escolhe e paga as extras, e você edita apenas as selecionadas usando a lista de códigos para o Lightroom. No Modo B (Prontas para download), você sobe as fotos já editadas em bucket privado e o sistema libera o download em alta resolução automaticamente após a seleção e o Pix.",
+    q: "Posso usar meus próprios pacotes e meu modelo de contrato?",
+    a: "Sim. Você cadastra os pacotes do seu jeito, coloca seus valores, seus opcionais e o texto do seu contrato. Depois disso o sistema reaproveita tudo nos próximos atendimentos.",
   },
   {
-    q: "Como posso cobrar a entrada dos meus orçamentos e contratos?",
-    a: "Em cada proposta você escolhe livremente entre 3 regras: cobrar 100% do valor no ato da assinatura, definir um valor fixo em reais de sinal (ex.: R$ 300) ou estipular um percentual de entrada (ex.: 30% agora e 70% antes do ensaio).",
+    q: "Como o cliente escolhe as fotos na galeria?",
+    a: "Você sobe as fotos do ensaio e envia o link da galeria. O cliente abre no celular, marca as favoritas com um coração e vê na hora quantas fotos ainda cabem no pacote ou quantas extras escolheu.",
   },
   {
-    q: "As fotos originais sem marca d'água ficam protegidas contra acesso direto?",
-    a: "Sim. Os arquivos originais em alta resolução ficam em um bucket privado no Cloudflare R2 sem URL pública. O sistema gera links temporários pré-assinados exclusivamente para fotos liberadas após quitação.",
+    q: "Consigo acompanhar parcelas e custos de cada ensaio?",
+    a: "Sim. O painel financeiro mostra o que já entrou, o que está previsto para receber nos próximos dias e permite lançar custos como assistente, maquiagem ou álbum para ver seu lucro real.",
   },
   {
-    q: "O cliente final precisa criar conta e senha para aprovar orçamento ou escolher fotos?",
-    a: "Não. Seu cliente acessa por link exclusivo do orçamento ou da galeria no celular, com proteção opcional por PIN ou validação de CPF, sem precisar instalar aplicativo nem decorar senhas.",
+    q: "Posso trocar de plano quando meu estúdio crescer?",
+    a: "Pode mudar a qualquer momento dentro das configurações da sua conta, mantendo todas as suas galerias, clientes e contratos intactos.",
   },
 ] as const;
 
 function SlidingArrow() {
   return (
-    <span className="tl-arrow-slot" aria-hidden="true">
-      <span className="tl-arrow-first">
+    <span className="rl-arrow-slot" aria-hidden="true">
+      <span className="rl-arrow-a">
         <ArrowRight className="h-4 w-4" />
       </span>
-      <span className="tl-arrow-second">
+      <span className="rl-arrow-b">
         <ArrowRight className="h-4 w-4" />
       </span>
     </span>
@@ -209,14 +339,34 @@ function SlidingArrow() {
 
 export function StudioEntry() {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const heroMediaRef = useRef<HTMLDivElement | null>(null);
+  const heroFrameRef = useRef<HTMLDivElement | null>(null);
+  const heroLeftFloatRef = useRef<HTMLDivElement | null>(null);
+  const heroRightFloatRef = useRef<HTMLDivElement | null>(null);
+  const manifestoRef = useRef<HTMLElement | null>(null);
+  const chaptersWrapRef = useRef<HTMLDivElement | null>(null);
+  const nichesRef = useRef<HTMLElement | null>(null);
 
-  const [audience, setAudience] = useState<AudienceMode>("studios");
-  const [stage, setStage] = useState<ShowcaseStage>("gallery");
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [selectedPlan, setSelectedPlan] = useState<PlanId>("PRO");
+  const [activeChapter, setActiveChapter] =
+    useState<PlatformChapterId>("dashboard");
+  const [selectedPhotos, setSelectedPhotos] = useState<string[]>([
+    "DSC_0412",
+    "DSC_0438",
+    "DSC_0461",
+  ]);
+  const [routineView, setRoutineView] = useState<RoutineView>("after");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const includedCount = 3;
+  const extraPriceEach = 25;
+  const extraCount = Math.max(0, selectedPhotos.length - includedCount);
+  const extraTotal = extraCount * extraPriceEach;
+
+  function toggleSimulatorPhoto(id: string) {
+    setSelectedPhotos((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -225,38 +375,116 @@ export function StudioEntry() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      if (heroMediaRef.current) {
+    // 1. Interatividade #1 (Hero 3D Perspective + Parallax de planos fotográficos)
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      if (heroFrameRef.current) {
         gsap.fromTo(
-          heroMediaRef.current,
-          { scale: 0.965 },
+          heroFrameRef.current,
+          { rotateX: 8, scale: 0.94, y: 18 },
           {
+            rotateX: 0,
             scale: 1,
+            y: 0,
             ease: "none",
             scrollTrigger: {
-              trigger: heroMediaRef.current,
-              start: "top 88%",
-              end: "top 25%",
-              scrub: 0.5,
+              trigger: heroFrameRef.current,
+              start: "top 92%",
+              end: "top 24%",
+              scrub: 0.6,
             },
           }
         );
       }
 
-      const revealBlocks = root.querySelectorAll<HTMLElement>("[data-tl-reveal]");
-      revealBlocks.forEach((block) => {
-        gsap.from(block, {
-          y: 24,
-          duration: 0.65,
-          ease: "power2.out",
-          immediateRender: false,
+      if (heroLeftFloatRef.current) {
+        gsap.to(heroLeftFloatRef.current, {
+          y: -44,
+          ease: "none",
           scrollTrigger: {
-            trigger: block,
-            start: "top 88%",
-            once: true,
+            trigger: heroFrameRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.7,
           },
         });
-      });
+      }
+
+      if (heroRightFloatRef.current) {
+        gsap.to(heroRightFloatRef.current, {
+          y: 44,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroFrameRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.7,
+          },
+        });
+      }
+
+      // 5. Interatividade #5 (Parallax vertical oposto nas colunas de especialidades)
+      if (nichesRef.current) {
+        const cards =
+          nichesRef.current.querySelectorAll<HTMLElement>("[data-niche-parallax]");
+        cards.forEach((card) => {
+          const shift = Number(card.dataset.nicheParallax ?? 0);
+          if (!shift) return;
+          gsap.fromTo(
+            card,
+            { y: -shift },
+            {
+              y: shift,
+              ease: "none",
+              scrollTrigger: {
+                trigger: nichesRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.6,
+              },
+            }
+          );
+        });
+      }
+    });
+
+    // 2. Interatividade #2 (Manifesto palavra por palavra ligado ao scroll)
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      if (manifestoRef.current) {
+        const words =
+          manifestoRef.current.querySelectorAll<HTMLElement>(".rl-manifesto-word");
+        gsap.fromTo(
+          words,
+          { opacity: 0.22 },
+          {
+            opacity: 1,
+            stagger: 0.04,
+            ease: "none",
+            scrollTrigger: {
+              trigger: manifestoRef.current,
+              start: "top 80%",
+              end: "bottom 55%",
+              scrub: 0.4,
+            },
+          }
+        );
+      }
+
+      // 3. Interatividade #3 (Sticky Tour: troca automática da tela real conforme o scroll)
+      if (chaptersWrapRef.current) {
+        const blocks =
+          chaptersWrapRef.current.querySelectorAll<HTMLElement>("[data-chapter-id]");
+        blocks.forEach((block) => {
+          const id = block.dataset.chapterId as PlatformChapterId | undefined;
+          if (!id) return;
+          ScrollTrigger.create({
+            trigger: block,
+            start: "top 55%",
+            end: "bottom 45%",
+            onEnter: () => setActiveChapter(id),
+            onEnterBack: () => setActiveChapter(id),
+          });
+        });
+      }
     });
 
     return () => {
@@ -264,26 +492,23 @@ export function StudioEntry() {
     };
   }, []);
 
-  function handleAudienceSwitch(next: AudienceMode) {
-    setAudience(next);
-    setStage(next === "clients" ? "pix" : "gallery");
-  }
-
-  const currentSlide = WORKFLOW_SLIDES[activeSlide] ?? WORKFLOW_SLIDES[0];
-  const currentPlan = PLANS[selectedPlan];
+  const currentChapter =
+    PLATFORM_CHAPTERS.find((c) => c.id === activeChapter) ??
+    PLATFORM_CHAPTERS[0]!;
+  const currentRoutine = ROUTINE_COMPARE[routineView];
 
   return (
-    <div ref={rootRef} data-trustly-landing className="min-h-screen">
+    <div ref={rootRef} data-rev-landing className="min-h-screen">
       {/* =====================================================================
-          HEADER FIXO (Espelho fiel da Navbar Trustly BR)
+          HEADER MONOCROMÁTICO LIMPO
       ===================================================================== */}
-      <header className="sticky top-0 z-50 h-[72px] border-b border-[#E5E5E5] bg-white/95 backdrop-blur-md">
-        <div className="tl-container flex h-full items-center justify-between gap-4">
-          <div className="flex items-center gap-5">
+      <header className="sticky top-0 z-50 h-[72px] border-b border-[#E4E4E7] bg-white/92 backdrop-blur-md">
+        <div className="rl-container flex h-full items-center justify-between gap-4">
+          <div className="flex items-center gap-8">
             <Link
               href="/"
               aria-label="Rev — Página inicial"
-              className="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#070B0A] rounded-lg"
+              className="inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -295,94 +520,57 @@ export function StudioEntry() {
               />
             </Link>
 
-            {/* Dual Pill Switch idêntico a "Negócios | Pessoal" da Trustly */}
-            <div
-              role="group"
-              aria-label="Alternar visão entre Estúdios e Clientes"
-              className="hidden sm:inline-flex items-center rounded-full border border-[#E5E5E5] bg-white p-1"
-            >
-              <button
-                type="button"
-                onClick={() => handleAudienceSwitch("studios")}
-                aria-pressed={audience === "studios"}
-                className={`rounded-full px-3.5 py-1 text-sm font-medium transition-colors cursor-pointer ${
-                  audience === "studios"
-                    ? "bg-[#DBE5DB] text-[#070B0A]"
-                    : "text-[#5A5A5A] hover:text-[#070B0A]"
-                }`}
-              >
-                Estúdios
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAudienceSwitch("clients")}
-                aria-pressed={audience === "clients"}
-                className={`rounded-full px-3.5 py-1 text-sm font-medium transition-colors cursor-pointer ${
-                  audience === "clients"
-                    ? "bg-[#DBE5DB] text-[#070B0A]"
-                    : "text-[#5A5A5A] hover:text-[#070B0A]"
-                }`}
-              >
-                Clientes
-              </button>
-            </div>
-
             <nav
               aria-label="Navegação principal"
-              className="hidden xl:flex items-center gap-6 pl-3"
+              className="hidden lg:flex items-center gap-7"
             >
               <a
-                href="#valor"
-                className="text-sm font-medium text-[#070B0A] hover:text-[#5A5A5A] transition-colors"
+                href="#plataforma"
+                className="text-sm font-medium text-[#52525B] hover:text-[#09090B] transition-colors"
               >
-                Produto
+                A plataforma
               </a>
               <a
-                href="#especialidades"
-                className="text-sm font-medium text-[#070B0A] hover:text-[#5A5A5A] transition-colors"
+                href="#galeria-viva"
+                className="text-sm font-medium text-[#52525B] hover:text-[#09090B] transition-colors"
               >
-                Especialidades
+                Galeria viva
               </a>
               <a
-                href="#fluxo"
-                className="text-sm font-medium text-[#070B0A] hover:text-[#5A5A5A] transition-colors"
+                href="#estilos"
+                className="text-sm font-medium text-[#52525B] hover:text-[#09090B] transition-colors"
               >
-                Fluxo Pix
+                Para quem é
               </a>
               <a
                 href="#planos"
-                className="text-sm font-medium text-[#070B0A] hover:text-[#5A5A5A] transition-colors"
+                className="text-sm font-medium text-[#52525B] hover:text-[#09090B] transition-colors"
               >
                 Planos
               </a>
               <a
                 href="#duvidas"
-                className="text-sm font-medium text-[#070B0A] hover:text-[#5A5A5A] transition-colors"
+                className="text-sm font-medium text-[#52525B] hover:text-[#09090B] transition-colors"
               >
-                Ajuda
+                Dúvidas
               </a>
             </nav>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden md:inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E5E5] bg-white px-3.5 text-sm font-medium text-[#070B0A]">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full bg-[#0EE06E]"
-              />
-              BR
-            </span>
-
             <Link
               href="/login"
-              className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5E5E5] bg-white px-4 text-sm font-medium text-[#070B0A] hover:border-[#070B0A] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E4E4E7] bg-white px-4 text-sm font-medium text-[#09090B] hover:border-[#09090B] transition-colors whitespace-nowrap"
             >
               Entrar
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 
-            <Link href="/cadastro" className="tl-btn-nav-cta">
-              Começar agora
+            <Link
+              href="/cadastro"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-[#09090B] px-5 text-sm font-medium text-white hover:bg-[#27272A] transition-colors whitespace-nowrap"
+            >
+              Criar conta
             </Link>
 
             <button
@@ -390,7 +578,7 @@ export function StudioEntry() {
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
-              className="inline-flex xl:hidden h-10 w-10 items-center justify-center rounded-full border border-[#E5E5E5] bg-white text-[#070B0A] cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[#E4E4E7] bg-white text-[#09090B] cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -401,59 +589,34 @@ export function StudioEntry() {
           </div>
         </div>
 
-        {/* Drawer Mobile Limpo */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-b border-[#E5E5E5] bg-white px-5 py-5 shadow-lg">
-            <div className="flex items-center gap-2 pb-4 sm:hidden">
-              <button
-                type="button"
-                onClick={() => handleAudienceSwitch("studios")}
-                className={`flex-1 rounded-full py-2 text-sm font-medium ${
-                  audience === "studios"
-                    ? "bg-[#DBE5DB] text-[#070B0A]"
-                    : "border border-[#E5E5E5] text-[#5A5A5A]"
-                }`}
-              >
-                Para Estúdios
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAudienceSwitch("clients")}
-                className={`flex-1 rounded-full py-2 text-sm font-medium ${
-                  audience === "clients"
-                    ? "bg-[#DBE5DB] text-[#070B0A]"
-                    : "border border-[#E5E5E5] text-[#5A5A5A]"
-                }`}
-              >
-                Para Clientes
-              </button>
-            </div>
+          <div className="lg:hidden border-b border-[#E4E4E7] bg-white px-5 py-5 shadow-lg">
             <nav
               aria-label="Menu móvel"
-              className="flex flex-col divide-y divide-[#E5E5E5]"
+              className="flex flex-col divide-y divide-[#E4E4E7]"
             >
               {[
-                { label: "Produto", href: "#valor" },
-                { label: "Especialidades", href: "#especialidades" },
-                { label: "Fluxo Pix", href: "#fluxo" },
+                { label: "A plataforma", href: "#plataforma" },
+                { label: "Galeria viva", href: "#galeria-viva" },
+                { label: "Para quem é", href: "#estilos" },
                 { label: "Planos", href: "#planos" },
-                { label: "Perguntas frequentes", href: "#duvidas" },
+                { label: "Dúvidas", href: "#duvidas" },
               ].map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-3 text-base font-medium text-[#070B0A]"
+                  className="py-3 text-base font-medium text-[#09090B]"
                 >
                   {item.label}
                 </a>
               ))}
             </nav>
-            <div className="mt-4 flex flex-col sm:hidden gap-2.5">
+            <div className="mt-4 sm:hidden">
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="tl-btn-outline w-full"
+                className="rl-btn-outline w-full"
               >
                 Entrar no estúdio
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -465,281 +628,108 @@ export function StudioEntry() {
 
       <main>
         {/* ===================================================================
-            SEÇÃO 1 — HERO CENTRALIZADO + SHOWCASE WIDESCREEN 16:9
+            SEÇÃO 1 — HERO EDITORIAL DIMENSIONAL COM PRINT REAL DO PAINEL
+            (Interatividade #1: Perspectiva 3D + planos fotográficos em parallax)
         =================================================================== */}
-        <section className="pt-14 pb-12 sm:pt-20 sm:pb-16 lg:pt-24">
-          <div className="tl-container">
-            <div className="mx-auto max-w-[900px] text-center space-y-6">
-              <h1 className="tl-h1">
-                {audience === "studios"
-                  ? "Impulsione seu estúdio com gestão e galerias via Pix"
-                  : "Aprove orçamentos, assine e escolha suas fotos sem atrito"}
+        <section className="pt-14 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 bg-white">
+          <div className="rl-container">
+            <div className="mx-auto max-w-[920px] text-center space-y-6">
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-1.5 text-sm font-medium text-[#52525B]">
+                <Camera className="h-4 w-4 text-[#09090B]" aria-hidden="true" />
+                Gestão e galerias feitas para estúdios de fotografia
+              </p>
+
+              <h1 className="rl-h1">
+                Seu estúdio organizado, do primeiro{" "}
+                <span className="rl-serif-italic">orçamento</span> à entrega das
+                fotos.
               </h1>
 
-              <p className="mx-auto max-w-[760px] text-lg sm:text-xl leading-relaxed text-[#5A5A5A]">
-                {audience === "studios"
-                  ? "Envie propostas interativas, colete assinaturas digitais SHA-256 e venda fotos extras com liberação automática no Cloudflare R2 — a 0% de comissão."
-                  : "Uma experiência limpa no celular para escolher pacotes, assinar o contrato do ensaio, selecionar suas fotos favoritas e baixar tudo em alta resolução."}
+              <p className="mx-auto max-w-[660px] text-lg sm:text-xl leading-relaxed text-[#52525B]">
+                Reúna agenda, propostas interativas, contratos, seleção de fotos e
+                financeiro em um espaço calmo e bonito para você e para o seu
+                cliente.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3.5">
-                <Link href="/cadastro" className="tl-btn-primary">
-                  <span>
-                    {audience === "studios"
-                      ? "Criar meu estúdio"
-                      : "Conhecer a plataforma"}
-                  </span>
+                <Link href="/cadastro" className="rl-btn-primary">
+                  <span>Começar no meu estúdio</span>
                   <SlidingArrow />
                 </Link>
-                <Link href="/login" className="tl-btn-outline">
-                  <span>Acessar painel</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                <a href="#plataforma" className="rl-btn-outline">
+                  <span>Ver a plataforma por dentro</span>
+                </a>
               </div>
             </div>
 
-            {/* Container Widescreen Arredondado (Espelho do bloco Wistia 16:9 da Trustly) */}
-            <div
-              ref={heroMediaRef}
-              className="mt-12 sm:mt-16 relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E5E5E5] bg-[#070B0A] shadow-[0_24px_60px_rgba(7,11,10,0.12)]"
-            >
-              {/* Fotografia real de fundo com atmosfera escura */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/studio-auth.jpg"
-                alt="Câmera fotográfica e mesa de edição de estúdio"
-                width={1600}
-                height={1000}
-                className="absolute inset-0 h-full w-full object-cover opacity-35"
-              />
+            {/* Palco Dimensional com o Print Real do Dashboard + Fotos Flutuantes */}
+            <div className="rl-hero-stage relative mt-12 sm:mt-16">
+              {/* Plano fotográfico flutuante esquerdo (somente telas largas 2xl) */}
               <div
+                ref={heroLeftFloatRef}
                 aria-hidden="true"
-                className="absolute inset-0 bg-[#070B0A]/65"
-              />
+                className="hidden 2xl:block absolute -left-14 top-16 z-20 w-40 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_24px_48px_rgba(9,9,11,0.18)]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/landing/wedding-editorial.jpg"
+                  alt=""
+                  width={360}
+                  height={440}
+                  className="aspect-[4/5] w-full object-cover"
+                />
+                <div className="px-3 py-2 text-sm font-medium text-[#09090B]">
+                  Casamento · 118 fotos
+                </div>
+              </div>
 
-              <div className="relative z-10 p-5 sm:p-8 lg:p-12">
-                {/* Seletor superior de etapa interativa */}
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between pb-6 border-b border-white/15">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0EE06E] text-[#070B0A]">
-                      <Camera className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-medium text-white">
-                        Jornada integrada em tempo real
-                      </p>
-                      <p className="text-sm text-[#CAC6C3]">
-                        Clique nas etapas para inspecionar o fluxo do sistema
-                      </p>
-                    </div>
-                  </div>
+              {/* Plano fotográfico flutuante direito (somente telas largas 2xl) */}
+              <div
+                ref={heroRightFloatRef}
+                aria-hidden="true"
+                className="hidden 2xl:block absolute -right-14 bottom-10 z-20 w-40 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-[0_24px_48px_rgba(9,9,11,0.18)]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/landing/maternity-family.jpg"
+                  alt=""
+                  width={360}
+                  height={440}
+                  className="aspect-[4/5] w-full object-cover"
+                />
+                <div className="px-3 py-2 text-sm font-medium text-[#09090B]">
+                  Gestante · +9 extras
+                </div>
+              </div>
 
-                  <div
-                    role="tablist"
-                    aria-label="Etapas do sistema"
-                    className="flex flex-wrap gap-2"
-                  >
-                    {(
-                      [
-                        {
-                          id: "proposal",
-                          label: "1. Proposta & Contrato",
-                        },
-                        {
-                          id: "gallery",
-                          label: "2. Seleção de Galeria",
-                        },
-                        {
-                          id: "pix",
-                          label: "3. Pix & Download R2",
-                        },
-                      ] as const
-                    ).map((tab) => {
-                      const active = stage === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setStage(tab.id)}
-                          className={`min-h-10 rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                            active
-                              ? "bg-[#0EE06E] text-[#070B0A]"
-                              : "bg-white/10 text-white hover:bg-white/20"
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
+              {/* Janela do Sistema Real */}
+              <div
+                ref={heroFrameRef}
+                className="rl-browser-frame mx-auto max-w-[1100px] overflow-hidden rounded-[22px] border border-[#E4E4E7] bg-[#FAFAFA]"
+              >
+                <div className="flex items-center justify-between border-b border-[#E4E4E7] bg-white px-4 py-3">
+                  <div className="flex items-center gap-2" aria-hidden="true">
+                    <span className="h-3 w-3 rounded-full bg-[#E4E4E7]" />
+                    <span className="h-3 w-3 rounded-full bg-[#E4E4E7]" />
+                    <span className="h-3 w-3 rounded-full bg-[#E4E4E7]" />
                   </div>
+                  <span className="rounded-full bg-[#F4F4F5] px-4 py-1 text-sm text-[#52525B]">
+                    Painel do Estúdio · Visão Geral
+                  </span>
+                  <span className="hidden sm:inline text-sm font-medium text-[#09090B]">
+                    Rev
+                  </span>
                 </div>
 
-                {/* Painel vivo da etapa selecionada */}
-                <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-                  <div className="lg:col-span-7 rounded-[20px] bg-white p-5 sm:p-7 text-[#070B0A] flex flex-col justify-between gap-6">
-                    {stage === "proposal" && (
-                      <>
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DBE5DB] px-3 py-1 text-sm font-medium text-[#070B0A]">
-                              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-                              Proposta #2048 · Ensaio Gestante Ouro
-                            </span>
-                            <span className="text-sm font-medium text-[#5A5A5A]">
-                              Entrada configurada: 30% no ato
-                            </span>
-                          </div>
-                          <h2 className="text-xl sm:text-2xl font-medium tracking-tight">
-                            Pacote 20 fotos tratadas + Álbum Linho 25×25
-                          </h2>
-                          <p className="text-sm sm:text-base text-[#5A5A5A]">
-                            O cliente marca adicionais opcionais, revisa o contrato
-                            preenchido automaticamente e assina na mesma tela.
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="rounded-2xl border border-[#E5E5E5] p-4">
-                            <p className="text-sm text-[#5A5A5A]">Valor total aprovado</p>
-                            <p className="mt-1 text-2xl font-semibold">R$ 1.850,00</p>
-                            <p className="mt-1 text-sm text-[#09B858] font-medium">
-                              Sinal Pix agora: R$ 555,00
-                            </p>
-                          </div>
-                          <div className="rounded-2xl bg-[#F5F5F5] p-4">
-                            <p className="text-sm text-[#5A5A5A]">Assinatura SHA-256</p>
-                            <p className="mt-1 text-base font-semibold">
-                              Certificado PDF gerado
-                            </p>
-                            <p className="mt-1 text-sm text-[#5A5A5A]">
-                              IP + Data UTC + Reserva de agenda
-                            </p>
-                          </div>
-                        </div>
-                      </>
-                    )}
-
-                    {stage === "gallery" && (
-                      <>
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DBE5DB] px-3 py-1 text-sm font-medium text-[#070B0A]">
-                              <Images className="h-4 w-4" aria-hidden="true" />
-                              Galeria protegida por PIN · 28 selecionadas
-                            </span>
-                            <span className="text-sm font-medium text-[#09B858]">
-                              Faixa de desconto ativada
-                            </span>
-                          </div>
-                          <h2 className="text-xl sm:text-2xl font-medium tracking-tight">
-                            20 fotos inclusas no pacote + 8 fotos extras escolhidas
-                          </h2>
-                          <p className="text-sm sm:text-base text-[#5A5A5A]">
-                            Barra inteligente avisa ao cliente quantas fotos faltam
-                            para reduzir o valor unitário, elevando seu ticket médio.
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl bg-[#F5F5F5] p-4 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                            <span className="font-medium text-[#070B0A]">
-                              Códigos prontos para o Lightroom:
-                            </span>
-                            <span className="rounded-full bg-white px-3 py-1 font-medium border border-[#E5E5E5]">
-                              Copiar 28 códigos
-                            </span>
-                          </div>
-                          <p className="font-mono text-sm text-[#5A5A5A] truncate">
-                            IMG_0412, IMG_0419, IMG_0448, IMG_0452, IMG_0489, IMG_0503...
-                          </p>
-                        </div>
-                      </>
-                    )}
-
-                    {stage === "pix" && (
-                      <>
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0EE06E] px-3 py-1 text-sm font-medium text-[#070B0A]">
-                              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                              Webhook Mercado Pago confirmado em 3s
-                            </span>
-                            <span className="text-sm font-medium text-[#5A5A5A]">
-                              0% de taxa da plataforma
-                            </span>
-                          </div>
-                          <h2 className="text-xl sm:text-2xl font-medium tracking-tight">
-                            Download em alta resolução liberado automaticamente
-                          </h2>
-                          <p className="text-sm sm:text-base text-[#5A5A5A]">
-                            URLs pré-assinadas geradas sob demanda no Cloudflare R2
-                            e aviso enviado direto no WhatsApp do cliente.
-                          </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="rounded-2xl border border-[#E5E5E5] p-4">
-                            <p className="text-sm text-[#5A5A5A]">Upsell de fotos extras</p>
-                            <p className="mt-1 text-2xl font-semibold">+ R$ 160,00</p>
-                            <p className="mt-1 text-sm text-[#09B858] font-medium">
-                              100% líquido na sua conta
-                            </p>
-                          </div>
-                          <div className="rounded-2xl bg-[#DBE5DB] p-4">
-                            <p className="text-sm text-[#070B0A]">Arquivo ZIP + Fotos</p>
-                            <p className="mt-1 text-base font-semibold text-[#070B0A]">
-                              Sem marca d&apos;água
-                            </p>
-                            <p className="mt-1 text-sm text-[#070B0A]/80">
-                              Worker BullMQ dedicado
-                            </p>
-                          </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  {/* Coluna lateral escura de status em tempo real */}
-                  <div className="lg:col-span-5 rounded-[20px] bg-[#1A1A1A] border border-white/10 p-5 sm:p-7 text-white flex flex-col justify-between gap-5">
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-[#0EE06E]">
-                        Automação de ponta a ponta
-                      </p>
-                      <h3 className="text-xl font-medium leading-snug">
-                        Enquanto você fotografa, o sistema cobra, lembra e entrega.
-                      </h3>
-                    </div>
-
-                    <ul className="space-y-3">
-                      {[
-                        "Aviso no WhatsApp quando a proposta está perto de vencer",
-                        "Marca d'água aplicada automaticamente nas provas WebP",
-                        "Bloqueio opcional de download se houver parcela pendente",
-                      ].map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 text-sm text-[#CAC6C3]">
-                          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0EE06E]/20 text-[#0EE06E]">
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          </span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-3">
-                      <span className="text-sm text-[#CAC6C3]">
-                        Pronto para produção
-                      </span>
-                      <Link
-                        href="/cadastro"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0EE06E] hover:underline"
-                      >
-                        Testar no meu estúdio
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F4F4F5]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/platform/screen-dashboard.png"
+                    alt="Visão Geral real do painel do estúdio na plataforma Rev"
+                    width={1360}
+                    height={840}
+                    className="h-full w-full object-cover object-top"
+                  />
                 </div>
               </div>
             </div>
@@ -747,34 +737,34 @@ export function StudioEntry() {
         </section>
 
         {/* ===================================================================
-            SEÇÃO 2 — MARQUEE CONTÍNUO DE INFRAESTRUTURA E INTEGRAÇÕES
+            FAIXA CONTÍNUA DE ROTINAS DO ESTÚDIO (MARQUEE MONOCROMÁTICO)
         =================================================================== */}
         <section
-          aria-label="Tecnologias e recursos integrados"
-          className="py-10 sm:py-12 border-b border-[#E5E5E5]"
+          aria-label="Módulos do estúdio"
+          className="border-y border-[#E4E4E7] bg-[#FAFAFA] py-6"
         >
-          <div className="tl-container">
-            <div className="tl-marquee-viewport">
-              <div className="tl-marquee-track">
-                {[0, 1].map((copyIdx) => (
+          <div className="rl-container">
+            <div className="rl-marquee-mask">
+              <div className="rl-marquee-track">
+                {[0, 1].map((copy) => (
                   <div
-                    key={copyIdx}
-                    aria-hidden={copyIdx === 1 ? "true" : undefined}
-                    className="flex items-center gap-10 pr-10"
+                    key={copy}
+                    aria-hidden={copy === 1 ? "true" : undefined}
+                    className="flex items-center gap-8 pr-8"
                   >
-                    {MARQUEE_ITEMS.map((item) => {
+                    {STUDIO_PILLARS_MARQUEE.map((item) => {
                       const Icon = item.icon;
                       return (
-                        <div
-                          key={`${copyIdx}-${item.label}`}
-                          className="inline-flex items-center gap-3 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] px-5 py-2.5 text-base font-medium text-[#070B0A] whitespace-nowrap"
+                        <span
+                          key={`${copy}-${item.label}`}
+                          className="inline-flex items-center gap-2.5 text-base font-medium text-[#18181B] whitespace-nowrap"
                         >
                           <Icon
-                            className="h-4 w-4 text-[#070B0A]"
+                            className="h-4 w-4 text-[#71717A]"
                             aria-hidden="true"
                           />
-                          <span>{item.label}</span>
-                        </div>
+                          {item.label}
+                        </span>
                       );
                     })}
                   </div>
@@ -785,334 +775,308 @@ export function StudioEntry() {
         </section>
 
         {/* ===================================================================
-            SEÇÃO 3 — PROPOSTA DE VALOR EM 3 CARDS (Foto | Sálvia | Preto)
+            SEÇÃO 2 — MANIFESTO PALAVRA POR PALAVRA AO SCROLL
+            (Interatividade #2: Revelação tipográfica progressiva no scroll)
         =================================================================== */}
-        <section id="valor" className="py-20 sm:py-24 lg:py-28">
-          <div className="tl-container space-y-12" data-tl-reveal>
-            <div className="max-w-[780px] space-y-4">
-              <h2 className="tl-h2">
-                A plataforma de crescimento para estúdios fotográficos
+        <section
+          ref={manifestoRef}
+          className="bg-[#FAFAFA] py-20 sm:py-28 lg:py-32"
+        >
+          <div className="rl-container">
+            <p className="mx-auto max-w-[960px] text-center text-3xl sm:text-4xl lg:text-[46px] font-medium leading-[1.2] tracking-[-0.024em]">
+              {MANIFESTO_WORDS.map((word, idx) => (
+                <span
+                  key={`${word}-${idx}`}
+                  className="rl-manifesto-word inline-block mr-[0.28em]"
+                >
+                  {word}
+                </span>
+              ))}
+            </p>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            SEÇÃO 3 — TOUR INTERATIVO COM AS TELAS REAIS DA PLATAFORMA
+            (Interatividade #3: Sticky Screen Switcher por scroll e clique)
+        =================================================================== */}
+        <section
+          id="plataforma"
+          className="border-t border-[#E4E4E7] bg-white py-20 sm:py-28"
+        >
+          <div className="rl-container space-y-14">
+            <div className="max-w-[700px] space-y-4">
+              <p className="text-sm font-medium uppercase tracking-widest text-[#71717A]">
+                A plataforma por dentro
+              </p>
+              <h2 className="rl-h2">
+                Cada parte da sua rotina, com a tela certa na{" "}
+                <span className="rl-serif-italic">hora certa</span>.
               </h2>
-              <p className="text-lg text-[#5A5A5A]">
-                Substitua links improvisados de pastas, contratos manuais em PDF e
-                cobranças soltas no WhatsApp por um motor comercial único.
+              <p className="text-lg text-[#52525B] leading-relaxed">
+                Role pelos passos abaixo ou clique em qualquer módulo para ver
+                como o painel funciona no dia a dia de um estúdio real.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {/* Card 1: Foto full-bleed + overlay escuro + avatares */}
-              <article className="relative min-h-[420px] overflow-hidden rounded-[24px] p-7 sm:p-8 flex flex-col justify-between text-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/landing/wedding-editorial.jpg"
-                  alt="Fotografia editorial de casamento ao pôr do sol"
-                  width={1024}
-                  height={1024}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#070B0A]/90 via-[#070B0A]/45 to-[#070B0A]/30"
-                />
+            {/* Navegação rápida em pílulas (útil no mobile e desktop) */}
+            <div
+              role="tablist"
+              aria-label="Telas da plataforma"
+              className="flex flex-wrap gap-2"
+            >
+              {PLATFORM_CHAPTERS.map((chapter) => {
+                const active = chapter.id === activeChapter;
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveChapter(chapter.id)}
+                    className={`min-h-11 rounded-full px-5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[#09090B] text-white"
+                        : "border border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#09090B] hover:text-[#09090B]"
+                    }`}
+                  >
+                    {chapter.step} · {chapter.title}
+                  </button>
+                );
+              })}
+            </div>
 
-                <div className="relative z-10 flex items-center -space-x-2">
-                  {["CM", "RA", "LF"].map((initials, idx) => (
-                    <span
-                      key={initials}
-                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-white text-sm font-semibold ${
-                        idx === 2
-                          ? "bg-[#0EE06E] text-[#070B0A]"
-                          : "bg-[#070B0A] text-white"
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+              {/* Coluna Esquerda: Capítulos que ativam a tela fixa ao rolar */}
+              <div ref={chaptersWrapRef} className="lg:col-span-5 space-y-5">
+                {PLATFORM_CHAPTERS.map((chapter) => {
+                  const active = chapter.id === activeChapter;
+                  return (
+                    <button
+                      key={chapter.id}
+                      type="button"
+                      data-chapter-id={chapter.id}
+                      onClick={() => setActiveChapter(chapter.id)}
+                      className={`w-full text-left rounded-[22px] border p-6 sm:p-7 transition-all duration-300 cursor-pointer ${
+                        active
+                          ? "border-[#09090B] bg-[#FAFAFA] shadow-[0_14px_34px_-16px_rgba(9,9,11,0.16)]"
+                          : "border-[#E4E4E7] bg-white hover:border-[#A1A1AA]"
                       }`}
                     >
-                      {initials}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="relative z-10 space-y-2.5">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-[#0EE06E]">
-                    100% do valor é seu
-                  </p>
-                  <h3 className="text-2xl sm:text-[26px] font-medium leading-snug">
-                    0% de comissão sobre contratos e fotos extras
-                  </h3>
-                  <p className="text-base text-white/85 leading-relaxed">
-                    Receba direto na sua conta Mercado Pago ou Asaas sem dividir
-                    sua margem a cada foto vendida.
-                  </p>
-                </div>
-              </article>
-
-              {/* Card 2: Verde-sálvia sólido (#DBE5DB) + círculo verde neon */}
-              <article className="min-h-[420px] rounded-[24px] bg-[#DBE5DB] p-7 sm:p-8 flex flex-col justify-between text-[#070B0A]">
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#0EE06E] text-[#070B0A]">
-                  <Clock className="h-6 w-6" aria-hidden="true" />
-                </div>
-
-                <div className="space-y-2.5">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-[#070B0A]/75">
-                    Automação via Webhook
-                  </p>
-                  <h3 className="text-2xl sm:text-[26px] font-medium leading-snug">
-                    Liberação de download em poucos segundos
-                  </h3>
-                  <p className="text-base text-[#070B0A]/80 leading-relaxed">
-                    No Modo B, o cliente paga o excedente via Pix e baixa as fotos
-                    em alta resolução sem esperar ação manual.
-                  </p>
-                </div>
-              </article>
-
-              {/* Card 3: Preto profundo (#070B0A) + gráfico de barras verde neon */}
-              <article className="min-h-[420px] rounded-[24px] bg-[#070B0A] p-7 sm:p-8 flex flex-col justify-between text-white">
-                <div className="flex items-end justify-between gap-4">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#0EE06E] text-[#070B0A] text-base font-bold">
-                    R$
-                  </span>
-                  <div
-                    aria-hidden="true"
-                    className="flex items-end gap-2 h-16 pr-2"
-                  >
-                    <span className="w-3 h-6 rounded-t-md bg-white/20" />
-                    <span className="w-3 h-9 rounded-t-md bg-white/35" />
-                    <span className="w-3 h-12 rounded-t-md bg-[#0EE06E]/75" />
-                    <span className="w-3 h-16 rounded-t-md bg-[#0EE06E]" />
-                  </div>
-                </div>
-
-                <div className="space-y-2.5">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-[#0EE06E]">
-                    Upsell inteligente na galeria
-                  </p>
-                  <h3 className="text-2xl sm:text-[26px] font-medium leading-snug">
-                    Desconto progressivo por quantidade de extras
-                  </h3>
-                  <p className="text-base text-[#CAC6C3] leading-relaxed">
-                    Incentive o cliente a levar mais fotos com faixas automáticas
-                    calculadas ao vivo na barra de seleção.
-                  </p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================================
-            SEÇÃO 4 — ROTINA DO ESTÚDIO (CARROSSEL) + 4 ESTATÍSTICAS (#F5F5F5)
-        =================================================================== */}
-        <section className="bg-[#F5F5F5] py-20 sm:py-24">
-          <div
-            className="tl-container grid grid-cols-1 gap-12 lg:grid-cols-12 items-start"
-            data-tl-reveal
-          >
-            {/* Coluna Esquerda: Carrossel */}
-            <div className="lg:col-span-6 space-y-8">
-              <h2 className="tl-h3 text-[#070B0A]">
-                Os fotógrafos ganham tempo em cada etapa
-              </h2>
-
-              <div className="rounded-[24px] bg-white p-7 sm:p-9 border border-[#E5E5E5] space-y-6">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[#DBE5DB] px-3.5 py-1 text-sm font-medium text-[#070B0A]">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  {currentSlide.metricBadge}
-                </span>
-
-                <blockquote className="text-xl sm:text-2xl font-medium leading-snug text-[#070B0A]">
-                  &ldquo;{currentSlide.quote}&rdquo;
-                </blockquote>
-
-                <div className="pt-2 border-t border-[#E5E5E5]">
-                  <p className="text-base font-semibold text-[#070B0A]">
-                    {currentSlide.author}
-                  </p>
-                  <p className="text-sm text-[#5A5A5A]">{currentSlide.role}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveSlide(
-                        (prev) =>
-                          (prev - 1 + WORKFLOW_SLIDES.length) %
-                          WORKFLOW_SLIDES.length
-                      )
-                    }
-                    aria-label="Cenário anterior"
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#CFCFCF] bg-white text-[#070B0A] hover:border-[#070B0A] transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveSlide(
-                        (prev) => (prev + 1) % WORKFLOW_SLIDES.length
-                      )
-                    }
-                    aria-label="Próximo cenário"
-                    className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#CFCFCF] bg-white text-[#070B0A] hover:border-[#070B0A] transition-colors cursor-pointer"
-                  >
-                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2" aria-hidden="true">
-                  {WORKFLOW_SLIDES.map((_, idx) => (
-                    <span
-                      key={idx}
-                      className={`h-2.5 rounded-full transition-all ${
-                        idx === activeSlide
-                          ? "w-7 bg-[#0EE06E]"
-                          : "w-2.5 bg-[#CFCFCF]"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Coluna Direita: 4 Estatísticas Grandes separadas por linha */}
-            <div className="lg:col-span-6 divide-y divide-[#DCDCDC] border-t border-b border-[#DCDCDC]">
-              {STATS_ITEMS.map((stat) => (
-                <div
-                  key={stat.value}
-                  className="py-6 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline"
-                >
-                  <p className="sm:col-span-5 text-3xl sm:text-4xl font-medium tracking-tight text-[#070B0A]">
-                    {stat.value}
-                  </p>
-                  <p className="sm:col-span-7 text-base text-[#5A5A5A] leading-relaxed">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================================
-            SEÇÃO 5 — PRODUTO & MOCKUP DE CHECKOUT MOBILE PIX (#FFFFFF)
-        =================================================================== */}
-        <section id="fluxo" className="py-20 sm:py-24 lg:py-28">
-          <div
-            className="tl-container grid grid-cols-1 gap-12 lg:grid-cols-12 items-center"
-            data-tl-reveal
-          >
-            {/* Esquerda: 2 blocos empilhados com botões pílula outline */}
-            <div className="lg:col-span-6 space-y-12">
-              <div className="space-y-4">
-                <h2 className="tl-h3 text-[#070B0A]">
-                  Melhor do que cobrar manualmente em todos os sentidos
-                </h2>
-                <p className="text-base sm:text-lg text-[#5A5A5A] leading-relaxed">
-                  Esqueça comprovantes soltos no WhatsApp. Seu cliente aprova o
-                  orçamento, assina digitalmente e paga o sinal com confirmação
-                  automática de reserva na sua agenda.
-                </p>
-                <div className="pt-1">
-                  <Link href="/cadastro" className="tl-btn-outline">
-                    <span>Criar propostas interativas</span>
-                    <SlidingArrow />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="border-t border-[#E5E5E5] pt-10 space-y-4">
-                <h3 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#070B0A]">
-                  Galerias inteligentes, vendas extras no piloto automático
-                </h3>
-                <p className="text-base sm:text-lg text-[#5A5A5A] leading-relaxed">
-                  Quando o cliente seleciona fotos além do pacote contratado, o
-                  checkout Pix abre na própria galeria com QR Code instantâneo e
-                  cálculo exato das faixas de desconto.
-                </p>
-                <div className="pt-1">
-                  <Link href="/cadastro" className="tl-btn-outline">
-                    <span>Explorar galerias Modo A e B</span>
-                    <SlidingArrow />
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Direita: Mockup Mobile de Checkout de Fotos Extras */}
-            <div className="lg:col-span-6 flex justify-center">
-              <div className="w-full max-w-[440px] rounded-[36px] border-[8px] border-[#070B0A] bg-[#F5F5F5] p-5 sm:p-6 shadow-[0_24px_60px_rgba(7,11,10,0.14)] space-y-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#070B0A]">
-                    Galeria · Ensaio Família
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#DBE5DB] px-3 py-1 text-sm font-medium text-[#070B0A]">
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                    HTTPS
-                  </span>
-                </div>
-
-                <div className="rounded-2xl bg-white p-4 border border-[#E5E5E5] flex items-center gap-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/landing/maternity-family.jpg"
-                    alt="Prévia do ensaio selecionado"
-                    width={160}
-                    height={160}
-                    className="h-16 w-16 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-base font-semibold text-[#070B0A] truncate">
-                      +8 Fotos Extras Selecionadas
-                    </p>
-                    <p className="text-sm text-[#5A5A5A]">
-                      Faixa aplicada: R$ 20,00 / foto
-                    </p>
-                  </div>
-                  <p className="text-lg font-semibold text-[#070B0A] whitespace-nowrap">
-                    R$ 160
-                  </p>
-                </div>
-
-                <div className="space-y-2.5">
-                  <p className="text-sm font-medium text-[#5A5A5A]">
-                    Forma de pagamento
-                  </p>
-
-                  {/* Opção Pix Selecionada (estilo Pay by Bank da Trustly) */}
-                  <div className="rounded-2xl border-2 border-[#070B0A] bg-white p-4 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#0EE06E] text-[#070B0A]">
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
+                            active
+                              ? "bg-[#09090B] text-white"
+                              : "bg-[#F4F4F5] text-[#52525B]"
+                          }`}
+                        >
+                          {chapter.step}
                         </span>
-                        <span className="text-base font-semibold text-[#070B0A]">
-                          Pix Instantâneo
+                        <span className="text-sm font-medium text-[#71717A]">
+                          {active ? "Em exibição" : "Ver tela"}
                         </span>
                       </div>
-                      <span className="rounded-full bg-[#DBE5DB] px-2.5 py-0.5 text-sm font-medium text-[#070B0A]">
-                        Liberação imediata
-                      </span>
+
+                      <h3 className="mt-4 text-xl sm:text-2xl font-medium text-[#09090B]">
+                        {chapter.title}
+                      </h3>
+                      <p className="mt-2 text-base text-[#52525B] leading-relaxed">
+                        {chapter.description}
+                      </p>
+
+                      <ul className="mt-4 space-y-2 border-t border-[#E4E4E7] pt-4">
+                        {chapter.points.map((pt) => (
+                          <li
+                            key={pt}
+                            className="flex items-start gap-2 text-sm text-[#18181B]"
+                          >
+                            <Check
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#09090B]"
+                              aria-hidden="true"
+                            />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Coluna Direita Fixa: Print Real em Crossfade */}
+              <div className="lg:col-span-7 lg:sticky lg:top-24">
+                <div className="overflow-hidden rounded-[24px] border border-[#E4E4E7] bg-[#F4F4F5] shadow-[0_24px_60px_-20px_rgba(9,9,11,0.18)]">
+                  <div className="flex items-center justify-between border-b border-[#E4E4E7] bg-white px-5 py-3.5">
+                    <div className="flex items-center gap-2" aria-hidden="true">
+                      <span className="h-3 w-3 rounded-full bg-[#E4E4E7]" />
+                      <span className="h-3 w-3 rounded-full bg-[#E4E4E7]" />
+                      <span className="h-3 w-3 rounded-full bg-[#E4E4E7]" />
                     </div>
-                    <p className="pl-7 text-sm text-[#5A5A5A]">
-                      Confirmação automática via webhook em segundos.
-                    </p>
+                    <span className="text-sm font-medium text-[#52525B]">
+                      {currentChapter.title}
+                    </span>
+                    <span className="text-sm font-semibold text-[#09090B]">
+                      {currentChapter.step} / 04
+                    </span>
                   </div>
 
-                  {/* Opção secundária */}
-                  <div className="rounded-2xl border border-[#E5E5E5] bg-white/80 p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-block h-5 w-5 rounded-full border border-[#CFCFCF]" />
-                      <span className="text-base font-medium text-[#5A5A5A]">
-                        Cartão de crédito
-                      </span>
-                    </div>
-                    <span className="text-sm text-[#5A5A5A]">Até 12x</span>
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#FAFAFA]">
+                    {PLATFORM_CHAPTERS.map((chapter) => {
+                      const isCurrent = chapter.id === activeChapter;
+                      return (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          key={chapter.id}
+                          src={chapter.screen}
+                          alt={chapter.screenAlt}
+                          width={1360}
+                          height={840}
+                          className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-500 ${
+                            isCurrent
+                              ? "opacity-100 scale-100"
+                              : "opacity-0 scale-[1.02] pointer-events-none"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <div className="border-t border-[#E4E4E7] bg-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-medium text-[#18181B]">
+                      {currentChapter.subtitle}
+                    </p>
+                    <Link
+                      href="/cadastro"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#09090B] hover:underline"
+                    >
+                      Testar esta tela
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                <Link href="/cadastro" className="tl-btn-primary w-full">
-                  <span>Pagar R$ 160,00 e liberar fotos</span>
+        {/* ===================================================================
+            SEÇÃO 4 — GALERIA VIVA (DARKROOM #09090B)
+            (Interatividade #4: Simulador real clicável de seleção de fotos)
+        =================================================================== */}
+        <section
+          id="galeria-viva"
+          className="bg-[#09090B] py-20 sm:py-28 text-white"
+        >
+          <div className="rl-container space-y-12">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-[680px] space-y-4">
+                <p className="text-sm font-medium uppercase tracking-widest text-[#A1A1AA]">
+                  Experiência do seu cliente
+                </p>
+                <h2 className="rl-h2 text-white">
+                  Clique nas fotos abaixo e sinta como seu cliente{" "}
+                  <span className="rl-serif-italic">escolhe o ensaio</span>.
+                </h2>
+                <p className="text-lg text-[#A1A1AA] leading-relaxed">
+                  Experimente marcar mais de 3 fotos para ver a contagem de fotos
+                  extras reagir na hora, exatamente como acontece na galeria do
+                  Rev.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#27272D] bg-[#141417] px-5 py-3.5 text-sm text-[#D4D4D8]">
+                Pacote de exemplo: <strong className="text-white">3 fotos inclusas</strong> · Foto extra: <strong className="text-white">R$ 25</strong>
+              </div>
+            </div>
+
+            {/* Grade clicável de fotos */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {SIMULATOR_PHOTOS.map((photo) => {
+                const isSelected = selectedPhotos.includes(photo.id);
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => toggleSimulatorPhoto(photo.id)}
+                    aria-pressed={isSelected}
+                    className={`group relative overflow-hidden rounded-[20px] border text-left transition-all duration-200 cursor-pointer ${
+                      isSelected
+                        ? "border-white ring-2 ring-white/80"
+                        : "border-[#27272D] hover:border-[#71717A]"
+                    }`}
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#141417]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo.image}
+                        alt={photo.alt}
+                        width={800}
+                        height={600}
+                        className={`h-full w-full object-cover transition-transform duration-500 ${
+                          isSelected
+                            ? "scale-[1.03]"
+                            : "group-hover:scale-[1.04]"
+                        }`}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25"
+                      />
+
+                      <span
+                        className={`absolute top-3.5 right-3.5 inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                          isSelected
+                            ? "bg-white text-[#09090B]"
+                            : "bg-black/55 text-white border border-white/25"
+                        }`}
+                      >
+                        <Heart
+                          className={`h-5 w-5 ${isSelected ? "fill-current" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+
+                      <div className="absolute inset-x-4 bottom-3.5 flex items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-white">
+                          {photo.title}
+                        </span>
+                        <span className="rounded-full bg-black/65 px-2.5 py-0.5 text-sm text-[#D4D4D8]">
+                          {isSelected ? "Selecionada" : "Escolher"}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Barra de seleção ao vivo (idêntica à galeria real do sistema) */}
+            <div className="rounded-[22px] border border-[#27272D] bg-[#141417] p-5 sm:p-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-base sm:text-lg font-medium text-white">
+                  {selectedPhotos.length} de {includedCount} fotos do pacote
+                  selecionadas
+                </p>
+                <p className="text-sm sm:text-base text-[#A1A1AA]">
+                  {extraCount > 0
+                    ? `Você incluiu ${extraCount} ${
+                        extraCount === 1 ? "foto extra" : "fotos extras"
+                      } (adicional de R$ ${extraTotal},00).`
+                    : "Toque em mais fotos acima para ver o cálculo de fotos extras aparecer automaticamente."}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhotos(["DSC_0412", "DSC_0438", "DSC_0461"])}
+                  className="inline-flex min-h-11 items-center rounded-full border border-[#3F3F46] px-4 py-2 text-sm font-medium text-[#D4D4D8] hover:border-white hover:text-white transition-colors cursor-pointer"
+                >
+                  Reiniciar exemplo
+                </button>
+                <Link href="/cadastro" className="rl-btn-light">
+                  <span>Criar minha primeira galeria</span>
                   <SlidingArrow />
                 </Link>
               </div>
@@ -1121,26 +1085,36 @@ export function StudioEntry() {
         </section>
 
         {/* ===================================================================
-            SEÇÃO 6 — ESPECIALIDADES FOTOGRÁFICAS (4 COLUNAS COM '+' EXPANSÍVEL)
+            SEÇÃO 5 — ESTILOS DE FOTOGRAFIA COM PARALLAX OPOSTO
+            (Interatividade #5: Colunas com movimento vertical em velocidades opostas)
         =================================================================== */}
-        <section id="especialidades" className="py-20 sm:py-24">
-          <div className="tl-container space-y-12" data-tl-reveal>
-            <div className="max-w-[640px] space-y-3">
-              <h2 className="tl-h2">Temos seu estúdio coberto em cada nicho</h2>
-              <p className="text-lg text-[#5A5A5A]">
-                Do ensaio intimista em luz natural aos grandes eventos com
-                centenas de convidados.
+        <section id="estilos" ref={nichesRef} className="bg-white py-20 sm:py-28">
+          <div className="rl-container space-y-14">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-[660px] space-y-4">
+                <p className="text-sm font-medium uppercase tracking-widest text-[#71717A]">
+                  Para cada jeito de fotografar
+                </p>
+                <h2 className="rl-h2">
+                  Feito para acompanhar o ritmo do{" "}
+                  <span className="rl-serif-italic">seu trabalho</span>.
+                </h2>
+              </div>
+              <p className="max-w-[420px] text-base text-[#52525B] leading-relaxed">
+                Seja um ensaio intimista de uma hora ou um casamento de dia
+                inteiro, a organização continua leve e previsível.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {SPECIALTIES.map((item) => (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 items-start">
+              {NICHES.map((item) => (
                 <Link
                   key={item.title}
-                  href={item.href}
-                  className="tl-specialty-card group flex flex-col gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#070B0A] rounded-[20px]"
+                  href="/cadastro"
+                  data-niche-parallax={item.parallax}
+                  className={`rl-niche-card group flex flex-col gap-4 rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B] ${item.offsetClass}`}
                 >
-                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#F5F5F5]">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#F4F4F5]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -1150,21 +1124,18 @@ export function StudioEntry() {
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute bottom-3.5 right-3.5">
-                      <span className="tl-expand-pill">
-                        <span className="tl-expand-pill-label">
-                          Explorar fluxo
-                        </span>
+                      <span className="rl-niche-pill">
+                        <span className="rl-niche-pill-text">Usar no estúdio</span>
                         <Plus className="h-5 w-5 shrink-0" aria-hidden="true" />
                       </span>
                     </div>
                   </div>
-
-                  <div className="space-y-1.5 pr-2">
-                    <h3 className="text-xl font-medium text-[#070B0A]">
+                  <div className="space-y-1.5">
+                    <h3 className="text-xl font-medium text-[#09090B]">
                       {item.title}
                     </h3>
-                    <p className="text-sm sm:text-base text-[#5A5A5A] leading-relaxed">
-                      {item.description}
+                    <p className="text-sm sm:text-base text-[#52525B] leading-relaxed">
+                      {item.caption}
                     </p>
                   </div>
                 </Link>
@@ -1174,156 +1145,211 @@ export function StudioEntry() {
         </section>
 
         {/* ===================================================================
-            SEÇÃO 7 — BENTO GRID ESCURO (#070B0A) + PLANOS & SEGURANÇA
+            SEÇÃO 6 — COMPARADOR INTERATIVO DA ROTINA DO ESTÚDIO
+            (Interatividade #6: Alternador tátil "Antes vs. Com o Rev")
         =================================================================== */}
-        <section id="planos" className="py-16 sm:py-24">
-          <div className="tl-container space-y-10" data-tl-reveal>
-            {/* Parte Superior: Bento Grid Escuro idêntico ao Case Study da Trustly */}
-            <div className="rounded-[28px] bg-[#070B0A] p-5 sm:p-8 lg:p-10 text-white">
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                {/* Coluna 1 Principal */}
-                <div className="lg:col-span-6 rounded-[20px] bg-[#1A1A1A] p-7 sm:p-9 flex flex-col justify-between gap-8">
-                  <div className="space-y-5">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-sm font-medium text-[#0EE06E]">
-                       Arquitetura de Produção
-                    </span>
-                    <h2 className="tl-h3 text-white">
-                      &ldquo;Do link do orçamento no WhatsApp ao ZIP final sem
-                      marca d&apos;água, tudo acontece em um único lugar.&rdquo;
-                    </h2>
-                  </div>
+        <section className="border-t border-[#E4E4E7] bg-[#F4F4F5] py-20 sm:py-28">
+          <div className="rl-container space-y-12">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-[660px] space-y-4">
+                <p className="text-sm font-medium uppercase tracking-widest text-[#71717A]">
+                  Menos abas abertas
+                </p>
+                <h2 className="rl-h2">
+                  Veja o que sai da sua mesa quando o estúdio entra no{" "}
+                  <span className="rl-serif-italic">mesmo lugar</span>.
+                </h2>
+              </div>
 
-                  <p className="text-base text-[#CAC6C3] leading-relaxed">
-                    Construído com isolamento estrito por fotógrafo, filas
-                    dedicadas para compactação de álbuns pesados e entrega segura
-                    via Cloudflare R2.
-                  </p>
-                </div>
-
-                {/* Coluna 2: 2 subcards empilhados */}
-                <div className="lg:col-span-3 flex flex-col gap-5">
-                  <div className="flex-1 rounded-[20px] bg-[#1A1A1A] p-6 flex flex-col justify-between gap-6">
-                    <div className="flex items-center justify-between">
-                      <TrendingUp
-                        className="h-6 w-6 text-[#0EE06E]"
-                        aria-hidden="true"
-                      />
-                      <span className="text-sm font-medium text-[#0EE06E]">
-                        Receita extra
-                      </span>
-                    </div>
-                    <div className="space-y-1.5">
-                      <p className="text-2xl font-medium text-white">
-                        Upsell nativo
-                      </p>
-                      <p className="text-sm text-[#CAC6C3]">
-                        Cada galeria entregue trabalha como vitrine automática de
-                        fotos adicionais.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex-1 rounded-[20px] bg-[#DBE5DB] p-6 text-[#070B0A] flex flex-col justify-between gap-6">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#070B0A] text-white">
-                      <Zap className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <div className="space-y-1.5">
-                      <p className="text-2xl font-semibold">Filtro 1-clique</p>
-                      <p className="text-sm text-[#070B0A]/80">
-                        Copie os códigos escolhidos pelo cliente direto para o
-                        Adobe Lightroom.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Coluna 3: Subcard verde-musgo + foto de estúdio */}
-                <div className="lg:col-span-3 flex flex-col gap-5">
-                  <div className="rounded-[20px] bg-[#3F463F] p-6 space-y-2">
-                    <p className="text-base font-medium text-white">
-                      Originais protegidos em bucket privado R2
-                    </p>
-                    <p className="text-sm text-[#DBE5DB]">
-                      Acesso liberado somente por links assinados temporários.
-                    </p>
-                  </div>
-
-                  <div className="relative flex-1 min-h-[210px] overflow-hidden rounded-[20px]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/studio-auth.jpg"
-                      alt="Equipamento fotográfico profissional em bancada de estúdio"
-                      width={800}
-                      height={600}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                </div>
+              <div
+                role="tablist"
+                aria-label="Comparar rotina do estúdio"
+                className="inline-flex rounded-full border border-[#D4D4D8] bg-white p-1.5 self-start"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={routineView === "before"}
+                  onClick={() => setRoutineView("before")}
+                  className={`min-h-10 rounded-full px-5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                    routineView === "before"
+                      ? "bg-[#09090B] text-white"
+                      : "text-[#52525B] hover:text-[#09090B]"
+                  }`}
+                >
+                  Sem sistema
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={routineView === "after"}
+                  onClick={() => setRoutineView("after")}
+                  className={`min-h-10 rounded-full px-5 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                    routineView === "after"
+                      ? "bg-[#09090B] text-white"
+                      : "text-[#52525B] hover:text-[#09090B]"
+                  }`}
+                >
+                  Com o Rev
+                </button>
               </div>
             </div>
 
-            {/* Parte Inferior: Planos Transparentes (Esquerda) + 2 Cards Empilhados (Direita) */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-6 rounded-[24px] bg-[#F5F5F5] p-7 sm:p-9 flex flex-col justify-between gap-7">
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="tl-h3 text-[#070B0A]">
-                      Planos simples, zero surpresa
-                    </h3>
-                  </div>
-
-                  {/* Seletor em pílula dos 3 planos do PRD */}
-                  <div
-                    role="tablist"
-                    aria-label="Escolher plano"
-                    className="inline-flex flex-wrap gap-2 rounded-full border border-[#E5E5E5] bg-white p-1.5"
+            <div
+              className={`rounded-[26px] border p-6 sm:p-10 transition-colors duration-300 ${
+                routineView === "after"
+                  ? "border-[#09090B] bg-[#09090B] text-white"
+                  : "border-[#E4E4E7] bg-white text-[#09090B]"
+              }`}
+            >
+              <div className="flex flex-col gap-2 pb-8 border-b border-current/15 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h3 className="rl-h3">{currentRoutine.heading}</h3>
+                  <p
+                    className={`mt-2 text-base ${
+                      routineView === "after"
+                        ? "text-[#A1A1AA]"
+                        : "text-[#52525B]"
+                    }`}
                   >
-                    {(["START", "PRO", "STUDIO"] as const).map((planKey) => {
-                      const active = selectedPlan === planKey;
-                      return (
-                        <button
-                          key={planKey}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setSelectedPlan(planKey)}
-                          className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                            active
-                              ? "bg-[#070B0A] text-white"
-                              : "text-[#5A5A5A] hover:text-[#070B0A]"
-                          }`}
-                        >
-                          {PLANS[planKey].name}
-                        </button>
-                      );
-                    })}
-                  </div>
+                    {currentRoutine.summary}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium self-start sm:self-auto ${
+                    routineView === "after"
+                      ? "bg-white text-[#09090B]"
+                      : "bg-[#F4F4F5] text-[#52525B]"
+                  }`}
+                >
+                  <FolderOpen className="h-4 w-4" aria-hidden="true" />
+                  {routineView === "after"
+                    ? "1 único painel"
+                    : "4 ferramentas soltas"}
+                </span>
+              </div>
 
-                  <div className="rounded-2xl bg-white p-6 border border-[#E5E5E5] space-y-4">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div>
-                        <span className="text-3xl sm:text-4xl font-semibold text-[#070B0A]">
-                          {currentPlan.price}
+              <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {currentRoutine.items.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className={`rounded-[20px] border p-6 space-y-3 ${
+                      routineView === "after"
+                        ? "border-[#27272D] bg-[#141417]"
+                        : "border-[#E4E4E7] bg-[#FAFAFA]"
+                    }`}
+                  >
+                    <span
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
+                        routineView === "after"
+                          ? "bg-white text-[#09090B]"
+                          : "bg-[#E4E4E7] text-[#18181B]"
+                      }`}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <h4 className="text-lg font-medium">{item.title}</h4>
+                    <p
+                      className={`text-sm sm:text-base leading-relaxed ${
+                        routineView === "after"
+                          ? "text-[#A1A1AA]"
+                          : "text-[#52525B]"
+                      }`}
+                    >
+                      {item.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            SEÇÃO 7 — PLANOS SIMPLES EM PRETO E BRANCO
+        =================================================================== */}
+        <section id="planos" className="bg-white py-20 sm:py-28">
+          <div className="rl-container space-y-12">
+            <div className="mx-auto max-w-[640px] text-center space-y-4">
+              <p className="text-sm font-medium uppercase tracking-widest text-[#71717A]">
+                Planos transparentes
+              </p>
+              <h2 className="rl-h2">
+                Escolha o tamanho ideal para o momento do seu estúdio.
+              </h2>
+              <p className="text-lg text-[#52525B]">
+                Todos os planos incluem agenda, propostas, contratos, galerias e
+                financeiro. Você escolhe apenas o espaço para suas fotos.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-stretch">
+              {PLANS.map((plan) => (
+                <div
+                  key={plan.name}
+                  className={`rounded-[24px] border p-7 sm:p-8 flex flex-col justify-between gap-8 ${
+                    plan.featured
+                      ? "border-[#09090B] bg-[#09090B] text-white shadow-[0_24px_60px_-20px_rgba(9,9,11,0.3)]"
+                      : "border-[#E4E4E7] bg-[#FAFAFA] text-[#09090B]"
+                  }`}
+                >
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-2xl font-medium">{plan.name}</h3>
+                      {"badge" in plan && plan.badge ? (
+                        <span className="rounded-full bg-white px-3.5 py-1 text-sm font-medium text-[#09090B]">
+                          {plan.badge}
                         </span>
-                        <span className="text-sm text-[#5A5A5A]"> / mês</span>
-                      </div>
-                      <span className="rounded-full bg-[#DBE5DB] px-3 py-1 text-sm font-medium text-[#070B0A]">
-                        {currentPlan.badge ?? currentPlan.storage}
-                      </span>
+                      ) : (
+                        <span className="rounded-full border border-[#E4E4E7] bg-white px-3.5 py-1 text-sm font-medium text-[#52525B]">
+                          {plan.storage}
+                        </span>
+                      )}
                     </div>
 
-                    <p className="text-sm font-medium text-[#5A5A5A]">
-                      {currentPlan.storage} · {currentPlan.retention}
+                    <div>
+                      <span className="text-4xl font-semibold tracking-tight">
+                        {plan.price}
+                      </span>
+                      <span
+                        className={`text-sm ${
+                          plan.featured ? "text-[#A1A1AA]" : "text-[#52525B]"
+                        }`}
+                      >
+                        {" "}
+                        / mês
+                      </span>
+                      <p
+                        className={`mt-2 text-sm font-medium ${
+                          plan.featured ? "text-[#D4D4D8]" : "text-[#52525B]"
+                        }`}
+                      >
+                        {plan.storage}
+                      </p>
+                    </div>
+
+                    <p
+                      className={`text-base leading-relaxed ${
+                        plan.featured ? "text-[#A1A1AA]" : "text-[#52525B]"
+                      }`}
+                    >
+                      {plan.tagline}
                     </p>
 
-                    <ul className="space-y-2.5 pt-2 border-t border-[#E5E5E5]">
-                      {currentPlan.highlights.map((item) => (
+                    <ul
+                      className={`space-y-3 border-t pt-6 ${
+                        plan.featured ? "border-[#27272D]" : "border-[#E4E4E7]"
+                      }`}
+                    >
+                      {plan.items.map((item) => (
                         <li
                           key={item}
-                          className="flex items-start gap-2.5 text-sm sm:text-base text-[#070B0A]"
+                          className="flex items-start gap-2.5 text-sm sm:text-base"
                         >
                           <Check
-                            className="mt-1 h-4 w-4 shrink-0 text-[#09B858]"
+                            className={`mt-1 h-4 w-4 shrink-0 ${
+                              plan.featured ? "text-white" : "text-[#09090B]"
+                            }`}
                             aria-hidden="true"
                           />
                           <span>{item}</span>
@@ -1331,147 +1357,40 @@ export function StudioEntry() {
                       ))}
                     </ul>
                   </div>
-                </div>
 
-                <div>
-                  <Link href="/cadastro" className="tl-btn-primary">
-                    <span>Começar com o plano {currentPlan.name}</span>
+                  <Link
+                    href="/cadastro"
+                    className={
+                      plan.featured
+                        ? "rl-btn-light w-full"
+                        : "rl-btn-primary w-full"
+                    }
+                  >
+                    <span>Começar no plano {plan.name}</span>
                     <SlidingArrow />
                   </Link>
                 </div>
-              </div>
-
-              {/* Direita: 2 Cards Brancos Empilhados (Espelho de "Dados" e "Pagamentos") */}
-              <div className="lg:col-span-6 flex flex-col gap-6">
-                <div className="flex-1 rounded-[24px] border border-[#E5E5E5] bg-white p-7 sm:p-8 flex flex-col justify-between gap-5">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#DBE5DB] text-[#070B0A]">
-                    <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <div className="space-y-2">
-                    <h4 className="text-2xl font-medium text-[#070B0A]">
-                      Segurança & Proteção de Acervo
-                    </h4>
-                    <p className="text-base text-[#5A5A5A] leading-relaxed">
-                      Marca d&apos;água automática nas prévias, acesso por PIN
-                      individual, autenticação em duas etapas (2FA TOTP) e
-                      isolamento multi-tenant no banco de dados.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex-1 rounded-[24px] border border-[#E5E5E5] bg-white p-7 sm:p-8 flex flex-col justify-between gap-5">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#DBE5DB] text-[#070B0A]">
-                    <Wallet className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <div className="space-y-2">
-                    <h4 className="text-2xl font-medium text-[#070B0A]">
-                      Pagamentos & Controle Líquido
-                    </h4>
-                    <p className="text-base text-[#5A5A5A] leading-relaxed">
-                      Conecte sua conta Mercado Pago via OAuth2 ou Asaas, registre
-                      despesas por evento (maquiagem, segundo fotógrafo, álbum) e
-                      acompanhe o lucro real do estúdio.
-                    </p>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* ===================================================================
-            SEÇÃO 8 — PRÉ-FOOTER DUAL CTA (2 CARDS SPLIT GRANDES)
+            SEÇÃO 8 — PERGUNTAS FREQUENTES (ACORDEÃO SUAVE)
         =================================================================== */}
-        <section className="py-12 sm:py-20">
-          <div
-            className="tl-container grid grid-cols-1 gap-6 lg:grid-cols-2"
-            data-tl-reveal
-          >
-            {/* Card Esquerdo: Foto Full-Bleed Escura + Botão Pílula Branco */}
-            <div className="relative min-h-[440px] overflow-hidden rounded-[24px] p-8 sm:p-10 flex flex-col justify-between text-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/landing/events-graduation.jpg"
-                alt="Celebração de evento fotografada à noite"
-                width={1024}
-                height={1024}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-b from-[#070B0A]/85 via-[#070B0A]/55 to-[#070B0A]/85"
-              />
-
-              <div className="relative z-10 max-w-md space-y-3">
-                <h2 className="tl-h4 text-white">
-                  Avisos automáticos 24/7 no WhatsApp e E-mail
-                </h2>
-                <p className="text-base text-white/85 leading-relaxed">
-                  Lembretes de orçamento prestes a vencer, ensaio chegando, prazo
-                  de seleção e link de fotos finais liberadas — enviados sem você
-                  precisar cobrar manualmente.
-                </p>
-              </div>
-
-              <div className="relative z-10">
-                <Link
-                  href="/login"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-medium text-[#070B0A] hover:bg-[#DBE5DB] transition-colors"
-                >
-                  <span>Acessar meu estúdio</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Card Direito: Cinza Claro (#F5F5F5) + CTA Preto */}
-            <div className="min-h-[440px] rounded-[24px] bg-[#F5F5F5] p-8 sm:p-10 flex flex-col justify-between gap-8">
-              <div className="max-w-md space-y-3">
-                <h2 className="tl-h4 text-[#070B0A]">
-                  Pronto para elevar a entrega do seu estúdio?
-                </h2>
-                <p className="text-base text-[#5A5A5A] leading-relaxed">
-                  Crie sua conta em menos de dois minutos, personalize seus
-                  pacotes e envie hoje mesmo seu primeiro orçamento interativo ou
-                  galeria de seleção.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-6">
-                <Link href="/cadastro" className="tl-btn-primary">
-                  <span>Criar conta agora</span>
-                  <SlidingArrow />
-                </Link>
-
-                <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 border border-[#E5E5E5]">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#DBE5DB] text-[#070B0A]">
-                    <QrCode className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[#070B0A]">
-                      Pix + R2 ativos
-                    </p>
-                    <p className="text-sm text-[#5A5A5A]">0% de comissão</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================================
-            SEÇÃO 9 — PERGUNTAS FREQUENTES (ACORDEÃO SUAVE EM #F5F5F5)
-        =================================================================== */}
-        <section id="duvidas" className="bg-[#F5F5F5] py-20 sm:py-24 border-t border-[#E5E5E5]">
-          <div
-            className="tl-container grid grid-cols-1 gap-10 lg:grid-cols-12"
-            data-tl-reveal
-          >
+        <section
+          id="duvidas"
+          className="border-t border-[#E4E4E7] bg-[#FAFAFA] py-20 sm:py-24"
+        >
+          <div className="rl-container grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5 space-y-4">
-              <h2 className="tl-h2">Perguntas frequentes</h2>
-              <p className="text-base sm:text-lg text-[#5A5A5A] leading-relaxed">
-                Tudo o que você precisa saber sobre comissões, armazenamento de
-                alta resolução e funcionamento das galerias.
+              <p className="text-sm font-medium uppercase tracking-widest text-[#71717A]">
+                Dúvidas comuns
+              </p>
+              <h2 className="rl-h2">Perguntas diretas, respostas simples.</h2>
+              <p className="text-base sm:text-lg text-[#52525B] leading-relaxed">
+                O essencial para você começar a usar no próximo ensaio sem
+                complicação.
               </p>
             </div>
 
@@ -1481,7 +1400,7 @@ export function StudioEntry() {
                 return (
                   <div
                     key={item.q}
-                    className="rounded-[20px] border border-[#E5E5E5] bg-white px-6 py-5"
+                    className="rounded-[20px] border border-[#E4E4E7] bg-white px-6 py-5"
                   >
                     <button
                       type="button"
@@ -1489,14 +1408,14 @@ export function StudioEntry() {
                       aria-expanded={isOpen}
                       className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
                     >
-                      <span className="text-base sm:text-lg font-medium text-[#070B0A]">
+                      <span className="text-base sm:text-lg font-medium text-[#09090B]">
                         {item.q}
                       </span>
                       <span
-                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E5E5] transition-transform duration-300 ${
+                        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-transform duration-300 ${
                           isOpen
-                            ? "rotate-180 bg-[#070B0A] text-white border-[#070B0A]"
-                            : "bg-[#F5F5F5] text-[#070B0A]"
+                            ? "rotate-180 bg-[#09090B] text-white border-[#09090B]"
+                            : "bg-[#F4F4F5] text-[#09090B] border-[#E4E4E7]"
                         }`}
                       >
                         <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -1505,10 +1424,10 @@ export function StudioEntry() {
 
                     <div
                       data-open={isOpen ? "true" : "false"}
-                      className="tl-accordion-grid"
+                      className="rl-accordion-grid"
                     >
-                      <div className="tl-accordion-inner">
-                        <p className="pt-4 text-base text-[#5A5A5A] leading-relaxed">
+                      <div className="rl-accordion-inner">
+                        <p className="pt-4 text-base text-[#52525B] leading-relaxed">
                           {item.a}
                         </p>
                       </div>
@@ -1519,15 +1438,61 @@ export function StudioEntry() {
             </div>
           </div>
         </section>
+
+        {/* ===================================================================
+            SEÇÃO 9 — CTA FINAL EDITORIAL SOBRE FOTOGRAFIA DE ESTÚDIO
+        =================================================================== */}
+        <section className="bg-white py-16 sm:py-24">
+          <div className="rl-container">
+            <div className="relative overflow-hidden rounded-[28px] bg-[#09090B] px-7 py-16 sm:px-14 sm:py-20 text-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/studio-auth.jpg"
+                alt="Mesa de trabalho de um estúdio fotográfico"
+                width={1600}
+                height={1000}
+                className="absolute inset-0 h-full w-full object-cover grayscale opacity-35"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#09090B]/92 via-[#09090B]/75 to-[#09090B]/55"
+              />
+
+              <div className="relative z-10 max-w-[640px] space-y-6">
+                <h2 className="rl-h2 text-white">
+                  Deixe a parte chata com o sistema e volte para a{" "}
+                  <span className="rl-serif-italic">câmera</span>.
+                </h2>
+                <p className="text-lg text-[#D4D4D8] leading-relaxed">
+                  Crie sua conta em poucos minutos, cadastre seus pacotes e envie
+                  sua próxima proposta ou galeria ainda hoje.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                  <Link href="/cadastro" className="rl-btn-light">
+                    <span>Criar minha conta</span>
+                    <SlidingArrow />
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="inline-flex min-h-[3.25rem] items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-base font-medium text-white hover:bg-white/10 transition-colors"
+                  >
+                    <span>Já tenho conta</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* =====================================================================
-          SEÇÃO 10 — FOOTER EDITORIAL CLARO (Espelho do #b2b-footer da Trustly)
+          FOOTER MONOCROMÁTICO EDITORIAL
       ===================================================================== */}
-      <footer className="bg-[#F5F5F5] border-t border-[#DCDCDC] pt-16 pb-12">
-        <div className="tl-container space-y-14">
+      <footer className="border-t border-[#E4E4E7] bg-[#FAFAFA] pt-16 pb-12">
+        <div className="rl-container space-y-14">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5 space-y-6">
+            <div className="lg:col-span-5 space-y-5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/rev-logo.svg"
@@ -1536,93 +1501,94 @@ export function StudioEntry() {
                 height={156}
                 className="block h-8 w-auto select-none"
               />
-              <p className="tl-h3 text-[#070B0A] max-w-[440px]">
-                Orçamentos, contratos e galerias duas vezes mais simples.
+              <p className="rl-h3 text-[#09090B] max-w-[420px]">
+                Gestão, propostas e galerias pensadas para quem vive de
+                fotografia.
               </p>
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-2 gap-8 sm:grid-cols-3">
               <div className="space-y-3">
-                <p className="text-sm font-semibold text-[#070B0A] pb-2 border-b border-[#DCDCDC]">
-                  Plataforma
+                <p className="text-sm font-semibold text-[#09090B] pb-2 border-b border-[#E4E4E7]">
+                  Sistema
                 </p>
-                <ul className="space-y-2.5 text-sm text-[#5A5A5A]">
+                <ul className="space-y-2.5 text-sm text-[#52525B]">
                   <li>
-                    <a href="#valor" className="hover:text-[#070B0A]">
-                      Propostas Interativas
+                    <a href="#plataforma" className="hover:text-[#09090B]">
+                      Visão geral
                     </a>
                   </li>
                   <li>
-                    <a href="#fluxo" className="hover:text-[#070B0A]">
-                      Contratos SHA-256
+                    <a href="#plataforma" className="hover:text-[#09090B]">
+                      Propostas e contratos
                     </a>
                   </li>
                   <li>
-                    <a href="#fluxo" className="hover:text-[#070B0A]">
-                      Galerias Modo A &amp; B
+                    <a href="#galeria-viva" className="hover:text-[#09090B]">
+                      Galeria de seleção
                     </a>
                   </li>
                   <li>
-                    <a href="#planos" className="hover:text-[#070B0A]">
-                      Planos &amp; Armazenamento
+                    <a href="#planos" className="hover:text-[#09090B]">
+                      Planos
                     </a>
                   </li>
                 </ul>
               </div>
 
               <div className="space-y-3">
-                <p className="text-sm font-semibold text-[#070B0A] pb-2 border-b border-[#DCDCDC]">
-                  Especialidades
+                <p className="text-sm font-semibold text-[#09090B] pb-2 border-b border-[#E4E4E7]">
+                  Fotografia
                 </p>
-                <ul className="space-y-2.5 text-sm text-[#5A5A5A]">
+                <ul className="space-y-2.5 text-sm text-[#52525B]">
                   <li>
-                    <a href="#especialidades" className="hover:text-[#070B0A]">
+                    <a href="#estilos" className="hover:text-[#09090B]">
                       Casamentos
                     </a>
                   </li>
                   <li>
-                    <a href="#especialidades" className="hover:text-[#070B0A]">
-                      Gestantes &amp; Família
+                    <a href="#estilos" className="hover:text-[#09090B]">
+                      Gestantes e Família
                     </a>
                   </li>
                   <li>
-                    <a href="#especialidades" className="hover:text-[#070B0A]">
-                      Retratos &amp; Estúdio
+                    <a href="#estilos" className="hover:text-[#09090B]">
+                      Retratos e Marcas
                     </a>
                   </li>
                   <li>
-                    <a href="#especialidades" className="hover:text-[#070B0A]">
-                      Eventos &amp; Formaturas
+                    <a href="#estilos" className="hover:text-[#09090B]">
+                      Eventos e Formaturas
                     </a>
                   </li>
                 </ul>
               </div>
 
               <div className="space-y-3">
-                <p className="text-sm font-semibold text-[#070B0A] pb-2 border-b border-[#DCDCDC]">
+                <p className="text-sm font-semibold text-[#09090B] pb-2 border-b border-[#E4E4E7]">
                   Acesso
                 </p>
-                <ul className="space-y-2.5 text-sm text-[#5A5A5A]">
+                <ul className="space-y-2.5 text-sm text-[#52525B]">
                   <li>
-                    <Link href="/login" className="hover:text-[#070B0A]">
-                      Entrar no painel
+                    <Link href="/login" className="hover:text-[#09090B]">
+                      Entrar no estúdio
                     </Link>
                   </li>
                   <li>
-                    <Link href="/cadastro" className="hover:text-[#070B0A]">
-                      Criar conta de estúdio
+                    <Link href="/cadastro" className="hover:text-[#09090B]">
+                      Criar conta
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/esqueci-minha-senha"
-                      className="hover:text-[#070B0A]"
+                      className="hover:text-[#09090B]"
                     >
                       Recuperar senha
                     </Link>
                   </li>
                   <li>
-                    <a href="#duvidas" className="hover:text-[#070B0A]">
+                    <a href="#duvidas" className="hover:text-[#09090B]">
                       Perguntas frequentes
                     </a>
                   </li>
@@ -1631,14 +1597,13 @@ export function StudioEntry() {
             </div>
           </div>
 
-          <div className="border-t border-[#DCDCDC] pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#5A5A5A]">
-              Operação sem cookies de rastreamento publicitário de terceiros ·
-              Armazenamento criptografado em Cloudflare R2 e pagamentos processados
-              via Mercado Pago / Asaas.
+          <div className="border-t border-[#E4E4E7] pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-[#52525B]">
+              Sem rastreamento publicitário de terceiros. Seus dados e as fotos
+              dos seus clientes ficam protegidos na sua conta.
             </p>
-            <p className="text-xs text-[#5A5A5A] whitespace-nowrap">
-              © 2026 RevFoto. Todos os direitos reservados.
+            <p className="text-xs text-[#52525B] whitespace-nowrap">
+              © 2026 Rev. Todos os direitos reservados.
             </p>
           </div>
         </div>

@@ -1,0 +1,301 @@
+[data-rev-landing] {
+  --rl-bg: #ffffff;
+  --rl-canvas: #fafafa;
+  --rl-surface: #f4f4f5;
+  --rl-surface-strong: #e4e4e7;
+  --rl-ink: #09090b;
+  --rl-ink-soft: #18181b;
+  --rl-muted: #52525b;
+  --rl-muted-light: #a1a1aa;
+  --rl-border: #e4e4e7;
+  --rl-dark: #09090b;
+  --rl-dark-card: #141417;
+  --rl-dark-border: #27272d;
+  --rl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background-color: var(--rl-bg);
+  color: var(--rl-ink);
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+[data-rev-landing] .rl-container {
+  width: 100%;
+  max-width: 1260px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  [data-rev-landing] .rl-container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-rev-landing] .rl-container {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Tipografia Editorial Monocromática (Plus Jakarta Sans + Newsreader itálico) */
+[data-rev-landing] .rl-serif-italic {
+  font-family: "Newsreader Variable", "Newsreader", Georgia, Cambria, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+[data-rev-landing] .rl-h1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+  font-weight: 500;
+  color: var(--rl-ink);
+}
+
+[data-rev-landing] .rl-h2 {
+  font-size: clamp(2rem, 3.8vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.026em;
+  font-weight: 500;
+}
+
+[data-rev-landing] .rl-h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+/* Botões monocromáticos táteis com seta dupla deslizante */
+[data-rev-landing] .rl-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  background-color: var(--rl-ink);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.25s var(--rl-ease), transform 0.2s var(--rl-ease);
+}
+
+[data-rev-landing] .rl-btn-primary:hover {
+  background-color: #27272a;
+}
+
+[data-rev-landing] .rl-btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: var(--rl-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.25s var(--rl-ease), transform 0.2s var(--rl-ease);
+}
+
+[data-rev-landing] .rl-btn-light:hover {
+  background-color: #e4e4e7;
+}
+
+[data-rev-landing] .rl-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--rl-border);
+  background-color: #ffffff;
+  color: var(--rl-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 0.22s var(--rl-ease), background-color 0.22s var(--rl-ease);
+}
+
+[data-rev-landing] .rl-btn-outline:hover {
+  border-color: var(--rl-ink);
+  background-color: var(--rl-surface);
+}
+
+[data-rev-landing] .rl-arrow-slot {
+  position: relative;
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-rev-landing] .rl-arrow-a,
+[data-rev-landing] .rl-arrow-b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s var(--rl-ease);
+}
+
+[data-rev-landing] .rl-arrow-b {
+  transform: translate3d(-120%, 0, 0);
+}
+
+[data-rev-landing] .rl-btn-primary:hover .rl-arrow-a,
+[data-rev-landing] .rl-btn-light:hover .rl-arrow-a,
+[data-rev-landing] .rl-btn-outline:hover .rl-arrow-a {
+  transform: translate3d(120%, 0, 0);
+}
+
+[data-rev-landing] .rl-btn-primary:hover .rl-arrow-b,
+[data-rev-landing] .rl-btn-light:hover .rl-arrow-b,
+[data-rev-landing] .rl-btn-outline:hover .rl-arrow-b {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Palco 3D do Hero */
+[data-rev-landing] .rl-hero-stage {
+  perspective: 1400px;
+}
+
+[data-rev-landing] .rl-browser-frame {
+  transform-origin: center top;
+  will-change: transform;
+  box-shadow: 0 32px 80px -24px rgba(9, 9, 11, 0.22),
+    0 2px 8px rgba(9, 9, 11, 0.06);
+}
+
+/* Marquee contínuo perfeito (-50%) */
+[data-rev-landing] .rl-marquee-mask {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+[data-rev-landing] .rl-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: rl-marquee-run 36s linear infinite;
+}
+
+[data-rev-landing] .rl-marquee-mask:hover .rl-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes rl-marquee-run {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Manifesto com revelação palavra por palavra ligada ao scroll */
+[data-rev-landing] .rl-manifesto-word {
+  color: #09090b;
+  transition: opacity 0.15s linear;
+}
+
+/* Acordeão suave do FAQ */
+[data-rev-landing] .rl-accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s var(--rl-ease), opacity 0.24s ease;
+}
+
+[data-rev-landing] .rl-accordion-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+[data-rev-landing] .rl-accordion-inner {
+  overflow: hidden;
+}
+
+/* Card fotográfico com botão '+' expansível em monocromático */
+[data-rev-landing] .rl-niche-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  color: var(--rl-ink);
+  box-shadow: 0 10px 24px rgba(9, 9, 11, 0.2);
+  transition: padding-inline 0.28s var(--rl-ease),
+    gap 0.28s var(--rl-ease),
+    background-color 0.22s ease,
+    color 0.22s ease;
+}
+
+[data-rev-landing] .rl-niche-pill-text {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: max-width 0.3s var(--rl-ease), opacity 0.22s ease;
+}
+
+[data-rev-landing] .rl-niche-card:hover .rl-niche-pill,
+[data-rev-landing] .rl-niche-card:focus-within .rl-niche-pill {
+  gap: 0.45rem;
+  padding-inline: 1rem;
+  background-color: var(--rl-ink);
+  color: #ffffff;
+}
+
+[data-rev-landing] .rl-niche-card:hover .rl-niche-pill-text,
+[data-rev-landing] .rl-niche-card:focus-within .rl-niche-pill-text {
+  max-width: 9rem;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rev-landing] .rl-marquee-track {
+    animation: none;
+  }
+
+  [data-rev-landing] .rl-btn-primary,
+  [data-rev-landing] .rl-btn-light,
+  [data-rev-landing] .rl-btn-outline,
+  [data-rev-landing] .rl-arrow-a,
+  [data-rev-landing] .rl-arrow-b,
+  [data-rev-landing] .rl-accordion-grid,
+  [data-rev-landing] .rl-niche-pill,
+  [data-rev-landing] .rl-niche-pill-text {
+    transition: none;
+  }
+}
