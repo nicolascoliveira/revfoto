@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { getAdminTenantDetail } from "@/services/admin.service";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
+import { useAdminHref } from "@/components/admin/admin-routing-context";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,6 +59,7 @@ export function AdminTenantDetailClient({
 }: AdminTenantDetailClientProps) {
   const router = useRouter();
   const { notify } = useAdminToast();
+  const adminHref = useAdminHref();
   const [detail, setDetail] = useState<TenantDetailPayload>(initialDetail);
   const [activeTab, setActiveTab] = useState<DetailTabId>("overview");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -239,7 +241,7 @@ export function AdminTenantDetailClient({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
         <div className="space-y-2">
           <Link
-            href="/admin/tenants"
+            href={adminHref("/tenants")}
             className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />

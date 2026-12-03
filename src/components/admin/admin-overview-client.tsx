@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { AdminOverviewData } from "@/services/admin.service";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
+import { useAdminHref } from "@/components/admin/admin-routing-context";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +41,7 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
   const [selectedMetric, setSelectedMetric] = useState<SeriesMetric>("gmv");
   const [isRefreshing, startRefresh] = useTransition();
   const { notify } = useAdminToast();
+  const adminHref = useAdminHref();
 
   const { kpis, planBreakdown, monthlySeries, alerts, infra, recentAuditLogs } =
     data;
@@ -108,7 +110,7 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
             asChild
             className="min-h-11 bg-accent text-accent-foreground hover:bg-accent-hover"
           >
-            <Link href="/admin/tenants">
+            <Link href={adminHref("/tenants")}>
               Gerir estúdios
               <ArrowUpRight className="ml-2 h-4 w-4" />
             </Link>
@@ -366,7 +368,7 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
                   Evolution WhatsApp · {kpis.totalClientsCount} clientes finais
                 </p>
                 <Link
-                  href="/admin/infrastructure"
+                  href={adminHref("/infrastructure")}
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text hover:underline"
                 >
                   Ver ranking de armazenamento R2 →
@@ -494,7 +496,7 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
               </CardTitle>
             </div>
             <Link
-              href="/admin/audit"
+              href={adminHref("/audit")}
               className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text hover:underline"
             >
               Trilha completa →
@@ -511,7 +513,7 @@ export function AdminOverviewClient({ initialData }: AdminOverviewClientProps) {
                 {alerts.map((alert) => (
                   <Link
                     key={alert.id}
-                    href={alert.href}
+                    href={adminHref(alert.href)}
                     className={cn(
                       "flex items-start justify-between gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-secondary/40",
                       alert.severity === "critical"

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { getAdminInfrastructureAndMessagingData } from "@/services/admin.service";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
+import { useAdminHref } from "@/components/admin/admin-routing-context";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -39,6 +40,7 @@ const INFRA_TABS: Array<{ id: InfraTabId; label: string }> = [
 export function AdminInfraManager({ initialData }: AdminInfraManagerProps) {
   const router = useRouter();
   const { notify } = useAdminToast();
+  const adminHref = useAdminHref();
   const [data, setData] = useState<InfraData>(initialData);
   const [activeTab, setActiveTab] = useState<InfraTabId>("storage");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -307,7 +309,7 @@ export function AdminInfraManager({ initialData }: AdminInfraManagerProps) {
                     <tr key={row.id}>
                       <td>
                         <Link
-                          href={`/admin/tenants/${row.id}`}
+                          href={adminHref(`/tenants/${row.id}`)}
                           className="inline-flex min-h-11 sm:min-h-0 items-center font-semibold text-foreground hover:text-accent-text hover:underline"
                         >
                           {row.studioDisplay}
@@ -442,7 +444,7 @@ export function AdminInfraManager({ initialData }: AdminInfraManagerProps) {
                         </td>
                         <td>
                           <Link
-                            href={`/admin/tenants/${g.photographerId}`}
+                            href={adminHref(`/tenants/${g.photographerId}`)}
                             className="inline-flex min-h-11 sm:min-h-0 items-center hover:text-accent-text hover:underline"
                           >
                             {g.studioDisplay}
@@ -541,7 +543,7 @@ export function AdminInfraManager({ initialData }: AdminInfraManagerProps) {
                       <tr key={m.id}>
                         <td>
                           <Link
-                            href={`/admin/tenants/${m.photographerId}`}
+                            href={adminHref(`/tenants/${m.photographerId}`)}
                             className="inline-flex min-h-11 sm:min-h-0 items-center font-semibold hover:text-accent-text hover:underline"
                           >
                             {m.studioDisplay}

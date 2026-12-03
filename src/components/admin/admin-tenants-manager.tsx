@@ -20,6 +20,7 @@ import type {
   SerializedAdminTenantRow,
   SerializedSaasPlan,
 } from "@/services/admin.service";
+import { useAdminHref } from "@/components/admin/admin-routing-context";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,6 +58,7 @@ export function AdminTenantsManager({
   const [asaasFilter, setAsaasFilter] = useState<string>("ALL");
   const [isRefreshing, startRefresh] = useTransition();
   const { notify } = useAdminToast();
+  const adminHref = useAdminHref();
 
   // Modal Criar Tenant
   const [createOpen, setCreateOpen] = useState(false);
@@ -556,7 +558,7 @@ export function AdminTenantsManager({
                           size="sm"
                           className="min-h-11 sm:min-h-9"
                         >
-                          <Link href={`/admin/tenants/${tenant.id}`}>
+                          <Link href={adminHref(`/tenants/${tenant.id}`)}>
                             <Eye className="mr-1.5 h-4 w-4" />
                             Raio-X
                           </Link>

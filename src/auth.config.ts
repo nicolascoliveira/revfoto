@@ -1,4 +1,11 @@
 import type { NextAuthConfig } from "next-auth";
+import {
+  isAdminSubdomainConfigured,
+  isAdminSubdomainPagePath,
+  isAdminSubdomainRequest,
+  parseConfiguredAdminOrigin,
+  stripAdminPrefix,
+} from "@/lib/admin-routing";
 
 const PHOTOGRAPHER_PROTECTED_PREFIXES = [
   "/dashboard",
@@ -79,6 +86,13 @@ export function resolveRequestOrigin(request: {
   headers?: Headers;
   nextUrl: URL;
 }): string {
+  if (isAdminSubdomainRequest(request)) {
+    const adminOrigin = parseConfiguredAdminOrigin();
+    if (adminOrigin) {
+      return adminOrigin;
+    }
+  }
+
   const configuredOrigin = parseConfiguredBaseOrigin();
   if (configuredOrigin) {
     return configuredOrigin;
@@ -106,6 +120,24 @@ export const authConfig = {
   },
   providers: [],
   callbacks: {
+    redirect({ url, baseUrl }) {
+      if (url.startsWith("/") && !url.startsWith("//")) {
+        return `${baseUrl}${url}`;
+      }
+      try {
+        const parsed = new URL(url);
+        if (parsed.origin === baseUrl) {
+          return url;
+        }
+        const adminOrigin = parseConfiguredAdminOrigin();
+        if (adminOrigin && parsed.origin === adminOrigin) {
+          return url;
+        }
+      } catch {
+        // Fallback seguro abaixo
+      }
+      return baseUrl;
+    },
     authorized({ auth, request }) {
       const { nextUrl } = request;
       const role = auth?.user?.role;
@@ -115,22 +147,51 @@ export const authConfig = {
         role === "SUPER_ADMIN" && Boolean(auth?.user?.adminId);
 
       const { pathname } = nextUrl;
+      const onAdminSubdomain = isAdminSubdomainRequest(request);
 
-      const isAdminLoginRoute = pathname === "/admin/login";
-      const isAdminProtectedRoute =
-        (pathname === "/admin" || pathname.startsWith("/admin/")) &&
-        !isAdminLoginRoute;
+      if (onAdminSubdomain) {
+        const cleanPath =
+          pathname === "/admin" || pathname.startsWith("/admin/")
+            ? stripAdminPrefix(pathname)
+            : pathname;
+        const isAdminLoginRoute = cleanPath === "/login";
+        const isAdminProtectedRoute =
+          isAdminSubdomainPagePath(cleanPath) && !isAdminLoginRoute;
 
-      if (isAdminProtectedRoute && !isAdminLoggedIn) {
-        const loginUrl = buildRequestOriginUrl(request, "/admin/login");
-        if (pathname !== "/admin") {
-          loginUrl.searchParams.set("callbackUrl", pathname);
+        if (isAdminProtectedRoute && !isAdminLoggedIn) {
+          const loginUrl = buildRequestOriginUrl(request, "/login");
+          if (cleanPath !== "/") {
+            loginUrl.searchParams.set("callbackUrl", cleanPath);
+          }
+          return Response.redirect(loginUrl);
         }
-        return Response.redirect(loginUrl);
+
+        if (isAdminLoginRoute && isAdminLoggedIn) {
+          return Response.redirect(buildRequestOriginUrl(request, "/"));
+        }
+
+        return true;
       }
 
-      if (isAdminLoginRoute && isAdminLoggedIn) {
-        return Response.redirect(buildRequestOriginUrl(request, "/admin"));
+      if (
+        !isAdminSubdomainConfigured()
+      ) {
+        const isAdminLoginRoute = pathname === "/admin/login";
+        const isAdminProtectedRoute =
+          (pathname === "/admin" || pathname.startsWith("/admin/")) &&
+          !isAdminLoginRoute;
+
+        if (isAdminProtectedRoute && !isAdminLoggedIn) {
+          const loginUrl = buildRequestOriginUrl(request, "/admin/login");
+          if (pathname !== "/admin") {
+            loginUrl.searchParams.set("callbackUrl", pathname);
+          }
+          return Response.redirect(loginUrl);
+        }
+
+        if (isAdminLoginRoute && isAdminLoggedIn) {
+          return Response.redirect(buildRequestOriginUrl(request, "/admin"));
+        }
       }
 
       const isPhotographerProtected = PHOTOGRAPHER_PROTECTED_PREFIXES.some(

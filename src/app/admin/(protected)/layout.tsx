@@ -1,4 +1,5 @@
 import { requireSuperAdminSession } from "@/lib/auth-session";
+import { isCurrentRequestOnAdminSubdomain } from "@/lib/admin-routing-server";
 import { ensurePlatformDefaults } from "@/services/admin.service";
 import { AdminShell } from "@/components/admin/admin-shell";
 
@@ -9,13 +10,15 @@ export default async function ProtectedAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [admin, defaults] = await Promise.all([
+  const [admin, defaults, useSubdomain] = await Promise.all([
     requireSuperAdminSession(),
     ensurePlatformDefaults(),
+    isCurrentRequestOnAdminSubdomain(),
   ]);
 
   return (
     <AdminShell
+      useSubdomain={useSubdomain}
       admin={{
         adminId: admin.adminId,
         name: admin.name,

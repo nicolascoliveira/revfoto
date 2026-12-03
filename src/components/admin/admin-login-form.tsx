@@ -21,11 +21,13 @@ import { Label } from "@/components/ui/label";
 interface AdminLoginFormProps {
   callbackUrl?: string;
   initialExpired?: boolean;
+  photographerLoginHref?: string;
 }
 
 export function AdminLoginForm({
   callbackUrl,
   initialExpired,
+  photographerLoginHref = "/login",
 }: AdminLoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -277,13 +279,23 @@ export function AdminLoginForm({
       </form>
 
       <div className="border-t border-border pt-5 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/login"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar para o login de fotógrafos
-        </Link>
+        {photographerLoginHref.startsWith("http") ? (
+          <a
+            href={photographerLoginHref}
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar para o login de fotógrafos
+          </a>
+        ) : (
+          <Link
+            href={photographerLoginHref}
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar para o login de fotógrafos
+          </Link>
+        )}
         <span className="text-sm text-muted-foreground">Sessão isolada por RBAC</span>
       </div>
     </div>

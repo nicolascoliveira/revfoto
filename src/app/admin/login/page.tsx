@@ -3,6 +3,11 @@ import Image from "next/image";
 import "@/components/public-desktop/public-desktop.css";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { toAdminHref } from "@/lib/admin-routing";
+import {
+  isCurrentRequestOnAdminSubdomain,
+  resolvePhotographerLoginHref,
+} from "@/lib/admin-routing-server";
 import { PublicWordmark } from "@/components/public-desktop/public-wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
@@ -20,12 +25,19 @@ interface AdminLoginPageProps {
 export default async function AdminLoginPage({
   searchParams,
 }: AdminLoginPageProps) {
-  const session = await auth();
+  const [session, useSubdomain] = await Promise.all([
+    auth(),
+    isCurrentRequestOnAdminSubdomain(),
+  ]);
   if (session?.user?.role === "SUPER_ADMIN" && session.user.adminId) {
-    redirect("/admin");
+    redirect(toAdminHref("/", useSubdomain));
   }
 
-  const params = await searchParams;
+  const [params, photographerLoginHref] = await Promise.all([
+    searchParams,
+    resolvePhotographerLoginHref(useSubdomain),
+  ]);
+  const adminLoginHref = toAdminHref("/login", useSubdomain);
 
   return (
     <div data-public-desktop className="desktop-studio-auth desktop-studio-admin-login min-h-screen grid lg:grid-cols-12 bg-background">
@@ -44,7 +56,7 @@ export default async function AdminLoginPage({
         />
 
         <div className="relative z-10 flex items-center justify-between gap-4">
-          <PublicWordmark href="/admin/login" tone="light" size="lg" />
+          <PublicWordmark href={adminLoginHref} tone="light" size="lg" />
           <span className="inline-flex items-center rounded-full border border-accent/35 bg-fg-darkroom/80 px-4 py-1.5 text-sm font-medium text-fg-cream">
             Painel da Plataforma
           </span>
@@ -79,7 +91,7 @@ export default async function AdminLoginPage({
 
       <div className="desktop-studio-auth-form lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14">
         <header className="flex items-center justify-between lg:justify-end pb-4">
-          <PublicWordmark href="/admin/login" tone="dark" className="desktop-studio-auth-brand lg:hidden" />
+          <PublicWordmark href={adminLoginHref} tone="dark" className="desktop-studio-auth-brand lg:hidden" />
           <ThemeToggle />
         </header>
 
@@ -88,6 +100,7 @@ export default async function AdminLoginPage({
             <AdminLoginForm
               callbackUrl={params.callbackUrl}
               initialExpired={params.expired === "1"}
+              photographerLoginHref={photographerLoginHref}
             />
           </div>
         </main>

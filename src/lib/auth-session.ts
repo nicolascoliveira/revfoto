@@ -1,6 +1,10 @@
 import { cache } from "react";
 import { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
+import {
+  isCurrentRequestOnAdminSubdomain,
+} from "@/lib/admin-routing-server";
+import { toAdminHref } from "@/lib/admin-routing";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import type {
@@ -310,7 +314,8 @@ const getCachedSuperAdminSessionCheck = cache(
 export async function requireSuperAdminSession(): Promise<SuperAdminSessionProfile> {
   const checked = await getCachedSuperAdminSessionCheck();
   if (checked.status !== "ok") {
-    redirect("/admin/login");
+    const useSubdomain = await isCurrentRequestOnAdminSubdomain();
+    redirect(toAdminHref("/login", useSubdomain));
   }
   return checked.admin;
 }

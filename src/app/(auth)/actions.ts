@@ -1,10 +1,16 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { signIn, signOut } from "@/auth";
+import {
+  sanitizeAdminCallbackUrl,
+  toAdminHref,
+} from "@/lib/admin-routing";
+import { isCurrentRequestOnAdminSubdomain } from "@/lib/admin-routing-server";
 import { isGoogleOAuthConfigured } from "@/lib/auth-credentials";
 import { db } from "@/lib/db";
 import { enforceRateLimits } from "@/lib/rate-limit";
@@ -285,19 +291,19 @@ export async function loginSuperAdminAction(payload: {
     };
   }
 
-  const targetRedirect =
-    payload.callbackUrl && payload.callbackUrl.startsWith("/admin")
-      ? payload.callbackUrl
-      : "/admin";
+  const useSubdomain = await isCurrentRequestOnAdminSubdomain();
+  const targetRedirect = sanitizeAdminCallbackUrl(
+    payload.callbackUrl,
+    useSubdomain
+  );
 
   try {
     await signIn("admin-credentials", {
       email: parsed.data.email.toLowerCase(),
       password: parsed.data.password,
       totpCode: parsed.data.totpCode ?? "",
-      redirectTo: targetRedirect,
+      redirect: false,
     });
-    return {};
   } catch (error) {
     if (error instanceof AuthError) {
       const code = extractAuthErrorCode(error);
@@ -335,9 +341,13 @@ export async function loginSuperAdminAction(payload: {
     }
     throw error;
   }
+
+  redirect(targetRedirect);
 }
 
 export async function logoutAdminAction(): Promise<void> {
-  await signOut({ redirectTo: "/admin/login" });
+  const useSubdomain = await isCurrentRequestOnAdminSubdomain();
+  await signOut({ redirect: false });
+  redirect(toAdminHref("/login", useSubdomain));
 }
 

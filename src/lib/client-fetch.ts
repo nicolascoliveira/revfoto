@@ -9,7 +9,11 @@ export type ProtectedArea = "photographer" | "admin";
 export function redirectToExpiredLogin(area: ProtectedArea): void {
   if (typeof window === "undefined") return;
 
-  const loginPath = area === "admin" ? "/admin/login" : "/login";
+  const isLegacyAdminPath =
+    window.location.pathname === "/admin" ||
+    window.location.pathname.startsWith("/admin/");
+  const loginPath =
+    area === "admin" ? (isLegacyAdminPath ? "/admin/login" : "/login") : "/login";
   const currentPath = `${window.location.pathname}${window.location.search}`;
   const isAlreadyOnLogin =
     window.location.pathname === "/login" ||

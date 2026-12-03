@@ -31,7 +31,9 @@ import {
   ADMIN_NAV_ITEMS,
   type AdminNavItemConfig,
 } from "@/components/admin/admin-nav-items";
+import { AdminRoutingProvider } from "@/components/admin/admin-routing-context";
 import { AdminToastProvider } from "@/components/admin/admin-toast";
+import { toAdminHref } from "@/lib/admin-routing";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,6 +54,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface AdminShellProps {
+  useSubdomain?: boolean;
   admin: {
     adminId: string;
     name: string;
@@ -83,8 +86,8 @@ function getInitials(name: string): string {
 }
 
 function isNavActive(pathname: string, href: string): boolean {
-  if (href === "/admin") {
-    return pathname === "/admin";
+  if (href === "/" || href === "/admin") {
+    return pathname === "/" || pathname === "/admin";
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -173,6 +176,9 @@ function AdminNavLink({
 function AdminSidebar({
   admin,
   platformStatus,
+  navItems,
+  homeHref,
+  auditHref,
   pathname,
   pendingHref,
   onPendingChange,
@@ -184,6 +190,9 @@ function AdminSidebar({
 }: {
   admin: AdminShellProps["admin"];
   platformStatus: AdminShellProps["platformStatus"];
+  navItems: AdminNavItemConfig[];
+  homeHref: string;
+  auditHref: string;
   pathname: string;
   pendingHref: string | null;
   onPendingChange: (href: string, pending: boolean) => void;
@@ -196,14 +205,14 @@ function AdminSidebar({
   return (
     <div className="flex h-full flex-col bg-sidebar">
       <div className="flex h-16 items-center justify-between gap-2 border-b border-border px-5">
-        <BrandLogo href="/admin" />
+        <BrandLogo href={homeHref} />
         <span className="inline-flex items-center rounded-full bg-accent px-3 py-0.5 text-sm font-semibold text-accent-foreground">
           Admin
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1">
-        {ADMIN_NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isRouteActive = isNavActive(pathname, item.href);
           const isTargetPending = pendingHref === item.href;
           const active = pendingHref ? isTargetPending : isRouteActive;
@@ -257,9 +266,9 @@ function AdminSidebar({
         </div>
 
         <Link
-          href="/admin/audit"
+          href={auditHref}
           prefetch={true}
-          onClick={() => onNavigate?.("/admin/audit")}
+          onClick={() => onNavigate?.(auditHref)}
           className={cn(
             "flex min-h-11 items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-sm transition-colors",
             admin.twoFactorEnabled
@@ -294,12 +303,24 @@ function AdminSidebar({
 }
 
 export function AdminShell({
+  useSubdomain = false,
   admin,
   platformStatus,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const navItems = useMemo(
+    () =>
+      ADMIN_NAV_ITEMS.map((item) => ({
+        ...item,
+        href: toAdminHref(item.href, useSubdomain),
+      })),
+    [useSubdomain]
+  );
+  const homeHref = toAdminHref("/", useSubdomain);
+  const plansHref = toAdminHref("/plans", useSubdomain);
+  const auditHref = toAdminHref("/audit", useSubdomain);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggingOut, startLogout] = useTransition();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
@@ -384,8 +405,8 @@ export function AdminShell({
   );
 
   const currentNavItem =
-    ADMIN_NAV_ITEMS.find((item) => isNavActive(pathname, item.href)) ??
-    ADMIN_NAV_ITEMS[0];
+    navItems.find((item) => isNavActive(pathname, item.href)) ??
+    navItems[0];
 
   function handleLogout() {
     startLogout(async () => {
@@ -394,179 +415,187 @@ export function AdminShell({
   }
 
   return (
-    <AdminToastProvider>
-      <div className="min-h-screen flex bg-background text-foreground">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
-        >
-          Pular para o conteúdo principal
-        </a>
-        {/* Sidebar Desktop Fixa */}
-        <aside className="hidden lg:block w-[272px] shrink-0 border-r border-border">
-          <div className="sticky top-0 h-screen">
-            <AdminSidebar
-              admin={admin}
-              platformStatus={platformStatus}
-              pathname={pathname}
-              pendingHref={pendingHref}
-              onPendingChange={handlePendingChange}
-              onIntentPrefetch={handleIntentPrefetch}
-              onCancelIntentPrefetch={handleCancelIntentPrefetch}
-              onNavigate={handleStartNavigate}
-              onLogout={handleLogout}
-              isLoggingOut={isLoggingOut}
-            />
-          </div>
-        </aside>
-
-        <div className="flex-1 min-w-0 flex flex-col">
-          <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-            {isNavigating && (
-              <progress
-                aria-label="Carregando página"
-                className="enquadra-nav-progress absolute inset-x-0 top-0 z-40"
-              />
-            )}
-            <div className="flex items-center gap-3 min-w-0">
-              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-                <SheetTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label="Abrir navegação administrativa"
-                    className="lg:hidden shrink-0 h-11 w-11"
-                  >
-                    <Menu className="h-5 w-5" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="p-0 w-72">
-                  <SheetTitle className="sr-only">
-                    Navegação do Super Admin
-                  </SheetTitle>
-                  <AdminSidebar
-                    admin={admin}
-                    platformStatus={platformStatus}
-                    pathname={pathname}
-                    pendingHref={pendingHref}
-                    onPendingChange={handlePendingChange}
-                    onIntentPrefetch={handleIntentPrefetch}
-                    onCancelIntentPrefetch={handleCancelIntentPrefetch}
-                    onNavigate={(href) => {
-                      handleStartNavigate(href);
-                      setMobileMenuOpen(false);
-                    }}
-                    onLogout={handleLogout}
-                    isLoggingOut={isLoggingOut}
-                  />
-                </SheetContent>
-              </Sheet>
-
-              <div className="min-w-0">
-                <h1 className="text-base sm:text-lg font-semibold text-foreground truncate">
-                  {currentNavItem?.label ?? "Centro de Comando"}
-                </h1>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              {platformStatus.maintenanceMode && (
-                <Link
-                  href="/admin/plans"
-                  className="hidden md:inline-flex min-h-10 items-center gap-2 rounded-full border border-fg-warning-border bg-fg-warning-bg px-3 py-1 text-sm font-medium text-fg-warning-text"
-                >
-                  <Wrench className="h-4 w-4" aria-hidden="true" />
-                  Modo Manutenção
-                </Link>
-              )}
-
-              <Link
-                href="/admin/audit"
-                className="hidden md:inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "h-2 w-2 rounded-full",
-                    admin.twoFactorEnabled
-                      ? "bg-fg-success-text"
-                      : "bg-fg-warning-text"
-                  )}
-                />
-                {admin.twoFactorEnabled ? "2FA Ativo" : "2FA Desativado"}
-              </Link>
-
-              <Separator orientation="vertical" className="hidden md:block h-6" />
-
-              <ThemeToggle />
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-border bg-card px-2 pr-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                  >
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback>{getInitials(admin.name)}</AvatarFallback>
-                    </Avatar>
-                    <span className="hidden sm:inline max-w-[140px] truncate">
-                      {admin.name.split(" ")[0]}
-                    </span>
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-semibold text-foreground truncate">
-                        {admin.name}
-                      </p>
-                      <p className="text-sm text-muted-foreground truncate">
-                        {admin.email}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/plans">
-                      <Layers className="h-4 w-4 text-muted-foreground" />
-                      Planos & Governança
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/audit">
-                      <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-                      Segurança & 2FA TOTP
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    {isLoggingOut ? "Saindo..." : "Encerrar sessão"}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </header>
-
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className={cn(
-              "flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto focus:outline-none transition-opacity duration-150",
-              isNavigating && "opacity-75"
-            )}
+    <AdminRoutingProvider useSubdomain={useSubdomain}>
+      <AdminToastProvider>
+        <div className="min-h-screen flex bg-background text-foreground">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
           >
-            {children}
-          </main>
+            Pular para o conteúdo principal
+          </a>
+          {/* Sidebar Desktop Fixa */}
+          <aside className="hidden lg:block w-[272px] shrink-0 border-r border-border">
+            <div className="sticky top-0 h-screen">
+              <AdminSidebar
+                admin={admin}
+                platformStatus={platformStatus}
+                navItems={navItems}
+                homeHref={homeHref}
+                auditHref={auditHref}
+                pathname={pathname}
+                pendingHref={pendingHref}
+                onPendingChange={handlePendingChange}
+                onIntentPrefetch={handleIntentPrefetch}
+                onCancelIntentPrefetch={handleCancelIntentPrefetch}
+                onNavigate={handleStartNavigate}
+                onLogout={handleLogout}
+                isLoggingOut={isLoggingOut}
+              />
+            </div>
+          </aside>
+
+          <div className="flex-1 min-w-0 flex flex-col">
+            <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/90 backdrop-blur-sm px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+              {isNavigating && (
+                <progress
+                  aria-label="Carregando página"
+                  className="enquadra-nav-progress absolute inset-x-0 top-0 z-40"
+                />
+              )}
+              <div className="flex items-center gap-3 min-w-0">
+                <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                  <SheetTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Abrir navegação administrativa"
+                      className="lg:hidden shrink-0 h-11 w-11"
+                    >
+                      <Menu className="h-5 w-5" />
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="p-0 w-72">
+                    <SheetTitle className="sr-only">
+                      Navegação do Super Admin
+                    </SheetTitle>
+                    <AdminSidebar
+                      admin={admin}
+                      platformStatus={platformStatus}
+                      navItems={navItems}
+                      homeHref={homeHref}
+                      auditHref={auditHref}
+                      pathname={pathname}
+                      pendingHref={pendingHref}
+                      onPendingChange={handlePendingChange}
+                      onIntentPrefetch={handleIntentPrefetch}
+                      onCancelIntentPrefetch={handleCancelIntentPrefetch}
+                      onNavigate={(href) => {
+                        handleStartNavigate(href);
+                        setMobileMenuOpen(false);
+                      }}
+                      onLogout={handleLogout}
+                      isLoggingOut={isLoggingOut}
+                    />
+                  </SheetContent>
+                </Sheet>
+
+                <div className="min-w-0">
+                  <h1 className="text-base sm:text-lg font-semibold text-foreground truncate">
+                    {currentNavItem?.label ?? "Centro de Comando"}
+                  </h1>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 shrink-0">
+                {platformStatus.maintenanceMode && (
+                  <Link
+                    href={plansHref}
+                    className="hidden md:inline-flex min-h-10 items-center gap-2 rounded-full border border-fg-warning-border bg-fg-warning-bg px-3 py-1 text-sm font-medium text-fg-warning-text"
+                  >
+                    <Wrench className="h-4 w-4" aria-hidden="true" />
+                    Modo Manutenção
+                  </Link>
+                )}
+
+                <Link
+                  href={auditHref}
+                  className="hidden md:inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "h-2 w-2 rounded-full",
+                      admin.twoFactorEnabled
+                        ? "bg-fg-success-text"
+                        : "bg-fg-warning-text"
+                    )}
+                  />
+                  {admin.twoFactorEnabled ? "2FA Ativo" : "2FA Desativado"}
+                </Link>
+
+                <Separator orientation="vertical" className="hidden md:block h-6" />
+
+                <ThemeToggle />
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-border bg-card px-2 pr-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                    >
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback>{getInitials(admin.name)}</AvatarFallback>
+                      </Avatar>
+                      <span className="hidden sm:inline max-w-[140px] truncate">
+                        {admin.name.split(" ")[0]}
+                      </span>
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-64">
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-semibold text-foreground truncate">
+                          {admin.name}
+                        </p>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {admin.email}
+                        </p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href={plansHref}>
+                        <Layers className="h-4 w-4 text-muted-foreground" />
+                        Planos & Governança
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href={auditHref}>
+                        <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+                        Segurança & 2FA TOTP
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={handleLogout}
+                      disabled={isLoggingOut}
+                      className="text-destructive focus:text-destructive"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      {isLoggingOut ? "Saindo..." : "Encerrar sessão"}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </header>
+
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className={cn(
+                "flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto focus:outline-none transition-opacity duration-150",
+                isNavigating && "opacity-75"
+              )}
+            >
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
-    </AdminToastProvider>
+      </AdminToastProvider>
+    </AdminRoutingProvider>
   );
 }
 

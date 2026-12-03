@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { getAdminFinanceData } from "@/services/admin.service";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
+import { useAdminHref } from "@/components/admin/admin-routing-context";
 import { useAdminToast } from "@/components/admin/admin-toast";
 import { buildCsvDocument } from "@/lib/csv";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ type FinanceTabId = "transactions" | "payouts";
 
 export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
   const router = useRouter();
+  const adminHref = useAdminHref();
   const { notify } = useAdminToast();
   const [data, setData] = useState<FinanceData>(initialData);
   const [activeTab, setActiveTab] = useState<FinanceTabId>("transactions");
@@ -450,7 +452,7 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
                       <tr key={tx.id}>
                         <td>
                           <Link
-                            href={`/admin/tenants/${tx.photographerId}`}
+                            href={adminHref(`/tenants/${tx.photographerId}`)}
                             className="inline-flex min-h-11 sm:min-h-0 items-center font-semibold text-foreground hover:text-accent-text hover:underline"
                           >
                             {tx.studioDisplay}
@@ -549,7 +551,7 @@ export function AdminFinanceManager({ initialData }: AdminFinanceManagerProps) {
                       <tr key={p.id}>
                         <td>
                           <Link
-                            href={`/admin/tenants/${p.photographerId}`}
+                            href={adminHref(`/tenants/${p.photographerId}`)}
                             className="inline-flex min-h-11 sm:min-h-0 items-center font-semibold text-foreground hover:text-accent-text hover:underline"
                           >
                             {p.studioDisplay}
