@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import { requirePhotographerSession } from "@/lib/auth-session";
 import { serializeAddonsJson, type ProposalAddonItem } from "@/lib/addons";
 import { parseBlockedDatesJson } from "@/lib/calendar-ics";
+import { generatePublicBearerToken } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import {
   proposalSchema,
@@ -345,6 +346,7 @@ export async function createProposalAction(
     data: {
       photographerId,
       clientId: client.id,
+      publicToken: generatePublicBearerToken(),
       title: data.title.trim(),
       eventDate: data.eventDate ? parseUtcDateStart(data.eventDate) : null,
       eventLocation: data.eventLocation?.trim() || null,
@@ -705,6 +707,7 @@ export async function duplicateProposalAction(
     data: {
       photographerId,
       clientId: existing.clientId,
+      publicToken: generatePublicBearerToken(),
       title: `${existing.title} (Cópia)`.slice(0, 150),
       eventDate: existing.eventDate,
       eventLocation: existing.eventLocation,

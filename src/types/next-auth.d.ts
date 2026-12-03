@@ -11,6 +11,7 @@ declare module "next-auth" {
       photographerId?: string;
       adminId?: string;
       twoFactorEnabled?: boolean;
+      sessionVersion?: number;
       studioName?: string | null;
       planTier?: PlanTier;
     } & DefaultSession["user"];
@@ -22,6 +23,7 @@ declare module "next-auth" {
     photographerId?: string;
     adminId?: string;
     twoFactorEnabled?: boolean;
+    sessionVersion?: number;
     studioName?: string | null;
     planTier?: PlanTier;
   }
@@ -33,6 +35,7 @@ declare module "@auth/core/jwt" {
     photographerId?: string;
     adminId?: string;
     twoFactorEnabled?: boolean;
+    sessionVersion?: number;
     studioName?: string | null;
     planTier?: PlanTier;
   }

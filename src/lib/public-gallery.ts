@@ -191,6 +191,47 @@ export async function loadPublicGalleryData(
     accessPin: gallery.accessPin,
   });
 
+  const studioDisplayName =
+    gallery.photographer.studioName || gallery.photographer.name;
+
+  if (!isPinAuthorized) {
+    return {
+      id: gallery.id,
+      publicToken: gallery.publicToken,
+      requiresPin: true,
+      isPinAuthorized: false,
+      title: gallery.title,
+      mode: gallery.mode,
+      status: "AWAITING_SELECTION",
+      selectionDeadline: null,
+      isSelectionExpired: false,
+      includedPhotosLimit: 0,
+      baseExtraPhotoPrice: 0,
+      requireContractPaidToDownload: false,
+      contractSettled: false,
+      contractBlockingReason: null,
+      totalSelectedCount: 0,
+      extraSelectedCount: 0,
+      extraPhotosTotalAmount: 0,
+      appliedUnitPrice: 0,
+      nextTierHint: null,
+      selectionSubmittedAt: null,
+      deliveredAt: null,
+      highResExpiresAt: null,
+      archivedAt: null,
+      coverBannerUrl: null,
+      welcomeMessage: null,
+      studioDisplayName,
+      studioLogoUrl: gallery.photographer.logoUrl ?? null,
+      studioPhone: "",
+      studioEmail: "",
+      clientName: "Cliente",
+      pricingTiers: [],
+      photos: [],
+      activeOrder: null,
+    };
+  }
+
   const settlement = isGalleryContractSettled({
     requireContractPaidToDownload: gallery.requireContractPaidToDownload,
     contract: gallery.contract,
@@ -242,8 +283,6 @@ export async function loadPublicGalleryData(
   );
 
   const latestOrder = gallery.extraPhotoOrders[0] ?? null;
-  const studioDisplayName =
-    gallery.photographer.studioName || gallery.photographer.name;
   const gatewayCtx = await resolveActiveGatewayContext(gallery.photographerId).catch(
     () => null
   );

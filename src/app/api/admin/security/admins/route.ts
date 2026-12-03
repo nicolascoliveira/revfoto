@@ -107,34 +107,52 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const target = await db.platformAdmin.findUnique({
-    where: { id: targetId },
-    select: { id: true, name: true, email: true, isActive: true },
+  const txResult = await db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT id FROM "PlatformAdmin" WHERE "isActive" = true FOR UPDATE`;
+
+    const target = await tx.platformAdmin.findUnique({
+      where: { id: targetId },
+      select: { id: true, name: true, email: true, isActive: true },
+    });
+
+    if (!target) {
+      return {
+        kind: "error" as const,
+        status: 404,
+        error: "Operador não encontrado.",
+      };
+    }
+
+    if (!nextActive && target.isActive) {
+      const activeCount = await tx.platformAdmin.count({
+        where: { isActive: true },
+      });
+      if (activeCount <= 1) {
+        return {
+          kind: "error" as const,
+          status: 400,
+          error:
+            "É obrigatório manter ao menos um Super Admin ativo na plataforma.",
+        };
+      }
+    }
+
+    await tx.platformAdmin.update({
+      where: { id: targetId },
+      data: { isActive: nextActive },
+    });
+
+    return { kind: "ok" as const, target };
   });
 
-  if (!target) {
+  if (txResult.kind === "error") {
     return NextResponse.json(
-      { error: "Operador não encontrado." },
-      { status: 404 }
+      { error: txResult.error },
+      { status: txResult.status }
     );
   }
 
-  if (!nextActive && target.isActive) {
-    const activeCount = await db.platformAdmin.count({
-      where: { isActive: true },
-    });
-    if (activeCount <= 1) {
-      return NextResponse.json(
-        { error: "É obrigatório manter ao menos um Super Admin ativo na plataforma." },
-        { status: 400 }
-      );
-    }
-  }
-
-  await db.platformAdmin.update({
-    where: { id: targetId },
-    data: { isActive: nextActive },
-  });
+  const target = txResult.target;
 
   const meta = extractRequestClientMeta(request);
   await recordAdminAuditLog({

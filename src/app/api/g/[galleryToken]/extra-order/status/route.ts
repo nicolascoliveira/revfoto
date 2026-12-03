@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isCurrentRequestPinAuthorized } from "@/lib/gallery-access";
+import { buildRateLimitHeaders, enforceRateLimits } from "@/lib/rate-limit";
+import { extractClientIp } from "@/lib/request-meta";
 import { resolveActiveGatewayContext } from "@/services/gateway-connection.service";
 import { processMercadoPagoWebhookEvent } from "@/services/payment.service";
 
@@ -35,10 +37,24 @@ async function loadGalleryExtraOrderStatus(galleryToken: string) {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ galleryToken: string }> }
 ) {
   const { galleryToken } = await context.params;
+  const ip = extractClientIp(request);
+  const rl = await enforceRateLimits([
+    {
+      key: `rl:gallery-extra-status:${galleryToken}:${ip}`,
+      limit: 30,
+      windowMs: 60 * 1000,
+    },
+  ]);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Muitas consultas de status em sequência. Aguarde instantes." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
 
   let gallery = await loadGalleryExtraOrderStatus(galleryToken);
 
@@ -76,17 +92,26 @@ export async function GET(
     (tx.gatewayProvider ?? activeProvider) === "MERCADOPAGO" &&
     tx.externalPaymentId
   ) {
-    const syncResult = await processMercadoPagoWebhookEvent({
-      type: "payment",
-      data: { id: tx.externalPaymentId },
-    }).catch(() => null);
+    const syncCooldown = await enforceRateLimits([
+      {
+        key: `rl:mp-poll-sync:${tx.externalPaymentId}`,
+        limit: 1,
+        windowMs: 12 * 1000,
+      },
+    ]);
+    if (syncCooldown.allowed) {
+      const syncResult = await processMercadoPagoWebhookEvent({
+        type: "payment",
+        data: { id: tx.externalPaymentId },
+      }).catch(() => null);
 
-    if (syncResult && !syncResult.ignored) {
-      const refreshed = await loadGalleryExtraOrderStatus(galleryToken);
-      if (refreshed) {
-        gallery = refreshed;
-        latestOrder = refreshed.extraPhotoOrders[0] ?? null;
-        tx = latestOrder?.paymentTransaction ?? null;
+      if (syncResult && !syncResult.ignored) {
+        const refreshed = await loadGalleryExtraOrderStatus(galleryToken);
+        if (refreshed) {
+          gallery = refreshed;
+          latestOrder = refreshed.extraPhotoOrders[0] ?? null;
+          tx = latestOrder?.paymentTransaction ?? null;
+        }
       }
     }
   }

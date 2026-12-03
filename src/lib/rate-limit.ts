@@ -39,9 +39,15 @@ const globalForRateLimit = globalThis as unknown as {
   __fotogemRateLimitRedis?: IORedis;
 };
 
+const MAX_MEMORY_FALLBACK_ENTRIES = 10_000;
+
 function getRateLimitRedisClient(): IORedis | null {
-  if (globalForRateLimit.__fotogemRateLimitRedis) {
-    return globalForRateLimit.__fotogemRateLimitRedis;
+  const existing = globalForRateLimit.__fotogemRateLimitRedis;
+  if (existing) {
+    if (existing.status !== "end" && existing.status !== "close") {
+      return existing;
+    }
+    globalForRateLimit.__fotogemRateLimitRedis = undefined;
   }
 
   const redisUrl = (process.env.REDIS_URL || "redis://localhost:6379").trim();
@@ -53,8 +59,8 @@ function getRateLimitRedisClient(): IORedis | null {
     lazyConnect: true,
     connectTimeout: 2000,
     retryStrategy(times) {
-      if (times > 1) return null;
-      return 200;
+      if (times > 3) return null;
+      return Math.min(times * 250, 1000);
     },
   });
 
@@ -71,6 +77,19 @@ function consumeInMemoryRateLimit(rule: RateLimitRule): RateLimitResult {
   const existing = memoryFallbackBuckets.get(rule.key);
 
   if (!existing || now >= existing.expiresAtMs) {
+    if (!existing && memoryFallbackBuckets.size >= MAX_MEMORY_FALLBACK_ENTRIES) {
+      for (const [k, v] of memoryFallbackBuckets.entries()) {
+        if (now >= v.expiresAtMs) {
+          memoryFallbackBuckets.delete(k);
+        }
+      }
+      if (memoryFallbackBuckets.size >= MAX_MEMORY_FALLBACK_ENTRIES) {
+        const oldestKey = memoryFallbackBuckets.keys().next().value;
+        if (oldestKey !== undefined) {
+          memoryFallbackBuckets.delete(oldestKey);
+        }
+      }
+    }
     const next: MemoryBucket = {
       count: 1,
       expiresAtMs: now + rule.windowMs,

@@ -100,18 +100,10 @@ export async function POST(request: Request) {
         });
 
         if (existing) {
-          const fieldErrors: Record<string, string[]> = {};
-          if (existing.email === emailNormalized) {
-            fieldErrors.email = ["Este e-mail já está cadastrado."];
-          }
-          if (existing.cpfCnpj === cpfCnpjDigits) {
-            fieldErrors.cpfCnpj = ["Este CPF ou CNPJ já possui uma conta."];
-          }
-
           return NextResponse.json(
             {
-              error: "Já existe uma conta cadastrada com estes dados.",
-              fieldErrors,
+              error:
+                "Não foi possível concluir o cadastro com os dados informados. Verifique o e-mail e CPF/CNPJ ou acesse sua conta.",
             },
             { status: 409 }
           );

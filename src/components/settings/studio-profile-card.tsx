@@ -92,6 +92,8 @@ export function StudioProfileCard({
   const [bankAccountDigit, setBankAccountDigit] = useState(
     initialProfile.bankAccountDigit ?? ""
   );
+  const [emailChangePassword, setEmailChangePassword] = useState("");
+  const [emailChangeTotp, setEmailChangeTotp] = useState("");
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -118,6 +120,8 @@ export function StudioProfileCard({
     setBankAgency(initialProfile.bankAgency ?? "");
     setBankAccount(initialProfile.bankAccount ?? "");
     setBankAccountDigit(initialProfile.bankAccountDigit ?? "");
+    setEmailChangePassword("");
+    setEmailChangeTotp("");
     setProfileErrors({});
     setFeedbackError(null);
     setFeedbackSuccess(null);
@@ -222,6 +226,16 @@ export function StudioProfileCard({
       return;
     }
 
+    const isEmailChanging =
+      parsed.data.email !== initialProfile.email.toLowerCase();
+    if (isEmailChanging && !emailChangePassword.trim()) {
+      setProfileErrors({
+        currentPassword: "Informe sua senha atual para alterar o e-mail.",
+      });
+      setFeedbackError("Informe sua senha atual para confirmar a troca de e-mail.");
+      return;
+    }
+
     setSavingProfile(true);
     try {
       const res = await fetch("/api/photographer/profile", {
@@ -237,6 +251,12 @@ export function StudioProfileCard({
           bankAgency: parsed.data.bankAgency ?? "",
           bankAccount: parsed.data.bankAccount ?? "",
           bankAccountDigit: parsed.data.bankAccountDigit ?? "",
+          ...(isEmailChanging
+            ? {
+                currentPassword: emailChangePassword,
+                totpCode: emailChangeTotp.trim(),
+              }
+            : {}),
         }),
       });
       const data = await res.json();
@@ -609,6 +629,59 @@ export function StudioProfileCard({
                 )}
               </div>
             </div>
+
+            {email.trim().toLowerCase() !== initialProfile.email.toLowerCase() && (
+              <div className="rounded-lg border border-border bg-background/70 p-4 space-y-3">
+                <p className="text-sm font-semibold text-foreground">
+                  Confirmação para alteração de e-mail
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof-email-current-pass">Senha atual *</Label>
+                    <Input
+                      id="prof-email-current-pass"
+                      type="password"
+                      value={emailChangePassword}
+                      onChange={(e) => {
+                        setEmailChangePassword(e.target.value);
+                        if (profileErrors.currentPassword) {
+                          setProfileErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.currentPassword;
+                            return next;
+                          });
+                        }
+                      }}
+                      disabled={savingProfile}
+                    />
+                    {profileErrors.currentPassword && (
+                      <p className="text-sm text-destructive">
+                        {profileErrors.currentPassword}
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof-email-totp">Código 2FA (se ativo)</Label>
+                    <Input
+                      id="prof-email-totp"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="000000"
+                      value={emailChangeTotp}
+                      onChange={(e) =>
+                        setEmailChangeTotp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                      }
+                      disabled={savingProfile}
+                    />
+                    {profileErrors.totpCode && (
+                      <p className="text-sm text-destructive">
+                        {profileErrors.totpCode}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="rounded-lg border border-border bg-background/70 p-4 space-y-3">
               <div className="flex items-center gap-2">

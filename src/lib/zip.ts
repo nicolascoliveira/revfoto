@@ -26,7 +26,10 @@ export function sanitizeZipEntryFilename(rawName: string): string {
     .pop()
     ?.replace(/[\x00-\x1f<>:"|?*]/g, "_")
     .trim();
-  return cleaned && cleaned.length > 0 ? cleaned.slice(0, 180) : "arquivo.bin";
+  if (!cleaned || cleaned === "." || cleaned === "..") {
+    return "arquivo.bin";
+  }
+  return cleaned.slice(0, 180);
 }
 
 export function deduplicateZipFilenames(

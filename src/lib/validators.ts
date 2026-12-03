@@ -102,6 +102,15 @@ export const loginSchema = z.object({
     .string()
     .min(1, "Informe sua senha")
     .min(6, "A senha deve ter pelo menos 6 caracteres"),
+  totpCode: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "" || /^\d{6}$/.test(val.replace(/\s+/g, "")),
+      "Informe o código 2FA de 6 dígitos."
+    )
+    .optional()
+    .or(z.literal("")),
 });
 
 export const registerSchema = z
@@ -781,6 +790,15 @@ export const pixKeyUpdateSchema = z
       errorMap: () => ({ message: "Selecione o tipo da chave Pix." }),
     }),
     pixKey: z.string().trim().min(3, "Informe sua chave Pix de destino."),
+    totpCode: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || /^\d{6}$/.test(val.replace(/\s+/g, "")),
+        "Informe o código 2FA de 6 dígitos."
+      )
+      .optional()
+      .or(z.literal("")),
   })
   .superRefine((data, ctx) => {
     if (!isValidPixKeyByType(data.pixKeyType, data.pixKey)) {
@@ -864,6 +882,15 @@ export const asaasOnboardingSchema = z
       errorMap: () => ({ message: "Selecione o tipo da chave Pix." }),
     }),
     pixKey: z.string().trim().min(3, "Informe a chave Pix para saques."),
+    totpCode: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || /^\d{6}$/.test(val.replace(/\s+/g, "")),
+        "Informe o código 2FA de 6 dígitos."
+      )
+      .optional()
+      .or(z.literal("")),
   })
   .superRefine((data, ctx) => {
     const cpfCnpjDigits = normalizeDigits(data.cpfCnpj);
@@ -1171,6 +1198,17 @@ export const photographerProfileSchema = z.object({
     .string()
     .trim()
     .max(4, "Dígito da conta muito longo")
+    .optional()
+    .or(z.literal("")),
+  currentPassword: z
+    .string()
+    .max(128, "Senha atual muito longa")
+    .optional()
+    .or(z.literal("")),
+  totpCode: z
+    .string()
+    .trim()
+    .max(10, "Código 2FA inválido")
     .optional()
     .or(z.literal("")),
 });

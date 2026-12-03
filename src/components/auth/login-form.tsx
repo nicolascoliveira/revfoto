@@ -27,6 +27,9 @@ function resolveInitialOAuthError(oauthError?: string | null): string | null {
   if (oauthError === "OAuthEmailNotVerified") {
     return "Sua conta Google precisa estar com e-mail verificado para acessar o painel.";
   }
+  if (oauthError === "OAuthTwoFactorRequired") {
+    return "Esta conta possui autenticação em duas etapas (2FA) ativa. Entre utilizando seu e-mail, senha e código 2FA.";
+  }
   return "Não foi possível concluir o acesso via Google. Tente novamente ou entre com e-mail e senha.";
 }
 
@@ -41,6 +44,8 @@ export function LoginForm({
 }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(
     initialSuspended
@@ -83,12 +88,17 @@ export function LoginForm({
     e.preventDefault();
     setFormError(null);
 
-    const parsed = loginSchema.safeParse({ email, password });
+    const parsed = loginSchema.safeParse({
+      email,
+      password,
+      totpCode: requiresTwoFactor ? totpCode : undefined,
+    });
     if (!parsed.success) {
       const nextErrors: Record<string, string> = {};
       const flat = parsed.error.flatten().fieldErrors;
       if (flat.email?.[0]) nextErrors.email = flat.email[0];
       if (flat.password?.[0]) nextErrors.password = flat.password[0];
+      if (flat.totpCode?.[0]) nextErrors.totpCode = flat.totpCode[0];
       setFieldErrors(nextErrors);
       shouldFocusErrorRef.current = true;
       setFormError("Revise os dados informados antes de entrar.");
@@ -99,9 +109,13 @@ export function LoginForm({
       const result = await loginPhotographerAction({
         email: parsed.data.email,
         password: parsed.data.password,
+        totpCode: requiresTwoFactor ? totpCode : undefined,
         callbackUrl,
       });
 
+      if (result?.requiresTwoFactor) {
+        setRequiresTwoFactor(true);
+      }
       if (result?.error) {
         shouldFocusErrorRef.current = true;
         setFormError(result.error);
@@ -228,6 +242,31 @@ export function LoginForm({
             <p id="login-password-error" className="text-sm text-destructive">{fieldErrors.password}</p>
           )}
         </div>
+
+        {requiresTwoFactor && (
+          <div className="space-y-2">
+            <Label htmlFor="login-totp">Código 2FA (6 dígitos)</Label>
+            <Input
+              id="login-totp"
+              name="totpCode"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="000000"
+              value={totpCode}
+              onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              aria-invalid={Boolean(fieldErrors.totpCode)}
+              aria-describedby={fieldErrors.totpCode ? "login-totp-error" : undefined}
+              disabled={busy}
+            />
+            {fieldErrors.totpCode && (
+              <p id="login-totp-error" className="text-sm text-destructive">
+                {fieldErrors.totpCode}
+              </p>
+            )}
+          </div>
+        )}
 
         <Button
           type="submit"

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/crypto";
 import { enforceRateLimits } from "@/lib/rate-limit";
 import { extractClientIp, type HeadersLike } from "@/lib/request-meta";
-import { verifyTotpCode } from "@/lib/totp";
+import { verifyAndConsumeTotpCode } from "@/lib/totp";
 import { adminLoginSchema, loginSchema } from "@/lib/validators";
 
 const AUTH_LOGIN_WINDOW_MS = 15 * 60 * 1000;
@@ -27,6 +27,8 @@ export type PhotographerAuthResult =
         email: string;
         studioName: string | null;
         planTier: PlanTier;
+        twoFactorEnabled: boolean;
+        sessionVersion: number;
       };
     }
   | {
@@ -35,7 +37,9 @@ export type PhotographerAuthResult =
         | "invalid_input"
         | "too_many_attempts"
         | "invalid_credentials"
-        | "account_suspended";
+        | "account_suspended"
+        | "two_factor_required"
+        | "invalid_two_factor";
     };
 
 export type AdminAuthResult =
@@ -48,6 +52,7 @@ export type AdminAuthResult =
         name: string;
         email: string;
         twoFactorEnabled: boolean;
+        sessionVersion: number;
       };
     }
   | {
@@ -114,6 +119,9 @@ export async function verifyPhotographerLoginCredentials(
       passwordHash: true,
       planTier: true,
       accountStatus: true,
+      twoFactorEnabled: true,
+      twoFactorSecretEncrypted: true,
+      sessionVersion: true,
     },
   });
 
@@ -133,6 +141,30 @@ export async function verifyPhotographerLoginCredentials(
     return { ok: false, errorCode: "account_suspended" };
   }
 
+  if (photographer.twoFactorEnabled) {
+    const code = (parsed.data.totpCode ?? "").replace(/\D/g, "");
+    if (!code) {
+      return { ok: false, errorCode: "two_factor_required" };
+    }
+    if (!photographer.twoFactorSecretEncrypted) {
+      return { ok: false, errorCode: "invalid_two_factor" };
+    }
+    let secret: string;
+    try {
+      secret = decryptSecret(photographer.twoFactorSecretEncrypted);
+    } catch {
+      return { ok: false, errorCode: "invalid_two_factor" };
+    }
+    const consumed = await verifyAndConsumeTotpCode({
+      scope: `photographer:${photographer.id}`,
+      secret,
+      code,
+    });
+    if (!consumed) {
+      return { ok: false, errorCode: "invalid_two_factor" };
+    }
+  }
+
   return {
     ok: true,
     user: {
@@ -143,6 +175,8 @@ export async function verifyPhotographerLoginCredentials(
       email: photographer.email,
       studioName: photographer.studioName,
       planTier: photographer.planTier,
+      twoFactorEnabled: photographer.twoFactorEnabled,
+      sessionVersion: photographer.sessionVersion,
     },
   };
 }
@@ -185,6 +219,7 @@ export async function verifyAdminLoginCredentials(
       isActive: true,
       twoFactorEnabled: true,
       twoFactorSecretEncrypted: true,
+      sessionVersion: true,
     },
   });
 
@@ -218,7 +253,12 @@ export async function verifyAdminLoginCredentials(
     } catch {
       return { ok: false, errorCode: "invalid_two_factor" };
     }
-    if (!verifyTotpCode({ secret, code })) {
+    const consumed = await verifyAndConsumeTotpCode({
+      scope: `admin:${admin.id}`,
+      secret,
+      code,
+    });
+    if (!consumed) {
       return { ok: false, errorCode: "invalid_two_factor" };
     }
   }
@@ -250,6 +290,7 @@ export async function verifyAdminLoginCredentials(
       name: admin.name,
       email: admin.email,
       twoFactorEnabled: admin.twoFactorEnabled,
+      sessionVersion: admin.sessionVersion,
     },
   };
 }

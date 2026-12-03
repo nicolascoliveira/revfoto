@@ -6,8 +6,9 @@ import {
   buildRateLimitHeaders,
   enforceRateLimits,
 } from "@/lib/rate-limit";
-import { extractClientIp } from "@/lib/request-meta";
+import { extractClientIp, extractRequestClientMeta } from "@/lib/request-meta";
 import { adminLoginSchema } from "@/lib/validators";
+import { recordAdminAuditLog } from "@/services/admin.service";
 
 const PRECHECK_WINDOW_MS = 15 * 60 * 1000;
 let cachedDummyHash: string | null = null;
@@ -35,6 +36,16 @@ export async function POST(request: Request) {
     ]);
 
     if (!ipLimit.allowed) {
+      const meta = extractRequestClientMeta(request);
+      await recordAdminAuditLog({
+        adminId: null,
+        adminEmail: "desconhecido@precheck",
+        action: "ADMIN_LOGIN_PRECHECK_BLOCKED",
+        targetType: "PLATFORM_ADMIN",
+        summary: `Precheck admin bloqueado por limite de IP (${clientIp}).`,
+        ...meta,
+      }).catch(() => undefined);
+
       return NextResponse.json(
         {
           error:
@@ -67,6 +78,16 @@ export async function POST(request: Request) {
     ]);
 
     if (!emailLimit.allowed) {
+      const meta = extractRequestClientMeta(request);
+      await recordAdminAuditLog({
+        adminId: null,
+        adminEmail: emailNormalized,
+        action: "ADMIN_LOGIN_PRECHECK_BLOCKED",
+        targetType: "PLATFORM_ADMIN",
+        summary: `Precheck admin bloqueado por limite de tentativas para ${emailNormalized}.`,
+        ...meta,
+      }).catch(() => undefined);
+
       return NextResponse.json(
         {
           error:
@@ -102,6 +123,17 @@ export async function POST(request: Request) {
       admin.passwordHash
     );
     if (!matches) {
+      const meta = extractRequestClientMeta(request);
+      await recordAdminAuditLog({
+        adminId: admin.id,
+        adminEmail: emailNormalized,
+        action: "ADMIN_LOGIN_PRECHECK_FAILED",
+        targetType: "PLATFORM_ADMIN",
+        targetId: admin.id,
+        summary: `Senha incorreta informada no precheck administrativo para ${emailNormalized}.`,
+        ...meta,
+      }).catch(() => undefined);
+
       return NextResponse.json(
         { error: "Credenciais de Super Admin inválidas." },
         { status: 401 }

@@ -13,6 +13,12 @@ const PLACEHOLDER_MP_VALUES = new Set([
   "seu-app-id",
   "sua-client-secret",
   "changeme",
+  "chave-secreta-gerada-com-openssl",
+  "chave-32-bytes-para-criptografar-api-keys-dos-tenants",
+  "segredo-hmac-asaas-opcional",
+  "token-webhook-evolution",
+  "segredo-hmac-evolution-opcional",
+  "segredo-forte-para-endpoint-cron-notifications",
 ]);
 
 function isPlaceholderMpValue(value: string | undefined): boolean {
@@ -21,7 +27,12 @@ function isPlaceholderMpValue(value: string | undefined): boolean {
   return (
     PLACEHOLDER_MP_VALUES.has(normalized) ||
     normalized.startsWith("seu-") ||
-    normalized.startsWith("sua-")
+    normalized.startsWith("sua-") ||
+    normalized.startsWith("segredo-") ||
+    normalized.startsWith("token-webhook-") ||
+    normalized.startsWith("token-secreto-") ||
+    normalized.startsWith("chave-secreta-") ||
+    normalized.startsWith("chave-32-bytes-")
   );
 }
 
@@ -74,6 +85,9 @@ export function getMercadoPagoAppCredentials(): {
 }
 
 function getMercadoPagoAppFallbackAccessToken(): string | null {
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
   const token = process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() || "";
   if (!token || isPlaceholderMpValue(token)) {
     return null;
@@ -102,13 +116,16 @@ export function getMercadoPagoRedirectUri(origin?: string | null): string {
 }
 
 function getOAuthStateSecret(): string {
-  const secret =
-    process.env.MERCADOPAGO_OAUTH_STATE_SECRET?.trim() ||
-    process.env.NEXTAUTH_SECRET?.trim() ||
-    process.env.ENCRYPTION_KEY?.trim() ||
-    "";
+  const candidates = [
+    process.env.MERCADOPAGO_OAUTH_STATE_SECRET?.trim() || "",
+    process.env.NEXTAUTH_SECRET?.trim() || "",
+    process.env.ENCRYPTION_KEY?.trim() || "",
+  ];
 
-  if (!secret || secret === "changeme") {
+  const secret =
+    candidates.find((c) => Boolean(c) && !isPlaceholderMpValue(c)) ?? "";
+
+  if (!secret) {
     if (process.env.NODE_ENV === "production") {
       throw new MercadoPagoApiError(
         "Segredo de assinatura OAuth2 do Mercado Pago não configurado.",
@@ -607,6 +624,7 @@ export interface MercadoPagoPaymentApiResponse {
   id: number | string;
   status: string;
   status_detail?: string;
+  currency_id?: string;
   transaction_amount?: number;
   transaction_details?: {
     net_received_amount?: number;
@@ -960,15 +978,6 @@ export function verifyMercadoPagoWebhookRequest(params: {
 }): { ok: boolean; reason?: string; dataId?: string } {
   const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET?.trim() || "";
   if (isPlaceholderMpValue(secret)) {
-    if (process.env.NODE_ENV !== "production" && !process.env.VITEST) {
-      return {
-        ok: true,
-        dataId:
-          params.dataIdFromQuery?.trim() ||
-          params.dataIdFromBody?.trim() ||
-          "",
-      };
-    }
     return {
       ok: false,
       reason: "MERCADOPAGO_WEBHOOK_SECRET não configurado.",
@@ -977,8 +986,21 @@ export function verifyMercadoPagoWebhookRequest(params: {
 
   const sigHeader = params.xSignature?.trim() || "";
   const requestId = params.xRequestId?.trim() || "";
-  const dataId =
-    params.dataIdFromQuery?.trim() || params.dataIdFromBody?.trim() || "";
+  const queryDataId = params.dataIdFromQuery?.trim() || "";
+  const bodyDataId = params.dataIdFromBody?.trim() || "";
+
+  if (
+    queryDataId &&
+    bodyDataId &&
+    queryDataId.toLowerCase() !== bodyDataId.toLowerCase()
+  ) {
+    return {
+      ok: false,
+      reason: "Divergência entre data.id da query string e do corpo JSON.",
+    };
+  }
+
+  const dataId = queryDataId || bodyDataId;
 
   if (!sigHeader || !requestId || !dataId) {
     return {
@@ -1000,8 +1022,12 @@ export function verifyMercadoPagoWebhookRequest(params: {
   }
 
   const tsNum = Number(ts);
+  if (!Number.isFinite(tsNum) || tsNum <= 0) {
+    return { ok: false, reason: "Timestamp do header x-signature inválido." };
+  }
+
   const maxAge = params.maxAgeSeconds ?? 900;
-  if (Number.isFinite(tsNum) && maxAge > 0) {
+  if (maxAge > 0) {
     const nowSec = Math.floor(Date.now() / 1000);
     // Aceita timestamp em segundos ou milissegundos caso enviado assim em testes/ambiente
     const normalizedTsSec = tsNum > 1e12 ? Math.floor(tsNum / 1000) : tsNum;

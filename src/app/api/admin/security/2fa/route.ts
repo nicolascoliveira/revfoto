@@ -3,14 +3,20 @@ import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { requireAdminApiSession } from "@/lib/auth-session";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
+import {
+  buildRateLimitHeaders,
+  enforceRateLimits,
+} from "@/lib/rate-limit";
 import { extractRequestClientMeta } from "@/lib/request-meta";
 import {
   buildTotpOtpAuthUri,
   generateTotpSecret,
-  verifyTotpCode,
+  verifyAndConsumeTotpCode,
 } from "@/lib/totp";
 import { adminTwoFactorConfirmSchema } from "@/lib/validators";
 import { recordAdminAuditLog } from "@/services/admin.service";
+
+const ADMIN_2FA_WINDOW_MS = 15 * 60 * 1000;
 
 const ADMIN_2FA_SETUP_PURPOSE = "ADMIN_2FA_SETUP";
 const ADMIN_2FA_SETUP_TTL_MS = 10 * 60 * 1000;
@@ -122,6 +128,25 @@ export async function POST(request: Request) {
     }
 
     if (action === "confirm") {
+      const rateLimit = await enforceRateLimits([
+        {
+          key: `rl:2fa:admin:${guard.admin.adminId}`,
+          limit: 5,
+          windowMs: ADMIN_2FA_WINDOW_MS,
+        },
+        {
+          key: `rl:2fa:admin:ip:${meta.ipAddress}`,
+          limit: 15,
+          windowMs: ADMIN_2FA_WINDOW_MS,
+        },
+      ]);
+      if (!rateLimit.allowed) {
+        return NextResponse.json(
+          { error: "Muitas tentativas de verificação 2FA. Aguarde alguns minutos." },
+          { status: 429, headers: buildRateLimitHeaders(rateLimit) }
+        );
+      }
+
       if (
         body &&
         typeof body === "object" &&
@@ -149,6 +174,16 @@ export async function POST(request: Request) {
         );
       }
 
+      if (guard.admin.twoFactorEnabled) {
+        return NextResponse.json(
+          {
+            error:
+              "O 2FA já está ativado nesta conta. Desative-o antes de reconfigurar.",
+          },
+          { status: 409 }
+        );
+      }
+
       const tokenCheck = verifyAdmin2faSetupToken(
         parsed.data.setupToken,
         guard.admin.adminId
@@ -158,10 +193,11 @@ export async function POST(request: Request) {
       }
 
       if (
-        !verifyTotpCode({
+        !(await verifyAndConsumeTotpCode({
+          scope: `admin:${guard.admin.adminId}`,
           secret: tokenCheck.secret,
           code: parsed.data.code,
-        })
+        }))
       ) {
         return NextResponse.json(
           {
@@ -180,6 +216,7 @@ export async function POST(request: Request) {
         data: {
           twoFactorEnabled: true,
           twoFactorSecretEncrypted: encryptSecret(tokenCheck.secret),
+          sessionVersion: { increment: 1 },
         },
       });
 
@@ -221,6 +258,26 @@ export async function DELETE(request: Request) {
     const guard = await requireAdminApiSession();
     if (!guard.ok) return guard.response;
 
+    const meta = extractRequestClientMeta(request);
+    const rateLimit = await enforceRateLimits([
+      {
+        key: `rl:2fa:admin:${guard.admin.adminId}`,
+        limit: 5,
+        windowMs: ADMIN_2FA_WINDOW_MS,
+      },
+      {
+        key: `rl:2fa:admin:ip:${meta.ipAddress}`,
+        limit: 15,
+        windowMs: ADMIN_2FA_WINDOW_MS,
+      },
+    ]);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Muitas tentativas de verificação 2FA. Aguarde alguns minutos." },
+        { status: 429, headers: buildRateLimitHeaders(rateLimit) }
+      );
+    }
+
     const body = await request.json().catch(() => ({}));
     const code = typeof body?.code === "string" ? body.code : "";
 
@@ -242,7 +299,13 @@ export async function DELETE(request: Request) {
 
     if (admin.twoFactorEnabled && admin.twoFactorSecretEncrypted) {
       const secret = decryptSecret(admin.twoFactorSecretEncrypted);
-      if (!verifyTotpCode({ secret, code })) {
+      if (
+        !(await verifyAndConsumeTotpCode({
+          scope: `admin:${admin.id}`,
+          secret,
+          code,
+        }))
+      ) {
         return NextResponse.json(
           {
             error:
@@ -258,10 +321,10 @@ export async function DELETE(request: Request) {
       data: {
         twoFactorEnabled: false,
         twoFactorSecretEncrypted: null,
+        sessionVersion: { increment: 1 },
       },
     });
 
-    const meta = extractRequestClientMeta(request);
     await recordAdminAuditLog({
       adminId: guard.admin.adminId,
       adminEmail: guard.admin.email,

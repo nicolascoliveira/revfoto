@@ -15,6 +15,18 @@ import {
   resolveRequestOrigin,
 } from "../connect/route";
 
+function clearMpOAuthNonceCookie(res: NextResponse): void {
+  res.cookies.set({
+    name: MP_OAUTH_NONCE_COOKIE,
+    value: "",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/api/payments/mercadopago",
+    maxAge: 0,
+  });
+}
+
 export async function GET(request: Request) {
   const guard = await requirePhotographerApiSession();
 
@@ -123,7 +135,7 @@ export async function GET(request: Request) {
       { error: stateCheck.reason },
       { status: 403 }
     );
-    res.cookies.delete(MP_OAUTH_NONCE_COOKIE);
+    clearMpOAuthNonceCookie(res);
     return res;
   }
 
@@ -152,7 +164,7 @@ export async function GET(request: Request) {
         : `Falha na autorização Mercado Pago (${oauthError}).`
     );
     const res = NextResponse.redirect(failUrl);
-    res.cookies.delete(MP_OAUTH_NONCE_COOKIE);
+    clearMpOAuthNonceCookie(res);
     return res;
   }
 
@@ -161,7 +173,7 @@ export async function GET(request: Request) {
       { error: "Código de autorização (code) ausente no callback OAuth2." },
       { status: 400 }
     );
-    res.cookies.delete(MP_OAUTH_NONCE_COOKIE);
+    clearMpOAuthNonceCookie(res);
     return res;
   }
 
@@ -183,7 +195,7 @@ export async function GET(request: Request) {
         connected: true,
         connection,
       });
-      jsonRes.cookies.delete(MP_OAUTH_NONCE_COOKIE);
+      clearMpOAuthNonceCookie(jsonRes);
       return jsonRes;
     }
 
@@ -205,7 +217,7 @@ export async function GET(request: Request) {
     const okUrl = new URL("/finance/onboarding", origin);
     okUrl.searchParams.set("mp", "connected");
     const redirectRes = NextResponse.redirect(okUrl);
-    redirectRes.cookies.delete(MP_OAUTH_NONCE_COOKIE);
+    clearMpOAuthNonceCookie(redirectRes);
     return redirectRes;
   } catch (error) {
     const message =
@@ -213,7 +225,7 @@ export async function GET(request: Request) {
         ? error.message
         : "Não foi possível finalizar a autenticação com o Mercado Pago.";
     const res = NextResponse.json({ error: message }, { status: 502 });
-    res.cookies.delete(MP_OAUTH_NONCE_COOKIE);
+    clearMpOAuthNonceCookie(res);
     return res;
   }
 }

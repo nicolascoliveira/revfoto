@@ -9,6 +9,7 @@ import type {
   PlanTier,
 } from "@prisma/client";
 import { requirePhotographerSession } from "@/lib/auth-session";
+import { generatePublicBearerToken } from "@/lib/crypto";
 import { db, withServiceDb } from "@/lib/db";
 import {
   deleteStorageObjects,
@@ -28,6 +29,7 @@ import {
   dispatchStudioNotifications,
   notifyGalleryPublished,
 } from "@/services/notification.service";
+import { cancelPendingGalleryExtraCharges } from "@/services/payment.service";
 import { gallerySchema, type GalleryInput } from "@/lib/validators";
 
 export interface SerializedPricingTier {
@@ -268,6 +270,7 @@ export async function createGalleryAction(
         photographerId,
         clientId: client.id,
         contractId: normalizedContractId,
+        publicToken: generatePublicBearerToken(),
         title: parsed.data.title.trim(),
         mode: parsed.data.mode,
         status: "DRAFT",
@@ -361,6 +364,9 @@ export async function updateGalleryAction(
           select: { id: true },
           take: 1,
         },
+        _count: {
+          select: { photos: true },
+        },
       },
     });
 
@@ -416,6 +422,14 @@ export async function updateGalleryAction(
         normalizeTiersForCompare(sortedTiers),
         normalizeTiersForCompare(existing.pricingTiers)
       );
+
+    if (parsed.data.mode !== existing.mode && existing._count.photos > 0) {
+      return {
+        ok: false as const,
+        error:
+          "Não é possível alterar o modo da galeria (Prova / Pronta para Download) após o envio de fotos.",
+      };
+    }
 
     if (isCommercialFrozen && commercialChanged) {
       return {
@@ -521,12 +535,49 @@ export async function updateGalleryStatusAction(
     };
   }
 
-  await db.gallery.update({
-    where: { id: galleryId },
-    data: {
-      status: nextStatus,
-      ...(nextStatus === "DELIVERED" ? { deliveredAt: new Date() } : {}),
-    },
+  if (
+    gallery.status === "PENDING_EXTRA_PAY" &&
+    nextStatus === "AWAITING_SELECTION"
+  ) {
+    await cancelPendingGalleryExtraCharges(galleryId);
+  }
+
+  await db.$transaction(async (tx) => {
+    await tx.gallery.update({
+      where: { id: galleryId },
+      data: {
+        status: nextStatus,
+        ...(nextStatus === "DELIVERED" ? { deliveredAt: new Date() } : {}),
+      },
+    });
+
+    if (gallery.status === "DELIVERED" && nextStatus !== "DELIVERED") {
+      await tx.galleryPhoto.updateMany({
+        where: { galleryId },
+        data: { isUnlockedForDownload: false },
+      });
+    }
+
+    if (
+      gallery.status === "PENDING_EXTRA_PAY" &&
+      nextStatus === "AWAITING_SELECTION"
+    ) {
+      await tx.paymentTransaction.updateMany({
+        where: {
+          origin: "EXTRA_PHOTOS_ORDER",
+          status: "PENDING",
+          extraPhotoOrder: { galleryId },
+        },
+        data: { status: "CANCELED" },
+      });
+      await tx.extraPhotoOrder.updateMany({
+        where: {
+          galleryId,
+          status: "PENDING",
+        },
+        data: { status: "CANCELED" },
+      });
+    }
   });
 
   if (
@@ -830,6 +881,10 @@ export async function deleteGalleryAction(
 
   const objectsToDelete: Array<{ bucket: StorageBucketKind; key: string }> = [];
   let freedBytes = BigInt(0);
+
+  if (gallery.zipArchiveKey) {
+    objectsToDelete.push({ bucket: "private", key: gallery.zipArchiveKey });
+  }
 
   for (const photo of gallery.photos) {
     freedBytes += photo.fileSizeBytes;

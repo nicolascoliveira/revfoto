@@ -64,18 +64,30 @@ export async function POST(request: Request) {
   const eventType = String(
     payload.action || payload.type || payload.topic || "payment.updated"
   ).trim();
-  const resourceId = bodyDataId || queryDataId || null;
+  const verifiedDataId = verification.dataId || queryDataId || bodyDataId || null;
+  const resourceId = verifiedDataId;
+  const xRequestId = request.headers.get("x-request-id")?.trim() || null;
   const topLevelId =
     payload.id !== undefined && payload.id !== null
       ? String(payload.id).trim()
       : null;
+  const externalEventId = xRequestId
+    ? `${verifiedDataId ?? "mp"}:${xRequestId}`
+    : topLevelId;
+  const effectiveRawBody =
+    !bodyDataId && verifiedDataId
+      ? JSON.stringify({
+          ...payload,
+          data: { ...(payload.data ?? {}), id: verifiedDataId },
+        })
+      : rawBody;
 
   const { eventKey, externalId } = buildNonPiiWebhookEventKey({
     provider: "mercadopago",
-    externalEventId: topLevelId,
+    externalEventId,
     eventType,
     resourceId,
-    rawBody,
+    rawBody: effectiveRawBody,
   });
 
   // 2. Claim idempotente na tabela ProcessedWebhookEvent
@@ -86,7 +98,7 @@ export async function POST(request: Request) {
     eventType,
     resourceType: String(payload.type || payload.topic || "payment"),
     resourceId,
-    rawBody,
+    rawBody: effectiveRawBody,
   });
 
   if (!claim.claimed) {

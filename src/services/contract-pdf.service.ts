@@ -40,6 +40,7 @@ export async function ensureSignedContractPdfBuffer(params: {
   storageKey: string;
   proposalStatus: string;
   contractId: string;
+  isClientAnonymized: boolean;
 } | null> {
   const contract = await db.contract.findFirst({
     where: {
@@ -91,6 +92,9 @@ export async function ensureSignedContractPdfBuffer(params: {
     contract.id
   );
 
+  const isClientAnonymized =
+    contract.client.name === "Titular Anonimizado (LGPD)";
+
   // Reutiliza o PDF imutável já armazenado no bucket privado quando existir
   if (contract.signedPdfUrl) {
     try {
@@ -105,6 +109,7 @@ export async function ensureSignedContractPdfBuffer(params: {
           storageKey,
           proposalStatus: contract.proposal.status,
           contractId: contract.id,
+          isClientAnonymized,
         };
       }
     } catch {
@@ -160,5 +165,6 @@ export async function ensureSignedContractPdfBuffer(params: {
     storageKey,
     proposalStatus: contract.proposal.status,
     contractId: contract.id,
+    isClientAnonymized,
   };
 }

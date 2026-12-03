@@ -13,8 +13,12 @@ const PLACEHOLDER_GLOBAL_KEYS = new Set([
 const PLACEHOLDER_WEBHOOK_SECRETS = new Set([
   "",
   "token-secreto-para-validar-webhook-evolution",
+  "token-webhook-evolution",
+  "segredo-hmac-evolution-opcional",
   "sua-global-api-key-evolution",
   "sua-chave-evolution",
+  "chave-secreta-gerada-com-openssl",
+  "chave-32-bytes-para-criptografar-api-keys-dos-tenants",
   "changeme",
 ]);
 
@@ -24,7 +28,11 @@ function isPlaceholderEvolutionSecret(value: string): boolean {
     PLACEHOLDER_WEBHOOK_SECRETS.has(normalized) ||
     normalized.startsWith("sua-") ||
     normalized.startsWith("seu-") ||
-    normalized.startsWith("token-secreto-")
+    normalized.startsWith("segredo-") ||
+    normalized.startsWith("token-secreto-") ||
+    normalized.startsWith("token-webhook-") ||
+    normalized.startsWith("chave-secreta-") ||
+    normalized.startsWith("chave-32-bytes-")
   );
 }
 

@@ -25,6 +25,16 @@ export async function GET(
     );
   }
 
+  if (pdfResult.isClientAnonymized) {
+    return NextResponse.json(
+      {
+        error:
+          "Os dados públicos deste contrato foram removidos por solicitação LGPD.",
+      },
+      { status: 410 }
+    );
+  }
+
   return new NextResponse(new Uint8Array(pdfResult.buffer), {
     status: 200,
     headers: {

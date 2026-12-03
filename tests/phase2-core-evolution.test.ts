@@ -179,7 +179,8 @@ describe("Fase 2 — Evolução de Core (SaaS Billing, Agenda/.ics, ZIP Cache, E
       photographerId: photographer.id,
     };
 
-    const planRes = await planPOST(
+    // Upgrade gratuito START -> PRO sem cobrança confirmada deve retornar 402
+    const blockedUpgradeRes = await planPOST(
       new Request("http://localhost/api/photographer/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -189,13 +190,25 @@ describe("Fase 2 — Evolução de Core (SaaS Billing, Agenda/.ics, ZIP Cache, E
         }),
       })
     );
+    expect(blockedUpgradeRes.status).toBe(402);
+
+    // Atualização do método de cobrança no plano atual deve retornar 200 sem conceder upgrade
+    const planRes = await planPOST(
+      new Request("http://localhost/api/photographer/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetTier: "START",
+          billingMethod: "CREDIT_CARD",
+        }),
+      })
+    );
     expect(planRes.status).toBe(200);
     const planJson = await planRes.json();
     expect(planJson.ok).toBe(true);
-    expect(planJson.planTier).toBe("PRO");
+    expect(planJson.planTier).toBe("START");
     expect(planJson.subscription.status).toBe("ACTIVE");
     expect(planJson.subscription.billingMethod).toBe("CREDIT_CARD");
-    expect(planJson.subscription.lastInvoiceAmount).toBeGreaterThan(0);
 
     const getRes = await planGET();
     expect(getRes.status).toBe(200);
@@ -665,14 +678,31 @@ describe("Fase 2 — Evolução de Core (SaaS Billing, Agenda/.ics, ZIP Cache, E
       })
     ).rejects.toThrow(PaymentServiceError);
 
-    // Desativa 2FA com código válido
-    const disableRes = await studio2faPOST(
+    // Replay imediato com o mesmo código usado no enable deve ser bloqueado com 403
+    const replayDisableRes = await studio2faPOST(
       new Request("http://localhost/api/photographer/security/2fa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "disable",
           totpCode: liveCode,
+        }),
+      })
+    );
+    expect(replayDisableRes.status).toBe(403);
+
+    // Desativa 2FA com código válido do próximo passo TOTP (sem replay)
+    const nextStepCode = generateTotpToken({
+      secret: setupJson.secret,
+      timestampMs: Date.now() + 30_000,
+    });
+    const disableRes = await studio2faPOST(
+      new Request("http://localhost/api/photographer/security/2fa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "disable",
+          totpCode: nextStepCode,
         }),
       })
     );

@@ -4,7 +4,8 @@
  */
 export function escapeCsvCell(value: unknown): string {
   const raw = value === null || value === undefined ? "" : String(value);
-  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const stripped = raw.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
+  const formulaSafe = /^[=+\-@\t\r]/.test(stripped) ? `'${stripped}` : stripped;
   const escaped = formulaSafe.replaceAll('"', '""');
   return `"${escaped}"`;
 }

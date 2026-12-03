@@ -76,30 +76,43 @@ export async function PATCH(
     );
   }
 
-  const existingPhoto = await db.galleryPhoto.findFirst({
-    where: {
-      id: parsed.data.photoId,
-      galleryId: gallery.id,
-    },
-    select: {
-      id: true,
-      selectionState: true,
-      selectedAt: true,
-      clientComment: true,
-    },
-  });
-
-  if (!existingPhoto) {
-    return NextResponse.json(
-      { error: "Foto não encontrada nesta galeria." },
-      { status: 404 }
-    );
-  }
-
   const result = await db.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT id FROM "Gallery" WHERE id = ${gallery.id} FOR UPDATE`;
+
+    const freshGallery = await tx.gallery.findUnique({
+      where: { id: gallery.id },
+      select: { status: true, selectionDeadline: true },
+    });
+
+    if (!freshGallery || freshGallery.status !== "AWAITING_SELECTION") {
+      return { kind: "CLOSED" as const };
+    }
+
+    if (isGallerySelectionExpired(freshGallery.selectionDeadline)) {
+      return { kind: "EXPIRED" as const };
+    }
+
+    const existingPhoto = await tx.galleryPhoto.findFirst({
+      where: {
+        id: parsed.data.photoId,
+        galleryId: gallery.id,
+      },
+      select: {
+        id: true,
+        selectionState: true,
+        selectedAt: true,
+        clientComment: true,
+      },
+    });
+
+    if (!existingPhoto) {
+      return { kind: "NOT_FOUND" as const };
+    }
+
     const updateData: {
       selectionState?: "UNSELECTED" | "SELECTED_INCLUDED" | "SELECTED_EXTRA";
       selectedAt?: Date | null;
+      isUnlockedForDownload?: boolean;
       clientComment?: string | null;
     } = {};
 
@@ -113,6 +126,7 @@ export async function PATCH(
       } else {
         updateData.selectionState = "UNSELECTED";
         updateData.selectedAt = null;
+        updateData.isUnlockedForDownload = false;
       }
     }
 
@@ -141,8 +155,35 @@ export async function PATCH(
       },
     });
 
-    return { recomputed, allPhotos };
+    return { kind: "OK" as const, recomputed, allPhotos };
   });
+
+  if (result.kind === "CLOSED") {
+    return NextResponse.json(
+      {
+        error:
+          "A seleção desta galeria não está mais aberta para alterações no momento.",
+      },
+      { status: 409 }
+    );
+  }
+
+  if (result.kind === "EXPIRED") {
+    return NextResponse.json(
+      {
+        error:
+          "O prazo limite para seleção desta galeria encerrou. Solicite ao estúdio a prorrogação da data para continuar.",
+      },
+      { status: 409 }
+    );
+  }
+
+  if (result.kind === "NOT_FOUND") {
+    return NextResponse.json(
+      { error: "Foto não encontrada nesta galeria." },
+      { status: 404 }
+    );
+  }
 
   return NextResponse.json({
     ok: true,

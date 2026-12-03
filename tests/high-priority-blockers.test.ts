@@ -361,11 +361,17 @@ describe("Bloqueadores de Prioridade Alta (1 a 6) — Auditoria Ponta a Ponta", 
     expect(asaasCalls.some((c) => c.method === "POST" && c.url.endsWith("/payments"))).toBe(true);
 
     // 3. Liquidação das 2 parcelas via webhook altera paidAmount para 1500 e Contract.status = COMPLETED
+    const updatedInst1 = await db.paymentTransaction.findUniqueOrThrow({
+      where: { id: fx.inst1.id },
+      select: { grossAmount: true },
+    });
+    const inst1Gross = Number(updatedInst1.grossAmount);
+
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes(`pay_cc_${fx.uniq}`)) {
         return new Response(
-          JSON.stringify({ id: `pay_cc_${fx.uniq}`, status: "RECEIVED", value: 500, netValue: 485 }),
+          JSON.stringify({ id: `pay_cc_${fx.uniq}`, status: "RECEIVED", value: inst1Gross, netValue: 485 }),
           { status: 200 }
         );
       }
@@ -381,7 +387,7 @@ describe("Bloqueadores de Prioridade Alta (1 a 6) — Auditoria Ponta a Ponta", 
     await processAsaasWebhookEvent(
       {
         event: "PAYMENT_RECEIVED",
-        payment: { id: `pay_cc_${fx.uniq}`, value: 500 },
+        payment: { id: `pay_cc_${fx.uniq}`, value: inst1Gross },
       },
       { awaitNotifications: true }
     );

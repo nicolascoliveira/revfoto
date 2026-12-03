@@ -4,6 +4,11 @@ import {
   IdempotencyValidationError,
   withApiIdempotency,
 } from "@/lib/idempotency";
+import {
+  buildRateLimitHeaders,
+  enforceRateLimits,
+} from "@/lib/rate-limit";
+import { extractClientIp } from "@/lib/request-meta";
 import { payoutRequestSchema } from "@/lib/validators";
 import {
   getPhotographerFinanceDashboard,
@@ -41,6 +46,26 @@ export async function POST(request: Request) {
   const guard = await requirePhotographerApiSession();
   if (!guard.ok) return guard.response;
   const { photographerId } = guard.photographer;
+
+  const clientIp = extractClientIp(request);
+  const rateLimit = await enforceRateLimits([
+    {
+      key: `rl:payouts:photographer:${photographerId}`,
+      limit: 8,
+      windowMs: 15 * 60 * 1000,
+    },
+    {
+      key: `rl:payouts:ip:${clientIp}`,
+      limit: 20,
+      windowMs: 15 * 60 * 1000,
+    },
+  ]);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Muitas tentativas de saque em sequência. Aguarde alguns minutos." },
+      { status: 429, headers: buildRateLimitHeaders(rateLimit) }
+    );
+  }
 
   const body = await request.json().catch(() => null);
   const parsed = payoutRequestSchema.safeParse(body);

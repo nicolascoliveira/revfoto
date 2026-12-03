@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { buildRateLimitHeaders, enforceRateLimits } from "@/lib/rate-limit";
+import { extractClientIp } from "@/lib/request-meta";
 import { resolveActiveGatewayContext } from "@/services/gateway-connection.service";
 import {
   processMercadoPagoWebhookEvent,
@@ -37,10 +39,24 @@ async function loadProposalPaymentStatus(proposalToken: string) {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ proposalToken: string }> }
 ) {
   const { proposalToken } = await context.params;
+  const ip = extractClientIp(request);
+  const rl = await enforceRateLimits([
+    {
+      key: `rl:proposal-status:${proposalToken}:${ip}`,
+      limit: 30,
+      windowMs: 60 * 1000,
+    },
+  ]);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Muitas consultas de status em sequência. Aguarde instantes." },
+      { status: 429, headers: buildRateLimitHeaders(rl) }
+    );
+  }
 
   const initialProposal = await loadProposalPaymentStatus(proposalToken);
 
@@ -48,6 +64,16 @@ export async function GET(
     return NextResponse.json(
       { error: "Proposta ou contrato não encontrado." },
       { status: 404 }
+    );
+  }
+
+  if (
+    initialProposal.status === "CANCELED" ||
+    initialProposal.contract.status === "CANCELED"
+  ) {
+    return NextResponse.json(
+      { error: "Esta proposta ou contrato foi cancelado pelo estúdio." },
+      { status: 410 }
     );
   }
 
@@ -73,20 +99,29 @@ export async function GET(
     (latestEntryPayment.gatewayProvider ?? activeProvider) === "MERCADOPAGO" &&
     latestEntryPayment.externalPaymentId
   ) {
-    const syncResult = await processMercadoPagoWebhookEvent({
-      type: "payment",
-      data: { id: latestEntryPayment.externalPaymentId },
-    }).catch(() => null);
+    const syncCooldown = await enforceRateLimits([
+      {
+        key: `rl:mp-poll-sync:${latestEntryPayment.externalPaymentId}`,
+        limit: 1,
+        windowMs: 12 * 1000,
+      },
+    ]);
+    if (syncCooldown.allowed) {
+      const syncResult = await processMercadoPagoWebhookEvent({
+        type: "payment",
+        data: { id: latestEntryPayment.externalPaymentId },
+      }).catch(() => null);
 
-    if (syncResult && !syncResult.ignored) {
-      const refreshed = await loadProposalPaymentStatus(proposalToken);
-      if (refreshed?.contract) {
-        proposal = refreshed;
-        contract = refreshed.contract;
-        entryPayments = contract.payments.filter(
-          (p) => p.origin === "CONTRACT_ENTRY"
-        );
-        latestEntryPayment = entryPayments[entryPayments.length - 1] ?? null;
+      if (syncResult && !syncResult.ignored) {
+        const refreshed = await loadProposalPaymentStatus(proposalToken);
+        if (refreshed?.contract) {
+          proposal = refreshed;
+          contract = refreshed.contract;
+          entryPayments = contract.payments.filter(
+            (p) => p.origin === "CONTRACT_ENTRY"
+          );
+          latestEntryPayment = entryPayments[entryPayments.length - 1] ?? null;
+        }
       }
     }
   }

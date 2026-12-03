@@ -85,52 +85,60 @@ export async function POST(request: Request) {
       const studioLabel =
         photographer.studioName?.trim() || photographer.name;
 
-      let emailStatus: "DELIVERED" | "FAILED" = "DELIVERED";
-      let errorMessage: string | null = null;
+      const dispatchResetEmail = async () => {
+        let emailStatus: "DELIVERED" | "FAILED" = "DELIVERED";
+        let errorMessage: string | null = null;
 
-      try {
-        await sendResendEmail({
-          to: photographer.email,
-          subject: "Redefinição de senha · Enquadra",
-          text: [
-            `Olá, ${studioLabel}!`,
-            "",
-            "Recebemos uma solicitação para redefinir a senha de acesso ao seu estúdio no Enquadra.",
-            "Para cadastrar uma nova senha (link válido por 30 minutos e uso único), acesse:",
-            resetUrl,
-            "",
-            "Se você não solicitou esta alteração, basta ignorar este e-mail — sua senha atual permanece protegida.",
-          ].join("\n"),
-          idempotencyKey: generateUuidV4(),
-        });
+        try {
+          await sendResendEmail({
+            to: photographer.email,
+            subject: "Redefinição de senha · Enquadra",
+            text: [
+              `Olá, ${studioLabel}!`,
+              "",
+              "Recebemos uma solicitação para redefinir a senha de acesso ao seu estúdio no Enquadra.",
+              "Para cadastrar uma nova senha (link válido por 30 minutos e uso único), acesse:",
+              resetUrl,
+              "",
+              "Se você não solicitou esta alteração, basta ignorar este e-mail — sua senha atual permanece protegida.",
+            ].join("\n"),
+            idempotencyKey: generateUuidV4(),
+          });
 
-        if (!isResendConfigured() && process.env.NODE_ENV !== "production") {
-          console.info(
-            `[Enquadra Auth Dev] Link de redefinição para ${photographer.email}: ${resetUrl}`
-          );
+          if (!isResendConfigured() && process.env.NODE_ENV !== "production") {
+            console.info(
+              `[Enquadra Auth Dev] Link de redefinição para ${photographer.email}: ${resetUrl}`
+            );
+          }
+        } catch (err) {
+          emailStatus = "FAILED";
+          errorMessage =
+            err instanceof ResendEmailError
+              ? err.message
+              : "Falha ao enviar e-mail de recuperação via Resend.";
         }
-      } catch (err) {
-        emailStatus = "FAILED";
-        errorMessage =
-          err instanceof ResendEmailError
-            ? err.message
-            : "Falha ao enviar e-mail de recuperação via Resend.";
-      }
 
-      // Nunca armazena o token/URL no MessageLog para impedir acesso ao link no painel administrativo
-      await db.messageLog
-        .create({
-          data: {
-            photographerId: photographer.id,
-            channel: "EMAIL",
-            recipientEmail: photographer.email,
-            triggerEvent: "PASSWORD_RESET_REQUEST",
-            contentSent: `Solicitação de redefinição de senha processada para ${photographer.email} (validade: 30 min).`,
-            status: emailStatus,
-            errorMessage,
-          },
-        })
-        .catch(() => {});
+        // Nunca armazena o token/URL no MessageLog para impedir acesso ao link no painel administrativo
+        await db.messageLog
+          .create({
+            data: {
+              photographerId: photographer.id,
+              channel: "EMAIL",
+              recipientEmail: photographer.email,
+              triggerEvent: "PASSWORD_RESET_REQUEST",
+              contentSent: `Solicitação de redefinição de senha processada para ${photographer.email} (validade: 30 min).`,
+              status: emailStatus,
+              errorMessage,
+            },
+          })
+          .catch(() => {});
+      };
+
+      if (process.env.VITEST) {
+        await dispatchResetEmail();
+      } else {
+        void dispatchResetEmail();
+      }
     }
 
     return NextResponse.json({

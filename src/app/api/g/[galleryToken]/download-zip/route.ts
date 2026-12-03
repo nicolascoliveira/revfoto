@@ -3,10 +3,18 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isCurrentRequestPinAuthorized } from "@/lib/gallery-access";
 import {
+  IdempotencyValidationError,
+  withDistributedResourceLock,
+} from "@/lib/idempotency";
+import {
+  createPresignedDownloadGetUrl,
   getStorageObjectBuffer,
   headStorageObject,
+  isR2Configured,
   sanitizeOriginalFilename,
 } from "@/lib/r2";
+import { buildRateLimitHeaders, enforceRateLimits } from "@/lib/rate-limit";
+import { extractClientIp } from "@/lib/request-meta";
 import {
   isGalleryContractSettled,
   syncDeliveredGalleryUnlockState,
@@ -164,10 +172,31 @@ async function resolveGalleryZipContext(galleryToken: string) {
 }
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ galleryToken: string }> }
 ): Promise<Response> {
   const { galleryToken } = await context.params;
+  const ip = extractClientIp(request);
+  const rl = await enforceRateLimits([
+    {
+      key: `rl:gallery-zip-prepare:${galleryToken}:${ip}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    },
+  ]);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "Muitas solicitações de preparo do pacote ZIP em sequência. Aguarde alguns minutos.",
+      },
+      {
+        status: 429,
+        headers: buildRateLimitHeaders(rl),
+      }
+    );
+  }
+
   const ctx = await resolveGalleryZipContext(galleryToken);
   if (!ctx.ok) {
     return ctx.errorResponse;
@@ -177,34 +206,69 @@ export async function POST(
     if (ctx.gallery.zipArchiveKey === ctx.archiveKey) {
       const head = await headStorageObject("private", ctx.archiveKey);
       if (head.exists && head.contentLength > 0) {
-        return NextResponse.json({
-          ok: true,
-          status: "READY",
-          cached: true,
-          archiveKey: ctx.archiveKey,
-          filesCount: ctx.unlockedPhotos.length,
-          sizeBytes: head.contentLength,
-          downloadUrl: `/api/g/${galleryToken}/download-zip`,
-        });
+        return NextResponse.json(
+          {
+            ok: true,
+            status: "READY",
+            cached: true,
+            filesCount: ctx.unlockedPhotos.length,
+            sizeBytes: head.contentLength,
+            downloadUrl: `/api/g/${galleryToken}/download-zip`,
+          },
+          { headers: buildRateLimitHeaders(rl) }
+        );
       }
     }
 
-    const result = await processGalleryZipJob({
-      galleryId: ctx.gallery.id,
-      photographerId: ctx.gallery.photographerId,
-      archiveKey: ctx.archiveKey,
-    });
+    const result = await withDistributedResourceLock(
+      `lock:gallery-zip:${ctx.gallery.id}:${ctx.archiveKey}`,
+      async () => {
+        const fresh = await db.gallery.findUnique({
+          where: { id: ctx.gallery.id },
+          select: { zipArchiveKey: true },
+        });
+        if (fresh?.zipArchiveKey === ctx.archiveKey) {
+          const head = await headStorageObject("private", ctx.archiveKey);
+          if (head.exists && head.contentLength > 0) {
+            return {
+              cached: true,
+              filesCount: ctx.unlockedPhotos.length,
+              sizeBytes: head.contentLength,
+            };
+          }
+        }
+        const generated = await processGalleryZipJob({
+          galleryId: ctx.gallery.id,
+          photographerId: ctx.gallery.photographerId,
+          archiveKey: ctx.archiveKey,
+        });
+        return {
+          cached: false,
+          filesCount: generated.filesCount,
+          sizeBytes: generated.sizeBytes,
+        };
+      },
+      30000
+    );
 
-    return NextResponse.json({
-      ok: true,
-      status: "READY",
-      cached: false,
-      archiveKey: result.archiveKey,
-      filesCount: result.filesCount,
-      sizeBytes: result.sizeBytes,
-      downloadUrl: `/api/g/${galleryToken}/download-zip`,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        status: "READY",
+        cached: result.cached,
+        filesCount: result.filesCount,
+        sizeBytes: result.sizeBytes,
+        downloadUrl: `/api/g/${galleryToken}/download-zip`,
+      },
+      { headers: buildRateLimitHeaders(rl) }
+    );
   } catch (err) {
+    if (err instanceof IdempotencyValidationError) {
+      return NextResponse.json(
+        { error: err.message },
+        { status: err.status, headers: buildRateLimitHeaders(rl) }
+      );
+    }
     console.error("[download-zip POST]", err);
     return NextResponse.json(
       {
@@ -217,16 +281,104 @@ export async function POST(
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ galleryToken: string }> }
 ): Promise<Response> {
   const { galleryToken } = await context.params;
+  const ip = extractClientIp(request);
+  const rl = await enforceRateLimits([
+    {
+      key: `rl:gallery-zip-download:${galleryToken}:${ip}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    },
+  ]);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          "Muitas tentativas de download do pacote ZIP em sequência. Aguarde alguns minutos.",
+      },
+      {
+        status: 429,
+        headers: buildRateLimitHeaders(rl),
+      }
+    );
+  }
+
   const ctx = await resolveGalleryZipContext(galleryToken);
   if (!ctx.ok) {
     return ctx.errorResponse;
   }
 
   try {
+    const safeTitle = sanitizeOriginalFilename(ctx.gallery.title)
+      .replace(/\.[^.]+$/, "")
+      .replace(/\s+/g, "-");
+    const zipFilename = `${safeTitle || "galeria-enquadra"}.zip`;
+
+    if (isR2Configured()) {
+      let cacheHit = false;
+      if (ctx.gallery.zipArchiveKey === ctx.archiveKey) {
+        const head = await headStorageObject("private", ctx.archiveKey);
+        if (head.exists && head.contentLength > 0) {
+          cacheHit = true;
+        }
+      }
+
+      if (!cacheHit) {
+        await withDistributedResourceLock(
+          `lock:gallery-zip:${ctx.gallery.id}:${ctx.archiveKey}`,
+          async () => {
+            const fresh = await db.gallery.findUnique({
+              where: { id: ctx.gallery.id },
+              select: { zipArchiveKey: true },
+            });
+            if (fresh?.zipArchiveKey === ctx.archiveKey) {
+              const head = await headStorageObject("private", ctx.archiveKey);
+              if (head.exists && head.contentLength > 0) {
+                cacheHit = true;
+                return;
+              }
+            }
+            await processGalleryZipJob({
+              galleryId: ctx.gallery.id,
+              photographerId: ctx.gallery.photographerId,
+              archiveKey: ctx.archiveKey,
+            });
+          },
+          30000
+        );
+      }
+
+      const presignedUrl = await createPresignedDownloadGetUrl({
+        key: ctx.archiveKey,
+        filename: zipFilename,
+        expiresInSeconds: 300,
+      });
+
+      await notifyGalleryDownloaded({
+        photographerId: ctx.gallery.photographerId,
+        photographerName: ctx.gallery.photographer.name,
+        photographerPhone: ctx.gallery.photographer.phone,
+        photographerEmail: ctx.gallery.photographer.email,
+        galleryId: ctx.gallery.id,
+        galleryTitle: ctx.gallery.title,
+        clientName: ctx.gallery.client.name,
+        downloadKind: "ZIP",
+      }).catch(() => undefined);
+
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: presignedUrl,
+          "Cache-Control": "private, no-store",
+          "X-Zip-Cache": cacheHit ? "HIT" : "MISS",
+          ...buildRateLimitHeaders(rl),
+        },
+      });
+    }
+
     let cacheHit = false;
     let zipBuffer: Buffer | null = null;
 
@@ -240,19 +392,20 @@ export async function GET(
     }
 
     if (!zipBuffer) {
-      await processGalleryZipJob({
-        galleryId: ctx.gallery.id,
-        photographerId: ctx.gallery.photographerId,
-        archiveKey: ctx.archiveKey,
-      });
+      await withDistributedResourceLock(
+        `lock:gallery-zip:${ctx.gallery.id}:${ctx.archiveKey}`,
+        async () => {
+          await processGalleryZipJob({
+            galleryId: ctx.gallery.id,
+            photographerId: ctx.gallery.photographerId,
+            archiveKey: ctx.archiveKey,
+          });
+        },
+        30000
+      );
       zipBuffer = await getStorageObjectBuffer("private", ctx.archiveKey);
       cacheHit = false;
     }
-
-    const safeTitle = sanitizeOriginalFilename(ctx.gallery.title)
-      .replace(/\.[^.]+$/, "")
-      .replace(/\s+/g, "-");
-    const zipFilename = `${safeTitle || "galeria-enquadra"}.zip`;
 
     await notifyGalleryDownloaded({
       photographerId: ctx.gallery.photographerId,
@@ -273,9 +426,16 @@ export async function GET(
         "Content-Length": String(zipBuffer.length),
         "Cache-Control": "private, no-store",
         "X-Zip-Cache": cacheHit ? "HIT" : "MISS",
+        ...buildRateLimitHeaders(rl),
       },
     });
   } catch (err) {
+    if (err instanceof IdempotencyValidationError) {
+      return NextResponse.json(
+        { error: err.message },
+        { status: err.status, headers: buildRateLimitHeaders(rl) }
+      );
+    }
     console.error("[download-zip GET]", err);
     return NextResponse.json(
       {

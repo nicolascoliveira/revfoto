@@ -193,6 +193,7 @@ describe("Pendências de Prioridade Média — Fluxo Completo e Integração", (
           studioName: "Atelier Inicial",
           email: p2.email,
           phone: "11991112233",
+          currentPassword: "SenhaAtual123!",
         }),
       })
     );
@@ -209,6 +210,7 @@ describe("Pendências de Prioridade Média — Fluxo Completo e Integração", (
           studioName: "Studio Novo Horizonte",
           email: `perfil1_novo_${suffix}@fotogem.test`,
           phone: "(11) 98888-7766",
+          currentPassword: "SenhaAtual123!",
         }),
       })
     );
@@ -647,7 +649,7 @@ describe("Pendências de Prioridade Média — Fluxo Completo e Integração", (
     const planListJson = await planListRes.json();
     expect(planListJson.plans.length).toBeGreaterThanOrEqual(3);
 
-    // Upgrade START -> PRO (250 GB > 100 GB usados) deve funcionar
+    // Tentativa de upgrade gratuito START -> PRO deve bloquear com 402 e preservar START
     const upRes = await planPOST(
       new Request("http://localhost/api/photographer/plan", {
         method: "POST",
@@ -655,11 +657,23 @@ describe("Pendências de Prioridade Média — Fluxo Completo e Integração", (
         body: JSON.stringify({ targetTier: "PRO" }),
       })
     );
-    expect(upRes.status).toBe(200);
-    const upJson = await upRes.json();
-    expect(upJson.planTier).toBe("PRO");
+    expect(upRes.status).toBe(402);
+    const afterAttempt = await db.photographer.findUnique({
+      where: { id: p.id },
+      select: { planTier: true },
+    });
+    expect(afterAttempt?.planTier).toBe("START");
 
-    // Tentativa de downgrade para START (50 GB < 100 GB usados) deve bloquear com 409
+    // Promove administrativamente para PRO (simulando liberação paga) e testa bloqueio de downgrade sobre cota
+    await db.photographer.update({
+      where: { id: p.id },
+      data: {
+        planTier: "PRO",
+        storageLimitBytes: BigInt(120) * BigInt(1024 * 1024 * 1024),
+      },
+    });
+
+    // Tentativa de downgrade para START (30 GB < 100 GB usados) deve bloquear com 409
     const downRes = await planPOST(
       new Request("http://localhost/api/photographer/plan", {
         method: "POST",

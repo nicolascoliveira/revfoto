@@ -3,6 +3,7 @@ import { withServiceDb } from "../lib/db";
 import { createBullMqRedisConnection } from "../lib/queues";
 import {
   assertSafeStorageKey,
+  deleteStorageObjects,
   getStorageObjectBuffer,
   putStorageObjectBuffer,
   sanitizeOriginalFilename,
@@ -39,7 +40,7 @@ export async function processGalleryZipJob(
   const gallery = await withServiceDb((tx) =>
     tx.gallery.findUnique({
       where: { id: data.galleryId },
-      select: { mode: true },
+      select: { mode: true, zipArchiveKey: true },
     })
   );
 
@@ -97,6 +98,12 @@ export async function processGalleryZipJob(
       },
     })
   );
+
+  if (gallery?.zipArchiveKey && gallery.zipArchiveKey !== data.archiveKey) {
+    await deleteStorageObjects([
+      { bucket: "private", key: gallery.zipArchiveKey },
+    ]).catch(() => undefined);
+  }
 
   return {
     archiveKey: data.archiveKey,

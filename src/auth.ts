@@ -39,6 +39,7 @@ const providers: NextAuthConfig["providers"] = [
     credentials: {
       email: { label: "E-mail", type: "email" },
       password: { label: "Senha", type: "password" },
+      totpCode: { label: "Código 2FA", type: "text" },
     },
     async authorize(rawCredentials, request) {
       const result = await verifyPhotographerLoginCredentials(
@@ -51,6 +52,12 @@ const providers: NextAuthConfig["providers"] = [
         }
         if (result.errorCode === "account_suspended") {
           throw new AccountSuspendedError();
+        }
+        if (result.errorCode === "two_factor_required") {
+          throw new TwoFactorRequiredError();
+        }
+        if (result.errorCode === "invalid_two_factor") {
+          throw new InvalidTwoFactorError();
         }
         return null;
       }
@@ -123,6 +130,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: true,
             planTier: true,
             accountStatus: true,
+            twoFactorEnabled: true,
+            sessionVersion: true,
           },
         })
       );
@@ -142,6 +151,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return "/login?suspended=1";
       }
 
+      if (photographer.twoFactorEnabled) {
+        return "/login?error=OAuthTwoFactorRequired";
+      }
+
       user.id = photographer.id;
       user.role = "PHOTOGRAPHER";
       user.photographerId = photographer.id;
@@ -149,6 +162,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       user.email = photographer.email;
       user.studioName = photographer.studioName;
       user.planTier = photographer.planTier;
+      user.twoFactorEnabled = photographer.twoFactorEnabled;
+      user.sessionVersion = photographer.sessionVersion;
       return true;
     },
   },

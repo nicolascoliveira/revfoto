@@ -29,7 +29,7 @@ import type {
   ClientPassThroughPricing,
   ResolvedGatewayContext,
 } from "@/lib/payments/types";
-import { verifyTotpCode } from "@/lib/totp";
+import { verifyAndConsumeTotpCode } from "@/lib/totp";
 import { formatCurrencyBrl } from "@/lib/utils";
 import {
   normalizeDigits,
@@ -50,6 +50,7 @@ import {
 } from "@/services/gateway-connection.service";
 import {
   advanceGalleryAfterSelectionOrPayment,
+  parseExtraOrderPhotoIds,
   syncDeliveredGalleryUnlockState,
 } from "@/services/gallery.service";
 import {
@@ -291,6 +292,10 @@ export async function onboardPhotographerAsaas(
         asaasApiKeyEncrypted: true,
         asaasOnboardingStatus: true,
         asaasOnboardingIdempotencyKey: true,
+        pixKeyType: true,
+        pixKey: true,
+        twoFactorEnabled: true,
+        twoFactorSecretEncrypted: true,
       },
     });
 
@@ -318,6 +323,38 @@ export async function onboardPhotographerAsaas(
     const normalizedPixKey = normalizePixKeyValue(input.pixKeyType, input.pixKey);
 
     if (photographer.asaasAccountId && photographer.asaasApiKeyEncrypted) {
+      const isChangingPixKey =
+        photographer.pixKey !== normalizedPixKey ||
+        photographer.pixKeyType !== input.pixKeyType;
+
+      if (photographer.twoFactorEnabled && isChangingPixKey) {
+        const providedCode = (input.totpCode ?? "").replace(/\D/g, "");
+        if (!providedCode || providedCode.length !== 6) {
+          throw new PaymentServiceError(
+            "2FA ativo: informe o código de 6 dígitos do autenticador para alterar sua chave Pix.",
+            403
+          );
+        }
+        if (!photographer.twoFactorSecretEncrypted) {
+          throw new PaymentServiceError(
+            "Configuração 2FA inconsistente no estúdio. Reconfigure o TOTP em Configurações.",
+            403
+          );
+        }
+        const secret = decryptSecret(photographer.twoFactorSecretEncrypted);
+        const valid = await verifyAndConsumeTotpCode({
+          scope: `photographer:${photographerId}`,
+          secret,
+          code: providedCode,
+        });
+        if (!valid) {
+          throw new PaymentServiceError(
+            "Código 2FA inválido, expirado ou já utilizado para alterar a chave Pix.",
+            403
+          );
+        }
+      }
+
       const updated = await db.photographer.update({
         where: { id: photographerId },
         data: {
@@ -483,6 +520,53 @@ export async function updatePhotographerPixKey(
 ) {
   const normalizedPixKey = normalizePixKeyValue(input.pixKeyType, input.pixKey);
 
+  const existing = await db.photographer.findUnique({
+    where: { id: photographerId },
+    select: {
+      id: true,
+      pixKeyType: true,
+      pixKey: true,
+      twoFactorEnabled: true,
+      twoFactorSecretEncrypted: true,
+    },
+  });
+
+  if (!existing) {
+    throw new PaymentServiceError("Perfil do fotógrafo não encontrado.", 404);
+  }
+
+  const isChangingPixKey =
+    existing.pixKey !== normalizedPixKey ||
+    existing.pixKeyType !== input.pixKeyType;
+
+  if (existing.twoFactorEnabled && isChangingPixKey) {
+    const providedCode = (input.totpCode ?? "").replace(/\D/g, "");
+    if (!providedCode || providedCode.length !== 6) {
+      throw new PaymentServiceError(
+        "2FA ativo: informe o código de 6 dígitos do autenticador para alterar sua chave Pix.",
+        403
+      );
+    }
+    if (!existing.twoFactorSecretEncrypted) {
+      throw new PaymentServiceError(
+        "Configuração 2FA inconsistente no estúdio. Reconfigure o TOTP em Configurações.",
+        403
+      );
+    }
+    const secret = decryptSecret(existing.twoFactorSecretEncrypted);
+    const valid = await verifyAndConsumeTotpCode({
+      scope: `photographer:${photographerId}`,
+      secret,
+      code: providedCode,
+    });
+    if (!valid) {
+      throw new PaymentServiceError(
+        "Código 2FA inválido, expirado ou já utilizado para alterar a chave Pix.",
+        403
+      );
+    }
+  }
+
   const updated = await db.photographer.update({
     where: { id: photographerId },
     data: {
@@ -570,6 +654,16 @@ export async function createContractEntryCharge(params: {
         throw new PaymentServiceError(
           "Contrato assinado não encontrado para esta proposta.",
           404
+        );
+      }
+
+      if (
+        proposal.status === "CANCELED" ||
+        proposal.contract.status === "CANCELED"
+      ) {
+        throw new PaymentServiceError(
+          "Este contrato foi cancelado pelo estúdio e não aceita novos pagamentos.",
+          409
         );
       }
 
@@ -1161,6 +1255,53 @@ export async function issueContractInstallmentCharge(params: {
       };
     }
   );
+}
+
+/**
+ * Cancela no gateway remoto todas as cobranças PENDING de fotos extras da galeria
+ * antes de reabrir seleção ou emitir novo pedido, impedindo liquidação tardia de Pix antigo.
+ */
+export async function cancelPendingGalleryExtraCharges(
+  galleryId: string
+): Promise<void> {
+  const pendingTxs = await db.paymentTransaction.findMany({
+    where: {
+      origin: "EXTRA_PHOTOS_ORDER",
+      status: "PENDING",
+      extraPhotoOrder: { galleryId },
+    },
+    select: {
+      id: true,
+      photographerId: true,
+      gatewayProvider: true,
+      gatewayConnectionId: true,
+      externalPaymentId: true,
+      asaasPaymentId: true,
+    },
+  });
+
+  for (const row of pendingTxs) {
+    const extId = row.externalPaymentId ?? row.asaasPaymentId;
+    if (!extId) continue;
+    const provider = row.gatewayProvider ?? "ASAAS";
+    try {
+      const ctx = await resolveGatewayContextForTransaction({
+        photographerId: row.photographerId,
+        gatewayProvider: provider,
+        gatewayConnectionId: row.gatewayConnectionId,
+      }).catch(() => null);
+      if (ctx?.configured) {
+        await getGatewayProvider(provider).cancelOrDeleteCharge(ctx, {
+          externalPaymentId: extId,
+        });
+      }
+    } catch (err) {
+      console.warn(
+        `[cancelPendingGalleryExtraCharges] Falha ao cancelar cobrança remota ${extId}:`,
+        err instanceof Error ? err.message : String(err)
+      );
+    }
+  }
 }
 
 /**
@@ -1780,11 +1921,24 @@ async function applyUnifiedPaymentWebhookOutcome(
         data: { status: "REFUNDED" },
       });
 
-      if (target.extraPhotoOrderId) {
+      if (target.extraPhotoOrderId && target.extraPhotoOrder) {
         await tx.extraPhotoOrder.update({
           where: { id: target.extraPhotoOrderId },
           data: { status: "REFUNDED" },
         });
+        const refundedPhotoIds = parseExtraOrderPhotoIds(
+          target.extraPhotoOrder.photoIdsJson
+        );
+        if (refundedPhotoIds.length > 0) {
+          await tx.galleryPhoto.updateMany({
+            where: {
+              galleryId: target.extraPhotoOrder.gallery.id,
+              id: { in: refundedPhotoIds },
+              selectionState: "SELECTED_EXTRA",
+            },
+            data: { isUnlockedForDownload: false },
+          });
+        }
       }
 
       if (target.contract) {
@@ -1904,11 +2058,17 @@ async function applyUnifiedPaymentWebhookOutcome(
     if (
       target.status === "RECEIVED" ||
       target.status === "CONFIRMED" ||
+      target.status === "CANCELED" ||
+      target.extraPhotoOrder?.status === "CANCELED" ||
       (target.status === "REFUNDED" && !input.allowRevertFromRefunded)
     ) {
+      const canceledRejected =
+        target.status === "CANCELED" ||
+        target.extraPhotoOrder?.status === "CANCELED";
       return {
         found: true as const,
         idempotent: true,
+        canceledRejected,
         transactionId: target.id,
         origin: target.origin,
         queuedNotifications,
@@ -1983,6 +2143,16 @@ async function applyUnifiedPaymentWebhookOutcome(
 
     if (target.origin === "CONTRACT_ENTRY" && target.contract) {
       const contract = target.contract;
+      if (contract.status === "CANCELED") {
+        return {
+          found: true as const,
+          idempotent: true,
+          canceledRejected: true,
+          transactionId: target.id,
+          origin: target.origin,
+          queuedNotifications,
+        };
+      }
       const totalAmount = Number(contract.totalAmount);
       const nextPaid = await recomputeContractPaidAmount(
         tx,
@@ -2266,6 +2436,7 @@ async function applyUnifiedPaymentWebhookOutcome(
         galleryId: extraOrder.gallery.id,
         triggerEvent: "EXTRA_PHOTOS_PAID",
         dedupKeyPrefix: `extra_order:${extraOrder.id}`,
+        paidExtraPhotoIds: parseExtraOrderPhotoIds(extraOrder.photoIdsJson),
       });
       queuedNotifications.push(...advanced.notificationJobs);
 
@@ -2360,6 +2531,9 @@ async function applyUnifiedPaymentWebhookOutcome(
     ok: true,
     event: input.event,
     idempotent: txResult.idempotent,
+    ...("canceledRejected" in txResult && txResult.canceledRejected
+      ? { canceledRejected: true }
+      : {}),
     transactionId: txResult.transactionId,
     origin: txResult.origin,
   };
@@ -2567,6 +2741,14 @@ export async function processAsaasWebhookEvent(
         throw err;
       }
     }
+
+    if (
+      !remotePayment &&
+      !isSimulatedAsaasKey(txAsaasCtx.credential) &&
+      !paymentIdToFetch.startsWith("pay_local_")
+    ) {
+      return { ok: true, ignored: true, event, reason: "ASAAS_PAYMENT_NOT_FOUND" };
+    }
   }
 
   const effectiveSplit = remotePayment?.split ?? webhookPayment.split;
@@ -2575,6 +2757,17 @@ export async function processAsaasWebhookEvent(
     : 0;
 
   const intent = resolveAuthoritativePaymentIntent(event, remotePayment?.status);
+  if (intent === "SETTLED") {
+    const authoritativeGross = remotePayment?.value ?? webhookPayment.value;
+    if (
+      typeof authoritativeGross === "number" &&
+      Number.isFinite(authoritativeGross) &&
+      authoritativeGross > 0 &&
+      Math.abs(authoritativeGross - Number(preTarget.grossAmount)) > 0.01
+    ) {
+      return { ok: true, ignored: true, event, reason: "AMOUNT_MISMATCH" };
+    }
+  }
   const allowRevertFromRefunded = Boolean(
     remotePayment &&
       (remotePayment.status === "RECEIVED" ||
@@ -2734,6 +2927,34 @@ export async function processMercadoPagoWebhookEvent(
   }
 
   const intent = resolveMercadoPagoWebhookIntent(remotePayment.status);
+  if (intent === "SETTLED") {
+    if (
+      remotePayment.currency_id &&
+      String(remotePayment.currency_id).toUpperCase() !== "BRL"
+    ) {
+      return {
+        ok: true,
+        ignored: true,
+        event: eventLabel,
+        reason: "CURRENCY_MISMATCH",
+      };
+    }
+
+    if (
+      typeof remotePayment.transaction_amount === "number" &&
+      Number.isFinite(remotePayment.transaction_amount) &&
+      Math.abs(remotePayment.transaction_amount - Number(preTarget.grossAmount)) >
+        0.01
+    ) {
+      return {
+        ok: true,
+        ignored: true,
+        event: eventLabel,
+        reason: "AMOUNT_MISMATCH",
+      };
+    }
+  }
+
   const methodOverride: PaymentMethod | null =
     remotePayment.payment_method_id === "pix" ||
     remotePayment.payment_type_id === "bank_transfer"
@@ -3141,7 +3362,13 @@ export async function requestPhotographerPayout(
       const decryptedTotpSecret = decryptSecret(
         existingForCheck.twoFactorSecretEncrypted
       );
-      if (!verifyTotpCode({ secret: decryptedTotpSecret, code: providedCode })) {
+      if (
+        !(await verifyAndConsumeTotpCode({
+          scope: `photographer:${photographerId}`,
+          secret: decryptedTotpSecret,
+          code: providedCode,
+        }))
+      ) {
         throw new PaymentServiceError(
           "Código 2FA inválido ou expirado para autorização do saque.",
           403
@@ -3495,7 +3722,15 @@ export async function retryPayoutTransferAsAdmin(payoutId: string): Promise<{
         }
       }
 
-      if (!existing.photographer.pixKey || !existing.photographer.pixKeyType) {
+      const frozenMatch = existing.destinationPixKey?.match(
+        /^(CPF|CNPJ|EMAIL|PHONE|EVP):\s*(.+)$/i
+      );
+      const pixType = (frozenMatch?.[1]?.toUpperCase() ??
+        existing.photographer.pixKeyType) as PixKeyTypeValue | null;
+      const rawPixKey =
+        frozenMatch?.[2]?.trim() ?? existing.photographer.pixKey;
+
+      if (!rawPixKey || !pixType) {
         throw new PaymentServiceError(
           "Fotógrafo não possui chave Pix cadastrada no perfil financeiro.",
           400
@@ -3513,11 +3748,7 @@ export async function retryPayoutTransferAsAdmin(payoutId: string): Promise<{
         }
       }
 
-      const pixType = existing.photographer.pixKeyType as PixKeyTypeValue;
-      const normalizedPixKey = normalizePixKeyValue(
-        pixType,
-        existing.photographer.pixKey
-      );
+      const normalizedPixKey = normalizePixKeyValue(pixType, rawPixKey);
       const destinationLabel = `${pixType}: ${normalizedPixKey}`;
       const newIdempotencyKey = generateUuidV4();
 

@@ -1,6 +1,4 @@
-import fs from "node:fs";
 import os from "node:os";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { requirePhotographerApiSession } from "@/lib/auth-session";
@@ -23,26 +21,22 @@ import {
 
 export const MP_OAUTH_NONCE_COOKIE = "fotogem_mp_oauth_nonce";
 
-export function resolveRequestOrigin(request: Request, reqUrl: URL): string {
-  const forwardedHost = request.headers
-    .get("x-forwarded-host")
-    ?.split(",")[0]
-    ?.trim();
-  const hostHeader = request.headers.get("host")?.split(",")[0]?.trim();
-  const host = forwardedHost || hostHeader;
-  if (!host) return reqUrl.origin;
-
-  const forwardedProto = request.headers
-    .get("x-forwarded-proto")
-    ?.split(",")[0]
-    ?.trim();
-  const fallbackProto = reqUrl.protocol.replace(/:$/, "") || "http";
-  const proto =
-    forwardedProto ||
-    (forwardedHost && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")
-      ? "https"
-      : fallbackProto);
-  return `${proto}://${host}`;
+export function resolveRequestOrigin(_request: Request, reqUrl: URL): string {
+  const configuredRaw =
+    process.env.NEXTAUTH_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "";
+  if (configuredRaw) {
+    try {
+      const parsed = new URL(configuredRaw);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Fallback para origin da requisição local
+    }
+  }
+  return reqUrl.origin;
 }
 
 function resolveLanOriginForQr(request: Request, reqUrl: URL): string {
@@ -83,55 +77,6 @@ function resolveLanOriginForQr(request: Request, reqUrl: URL): string {
     // Fallback para origin original
   }
   return origin;
-}
-
-function isInvalidOAuthCredentialValue(value: string): boolean {
-  const trimmed = value.trim();
-  const lower = trimmed.toLowerCase();
-  return (
-    trimmed.length < 6 ||
-    /[\r\n]/.test(trimmed) ||
-    lower === "changeme" ||
-    lower.startsWith("seu-") ||
-    lower.startsWith("sua-")
-  );
-}
-
-function upsertEnvVariable(
-  content: string,
-  key: string,
-  value: string
-): string {
-  const safeVal = value.replace(/[\r\n"]/g, "").trim();
-  const line = `${key}="${safeVal}"`;
-  const regex = new RegExp(`^${key}=.*$`, "m");
-  if (regex.test(content)) {
-    return content.replace(regex, line);
-  }
-  const suffix = content.endsWith("\n") || content.length === 0 ? "" : "\n";
-  return `${content}${suffix}${line}\n`;
-}
-
-function saveMercadoPagoOAuthEnv(appId: string, clientSecret: string): void {
-  const envPath = path.resolve(process.cwd(), ".env");
-  const current = fs.existsSync(envPath)
-    ? fs.readFileSync(envPath, "utf8")
-    : "";
-  let updated = current;
-  if (!/^#\s*Mercado Pago/im.test(updated)) {
-    const sep = updated.endsWith("\n") || updated.length === 0 ? "" : "\n";
-    updated = `${updated}${sep}\n# Mercado Pago (OAuth2)\n`;
-  }
-  updated = upsertEnvVariable(updated, "MERCADOPAGO_APP_ID", appId);
-  updated = upsertEnvVariable(
-    updated,
-    "MERCADOPAGO_CLIENT_SECRET",
-    clientSecret
-  );
-  fs.writeFileSync(envPath, updated, "utf8");
-
-  process.env.MERCADOPAGO_APP_ID = appId.trim();
-  process.env.MERCADOPAGO_CLIENT_SECRET = clientSecret.trim();
 }
 
 function renderMobilePairHtml(stateToken: string): string {
@@ -463,32 +408,13 @@ export async function POST(request: Request) {
 
   try {
     if (rawBody.mode === "configure_oauth") {
-      if (process.env.NODE_ENV === "production" && isMercadoPagoConfigured()) {
-        return NextResponse.json(
-          { error: "Credenciais OAuth2 já configuradas no servidor." },
-          { status: 403 }
-        );
-      }
-
-      const appId = String(rawBody.appId ?? "").trim();
-      const clientSecret = String(rawBody.clientSecret ?? "").trim();
-
-      if (
-        isInvalidOAuthCredentialValue(appId) ||
-        isInvalidOAuthCredentialValue(clientSecret)
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              "Informe um App ID e uma Client Secret válidos da sua aplicação no Mercado Pago Developers.",
-          },
-          { status: 400 }
-        );
-      }
-
-      saveMercadoPagoOAuthEnv(appId, clientSecret);
-      const overview = await getPhotographerGatewayOverview(photographerId);
-      return NextResponse.json({ ok: true, overview });
+      return NextResponse.json(
+        {
+          error:
+            "As credenciais OAuth2 da plataforma devem ser configuradas exclusivamente via variáveis de ambiente do servidor.",
+        },
+        { status: 403 }
+      );
     }
 
     if (rawBody.mode === "qr") {

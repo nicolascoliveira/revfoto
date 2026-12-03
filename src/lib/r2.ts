@@ -84,7 +84,10 @@ export function assertSafeStorageKey(key: string): string {
 
 export function sanitizeOriginalFilename(filename: string): string {
   const base = path.basename(filename).replace(/[^\w.\-() ]+/g, "_").trim();
-  return base.slice(0, 180) || "foto.jpg";
+  if (!base || base === "." || base === "..") {
+    return "foto.jpg";
+  }
+  return base.slice(0, 180);
 }
 
 export function buildOriginalPhotoKey(

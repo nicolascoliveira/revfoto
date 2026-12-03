@@ -19,37 +19,72 @@ const AUTH_ROUTES = [
   "/redefinir-senha",
 ];
 
-function resolveRequestOrigin(request: {
+const PLACEHOLDER_AUTH_SECRETS = new Set([
+  "",
+  "chave-secreta-gerada-com-openssl",
+  "chave-32-bytes-para-criptografar-api-keys-dos-tenants",
+  "segredo-forte-para-endpoint-cron-notifications",
+  "changeme",
+]);
+
+function isPlaceholderAuthSecret(value: string): boolean {
+  const normalized = value.trim().toLowerCase();
+  return (
+    PLACEHOLDER_AUTH_SECRETS.has(normalized) ||
+    normalized.startsWith("sua-") ||
+    normalized.startsWith("seu-") ||
+    normalized.startsWith("segredo-") ||
+    normalized.startsWith("chave-secreta-") ||
+    normalized.startsWith("chave-32-bytes-")
+  );
+}
+
+export function resolveNextAuthSecret(): string | undefined {
+  const candidate =
+    process.env.NEXTAUTH_SECRET?.trim() ||
+    process.env.AUTH_SECRET?.trim() ||
+    "";
+
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build" &&
+    isPlaceholderAuthSecret(candidate)
+  ) {
+    throw new Error(
+      "NEXTAUTH_SECRET / AUTH_SECRET não configurado ou usa placeholder inseguro em produção."
+    );
+  }
+
+  return candidate || undefined;
+}
+
+function parseConfiguredBaseOrigin(): string | null {
+  const raw =
+    process.env.NEXTAUTH_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "";
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveRequestOrigin(request: {
   headers?: Headers;
   nextUrl: URL;
 }): string {
-  const forwardedHost = request.headers
-    ?.get?.("x-forwarded-host")
-    ?.split(",")[0]
-    ?.trim();
-  const hostHeader = request.headers
-    ?.get?.("host")
-    ?.split(",")[0]
-    ?.trim();
-  const host = forwardedHost || hostHeader || request.nextUrl.host;
-
-  const forwardedProto = request.headers
-    ?.get?.("x-forwarded-proto")
-    ?.split(",")[0]
-    ?.trim();
-  const fallbackProto =
-    request.nextUrl.protocol.replace(/:$/, "") || "http";
-  const proto =
-    forwardedProto ||
-    (forwardedHost && !host.startsWith("localhost") && !host.startsWith("127.0.0.1")
-      ? "https"
-      : fallbackProto);
-
-  if (!host) {
-    return request.nextUrl.origin;
+  const configuredOrigin = parseConfiguredBaseOrigin();
+  if (configuredOrigin) {
+    return configuredOrigin;
   }
 
-  return `${proto}://${host}`;
+  return request.nextUrl.origin;
 }
 
 function buildRequestOriginUrl(
@@ -61,7 +96,7 @@ function buildRequestOriginUrl(
 
 export const authConfig = {
   trustHost: true,
-  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+  secret: resolveNextAuthSecret(),
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 24 * 7, // 7 dias
@@ -113,7 +148,10 @@ export const authConfig = {
       const isAuthRoute = AUTH_ROUTES.some(
         (route) => pathname === route || pathname.startsWith(`${route}/`)
       );
-      if (isAuthRoute && isPhotographerLoggedIn) {
+      const isForcedReauthNotice =
+        nextUrl.searchParams.get("suspended") === "1" ||
+        nextUrl.searchParams.get("expired") === "1";
+      if (isAuthRoute && isPhotographerLoggedIn && !isForcedReauthNotice) {
         return Response.redirect(buildRequestOriginUrl(request, "/dashboard"));
       }
 
@@ -125,6 +163,7 @@ export const authConfig = {
         token.photographerId = user.photographerId;
         token.adminId = user.adminId;
         token.twoFactorEnabled = user.twoFactorEnabled;
+        token.sessionVersion = user.sessionVersion;
         token.studioName = user.studioName ?? null;
         token.planTier = user.planTier ?? "START";
       }
@@ -140,6 +179,7 @@ export const authConfig = {
         session.user.photographerId = token.photographerId;
         session.user.adminId = token.adminId;
         session.user.twoFactorEnabled = token.twoFactorEnabled;
+        session.user.sessionVersion = token.sessionVersion;
         session.user.studioName = token.studioName ?? null;
         session.user.planTier = token.planTier ?? "START";
       }

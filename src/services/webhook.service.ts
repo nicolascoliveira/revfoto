@@ -225,10 +225,14 @@ export async function processRecordedWebhookEvent(
   webhookEventId: string,
   options?: { awaitNotifications?: boolean }
 ) {
+  const staleProcessingCutoff = new Date(Date.now() - 5 * 60 * 1000);
   const claim = await db.processedWebhookEvent.updateMany({
     where: {
       id: webhookEventId,
-      status: { in: ["RECEIVED", "FAILED"] },
+      OR: [
+        { status: { in: ["RECEIVED", "FAILED"] } },
+        { status: "PROCESSING", updatedAt: { lt: staleProcessingCutoff } },
+      ],
     },
     data: {
       status: "PROCESSING",

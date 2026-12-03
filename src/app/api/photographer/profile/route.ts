@@ -3,7 +3,9 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { requirePhotographerApiSession } from "@/lib/auth-session";
+import { decryptSecret } from "@/lib/crypto";
 import { withPhotographerDb, withServiceDb } from "@/lib/db";
+import { verifyAndConsumeTotpCode } from "@/lib/totp";
 import {
   changePasswordSchema,
   photographerProfileSchema,
@@ -61,6 +63,75 @@ export async function PATCH(request: Request) {
     const bankAccountDigitClean = parsed.data.bankAccountDigit?.trim() || null;
 
     try {
+      const current = await withServiceDb((tx) =>
+        tx.photographer.findUnique({
+          where: { id: photographerId },
+          select: {
+            email: true,
+            passwordHash: true,
+            twoFactorEnabled: true,
+            twoFactorSecretEncrypted: true,
+          },
+        })
+      );
+
+      if (!current) {
+        return NextResponse.json(
+          { error: "Conta do estúdio não encontrada." },
+          { status: 404 }
+        );
+      }
+
+      const isEmailChanging = emailNormalized !== current.email.toLowerCase();
+
+      if (isEmailChanging) {
+        const providedPassword = parsed.data.currentPassword ?? "";
+        const passwordMatches =
+          providedPassword.length > 0 &&
+          (await bcrypt.compare(providedPassword, current.passwordHash));
+
+        if (!passwordMatches) {
+          return NextResponse.json(
+            {
+              error:
+                "Para alterar o e-mail de acesso, informe sua senha atual correta.",
+              fieldErrors: {
+                currentPassword: ["Informe sua senha atual para trocar o e-mail."],
+              },
+            },
+            { status: 403 }
+          );
+        }
+
+        if (current.twoFactorEnabled) {
+          const cleanTotp = (parsed.data.totpCode ?? "").replace(/\D/g, "");
+          const decryptedSecret = current.twoFactorSecretEncrypted
+            ? decryptSecret(current.twoFactorSecretEncrypted)
+            : null;
+          const validTotp =
+            Boolean(decryptedSecret) &&
+            cleanTotp.length === 6 &&
+            (await verifyAndConsumeTotpCode({
+              scope: `photographer:${photographerId}`,
+              secret: decryptedSecret!,
+              code: cleanTotp,
+            }));
+
+          if (!validTotp) {
+            return NextResponse.json(
+              {
+                error:
+                  "2FA ativo: informe o código de 6 dígitos do autenticador para alterar seu e-mail.",
+                fieldErrors: {
+                  totpCode: ["Informe o código de 6 dígitos do autenticador."],
+                },
+              },
+              { status: 403 }
+            );
+          }
+        }
+      }
+
       const duplicate = await withServiceDb(async (tx) =>
         tx.photographer.findFirst({
           where: {
@@ -83,32 +154,46 @@ export async function PATCH(request: Request) {
         );
       }
 
-      const updated = await withPhotographerDb(photographerId, async (tx) =>
-        tx.photographer.update({
-          where: { id: photographerId },
-          data: {
-            name: nameClean,
-            studioName: studioNameClean,
-            email: emailNormalized,
-            phone: phoneE164,
-            bankCode: bankCodeClean,
-            bankAgency: bankAgencyClean,
-            bankAccount: bankAccountClean,
-            bankAccountDigit: bankAccountDigitClean,
-          },
-          select: {
-            id: true,
-            name: true,
-            studioName: true,
-            email: true,
-            phone: true,
-            bankCode: true,
-            bankAgency: true,
-            bankAccount: true,
-            bankAccountDigit: true,
-          },
-        })
-      );
+      const updateProfileData = {
+        name: nameClean,
+        studioName: studioNameClean,
+        email: emailNormalized,
+        phone: phoneE164,
+        bankCode: bankCodeClean,
+        bankAgency: bankAgencyClean,
+        bankAccount: bankAccountClean,
+        bankAccountDigit: bankAccountDigitClean,
+      };
+      const profileSelect = {
+        id: true,
+        name: true,
+        studioName: true,
+        email: true,
+        phone: true,
+        bankCode: true,
+        bankAgency: true,
+        bankAccount: true,
+        bankAccountDigit: true,
+      };
+
+      const updated = isEmailChanging
+        ? await withServiceDb(async (tx) =>
+            tx.photographer.update({
+              where: { id: photographerId },
+              data: {
+                ...updateProfileData,
+                sessionVersion: { increment: 1 },
+              },
+              select: profileSelect,
+            })
+          )
+        : await withPhotographerDb(photographerId, async (tx) =>
+            tx.photographer.update({
+              where: { id: photographerId },
+              data: updateProfileData,
+              select: profileSelect,
+            })
+          );
 
       safeRevalidateSettingsPaths();
       return NextResponse.json({
@@ -183,10 +268,13 @@ export async function PATCH(request: Request) {
     }
 
     const nextHash = await bcrypt.hash(parsed.data.newPassword, 12);
-    await withPhotographerDb(photographerId, async (tx) =>
+    await withServiceDb((tx) =>
       tx.photographer.update({
         where: { id: photographerId },
-        data: { passwordHash: nextHash },
+        data: {
+          passwordHash: nextHash,
+          sessionVersion: { increment: 1 },
+        },
       })
     );
 

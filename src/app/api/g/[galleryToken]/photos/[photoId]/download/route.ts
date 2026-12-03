@@ -80,6 +80,26 @@ export async function GET(
     );
   }
 
+  if (gallery.status !== "DELIVERED") {
+    return NextResponse.json(
+      {
+        error:
+          "Esta galeria não está liberada para download em alta resolução no momento.",
+      },
+      { status: 409 }
+    );
+  }
+
+  if (photo.selectionState === "UNSELECTED") {
+    return NextResponse.json(
+      {
+        error:
+          "Esta foto não está incluída na seleção liberada para download.",
+      },
+      { status: 403 }
+    );
+  }
+
   const settlement = isGalleryContractSettled({
     requireContractPaidToDownload: gallery.requireContractPaidToDownload,
     contract: gallery.contract,
@@ -99,8 +119,6 @@ export async function GET(
   let isUnlocked = photo.isUnlockedForDownload;
   if (
     !isUnlocked &&
-    gallery.status === "DELIVERED" &&
-    photo.selectionState !== "UNSELECTED" &&
     (gallery.mode === "READY_TO_DOWNLOAD" || Boolean(photo.finalTreatedKey))
   ) {
     await syncDeliveredGalleryUnlockState(db, {
@@ -109,7 +127,11 @@ export async function GET(
       status: gallery.status,
       contractSettled: settlement.settled,
     });
-    isUnlocked = true;
+    const refreshedPhoto = await db.galleryPhoto.findUnique({
+      where: { id: photo.id },
+      select: { isUnlockedForDownload: true },
+    });
+    isUnlocked = Boolean(refreshedPhoto?.isUnlockedForDownload);
   }
 
   if (!isUnlocked) {

@@ -80,6 +80,10 @@ export function createBullMqRedisConnection(): IORedis {
 export async function processPhotoJob(
   data: ImageProcessingJobData
 ): Promise<ImageProcessingJobResult> {
+  if (!/^[a-zA-Z0-9_-]{6,64}$/.test(data.photoId)) {
+    throw new Error("Identificador de foto inválido no job de processamento.");
+  }
+
   const [gallery, photographer] = await Promise.all([
     db.gallery.findFirst({
       where: {
@@ -193,10 +197,15 @@ export async function processPhotoJob(
 
       const existing = await tx.galleryPhoto.findUnique({
         where: { id: data.photoId },
-        select: { id: true, fileSizeBytes: true },
+        select: { id: true, galleryId: true, fileSizeBytes: true },
       });
 
       if (existing) {
+        if (existing.galleryId !== data.galleryId) {
+          throw new Error(
+            "Foto informada no job não pertence à galeria de destino."
+          );
+        }
         if (isProofingMode) {
           await tx.galleryPhoto.update({
             where: { id: data.photoId },

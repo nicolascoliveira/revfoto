@@ -16,6 +16,7 @@ import {
   notifyExtraPhotosOrderCreated,
 } from "@/services/notification.service";
 import {
+  cancelPendingGalleryExtraCharges,
   issueExtraOrderCharge,
   PaymentServiceError,
 } from "@/services/payment.service";
@@ -87,6 +88,8 @@ export async function POST(
     },
     async () => {
       try {
+        await cancelPendingGalleryExtraCharges(gallery.id);
+
         const result = await db.$transaction(async (tx) => {
           await tx.$executeRaw`SELECT id FROM "Gallery" WHERE id = ${gallery.id} FOR UPDATE`;
           const fresh = await tx.gallery.findUnique({

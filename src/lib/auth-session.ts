@@ -41,7 +41,12 @@ export interface SuperAdminSessionProfile {
 
 async function loadPhotographerProfile(photographerId: string): Promise<
   | { found: false }
-  | { found: true; active: boolean; profile: PhotographerSessionProfile }
+  | {
+      found: true;
+      active: boolean;
+      sessionVersion: number;
+      profile: PhotographerSessionProfile;
+    }
 > {
   const photographer = await db.photographer.findUnique({
     where: { id: photographerId },
@@ -64,6 +69,7 @@ async function loadPhotographerProfile(photographerId: string): Promise<
       asaasOnboardingStatus: true,
       evolutionConnected: true,
       accountStatus: true,
+      sessionVersion: true,
       gatewayConnections: {
         where: { isActive: true },
         select: { provider: true, status: true },
@@ -88,6 +94,7 @@ async function loadPhotographerProfile(photographerId: string): Promise<
   return {
     found: true,
     active: photographer.accountStatus === "ACTIVE",
+    sessionVersion: photographer.sessionVersion,
     profile: {
       photographerId: photographer.id,
       name: photographer.name,
@@ -116,6 +123,7 @@ async function loadPhotographerProfile(photographerId: string): Promise<
 type CachedPhotographerSessionResult =
   | { status: "unauthenticated" }
   | { status: "missing" }
+  | { status: "expired" }
   | { status: "suspended" }
   | { status: "ok"; profile: PhotographerSessionProfile };
 
@@ -132,6 +140,13 @@ const getCachedPhotographerSessionCheck = cache(
     const loaded = await loadPhotographerProfile(photographerId);
     if (!loaded.found) {
       return { status: "missing" };
+    }
+
+    if (
+      typeof session.user.sessionVersion === "number" &&
+      session.user.sessionVersion !== loaded.sessionVersion
+    ) {
+      return { status: "expired" };
     }
 
     if (!loaded.active) {
@@ -152,6 +167,10 @@ export async function requirePhotographerSession(): Promise<PhotographerSessionP
 
   if (checked.status === "unauthenticated" || checked.status === "missing") {
     redirect("/login");
+  }
+
+  if (checked.status === "expired") {
+    redirect("/login?expired=1");
   }
 
   if (checked.status === "suspended") {
@@ -201,6 +220,19 @@ export async function requirePhotographerApiSession(): Promise<
     };
   }
 
+  if (
+    typeof session.user.sessionVersion === "number" &&
+    session.user.sessionVersion !== loaded.sessionVersion
+  ) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Sessão revogada após alteração de segurança. Faça login novamente." },
+        { status: 401 }
+      ),
+    };
+  }
+
   if (!loaded.active) {
     return {
       ok: false,
@@ -242,11 +274,19 @@ const getCachedSuperAdminSessionCheck = cache(
         email: true,
         isActive: true,
         twoFactorEnabled: true,
+        sessionVersion: true,
         lastLoginAt: true,
       },
     });
 
     if (!admin || !admin.isActive) {
+      return { status: "unauthenticated" };
+    }
+
+    if (
+      typeof session.user.sessionVersion === "number" &&
+      session.user.sessionVersion !== admin.sessionVersion
+    ) {
       return { status: "unauthenticated" };
     }
 
@@ -312,6 +352,7 @@ export async function requireAdminApiSession(): Promise<
       email: true,
       isActive: true,
       twoFactorEnabled: true,
+      sessionVersion: true,
       lastLoginAt: true,
     },
   });
@@ -322,6 +363,19 @@ export async function requireAdminApiSession(): Promise<
       response: NextResponse.json(
         { error: "Conta administrativa inativa ou inexistente." },
         { status: 403 }
+      ),
+    };
+  }
+
+  if (
+    typeof session.user.sessionVersion === "number" &&
+    session.user.sessionVersion !== admin.sessionVersion
+  ) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Sessão administrativa revogada. Faça login novamente." },
+        { status: 401 }
       ),
     };
   }

@@ -69,6 +69,13 @@ export function extractClientIpFromHeaders(headers: HeadersLike): string {
     return "127.0.0.1";
   }
 
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.TRUST_PROXY !== "true"
+  ) {
+    return "127.0.0.1";
+  }
+
   if (process.env.TRUST_CLOUDFLARE_HEADERS === "true") {
     const cfIp = normalizeIpCandidate(readHeader(headers, "cf-connecting-ip"));
     if (cfIp) return cfIp;

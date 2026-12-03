@@ -19,6 +19,7 @@ import type {
   SerializedFinanceTransaction,
 } from "@/services/payment.service";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
+import { escapeCsvCell } from "@/lib/csv";
 import { formatCurrencyBrl } from "@/lib/utils";
 import { PaymentConnectionsManager } from "@/components/finance/payment-connections-manager";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -159,10 +160,6 @@ export function FinanceDashboard({
   function handleExportCsv() {
     if (filteredTransactions.length === 0) return;
 
-    const escapeCsv = (raw: string) => {
-      const safe = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
-      return `"${safe.replace(/"/g, '""')}"`;
-    };
     const fmtMoney = (val: number) => val.toFixed(2).replace(".", ",");
 
     const header = [
@@ -183,17 +180,17 @@ export function FinanceDashboard({
 
     const rows = filteredTransactions.map((tx) =>
       [
-        escapeCsv(formatDateBr(tx.createdAt)),
-        escapeCsv(tx.paidAt ? formatDateBr(tx.paidAt) : ""),
-        escapeCsv(formatDateBr(tx.dueDate)),
-        escapeCsv(ORIGIN_META[tx.origin]?.label ?? tx.origin),
-        escapeCsv(METHOD_LABELS[tx.method] ?? tx.method),
-        escapeCsv(
+        escapeCsvCell(formatDateBr(tx.createdAt)),
+        escapeCsvCell(tx.paidAt ? formatDateBr(tx.paidAt) : ""),
+        escapeCsvCell(formatDateBr(tx.dueDate)),
+        escapeCsvCell(ORIGIN_META[tx.origin]?.label ?? tx.origin),
+        escapeCsvCell(METHOD_LABELS[tx.method] ?? tx.method),
+        escapeCsvCell(
           tx.gatewayProvider === "MERCADOPAGO" ? "Mercado Pago" : "Gateway"
         ),
-        escapeCsv(PAYMENT_STATUS_META[tx.status]?.label ?? tx.status),
-        escapeCsv(tx.clientName),
-        escapeCsv(tx.title),
+        escapeCsvCell(PAYMENT_STATUS_META[tx.status]?.label ?? tx.status),
+        escapeCsvCell(tx.clientName),
+        escapeCsvCell(tx.title),
         fmtMoney(tx.grossAmount),
         fmtMoney(tx.platformSplitFee),
         fmtMoney(tx.gatewayFee),

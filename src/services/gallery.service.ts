@@ -226,12 +226,32 @@ export async function recordGalleryNotificationLog(
   });
 }
 
+export function parseExtraOrderPhotoIds(
+  rawJson: string | null | undefined
+): string[] {
+  if (!rawJson) return [];
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed.filter(
+          (id): id is string => typeof id === "string" && id.trim().length > 0
+        )
+      )
+    );
+  } catch {
+    return [];
+  }
+}
+
 export async function advanceGalleryAfterSelectionOrPayment(
   client: DbLike,
   params: {
     galleryId: string;
     triggerEvent: "GALLERY_SELECTION_COMPLETED" | "EXTRA_PHOTOS_PAID";
     dedupKeyPrefix?: string;
+    paidExtraPhotoIds?: string[];
   }
 ): Promise<{
   status: GalleryStatus;
@@ -276,6 +296,20 @@ export async function advanceGalleryAfterSelectionOrPayment(
     requireContractPaidToDownload: gallery.requireContractPaidToDownload,
     contract: gallery.contract,
   });
+
+  if (
+    params.triggerEvent === "EXTRA_PHOTOS_PAID" &&
+    gallery.status !== "PENDING_EXTRA_PAY"
+  ) {
+    return {
+      status: gallery.status,
+      contractSettled: settlement.settled,
+      blockingReason: settlement.blockingReason,
+      unlockedCount: 0,
+      notificationJobs: [],
+    };
+  }
+
   const galleryUrl = `${getAppBaseUrl()}/g/${gallery.publicToken}`;
   const studioName =
     gallery.photographer.studioName?.trim() || gallery.photographer.name;
@@ -368,11 +402,30 @@ export async function advanceGalleryAfterSelectionOrPayment(
   // Modo B (READY_TO_DOWNLOAD): Fotos já sobem prontas
   let unlockedCount = 0;
   if (settlement.settled && gallery.photos.length > 0) {
+    const paidIds = Array.from(new Set(params.paidExtraPhotoIds ?? []));
+    const unlockWhere =
+      params.triggerEvent === "EXTRA_PHOTOS_PAID"
+        ? {
+            galleryId: gallery.id,
+            OR: [
+              { selectionState: "SELECTED_INCLUDED" as const },
+              ...(paidIds.length > 0
+                ? [
+                    {
+                      selectionState: "SELECTED_EXTRA" as const,
+                      id: { in: paidIds },
+                    },
+                  ]
+                : []),
+            ],
+          }
+        : {
+            galleryId: gallery.id,
+            selectionState: "SELECTED_INCLUDED" as const,
+          };
+
     const unlockRes = await client.galleryPhoto.updateMany({
-      where: {
-        galleryId: gallery.id,
-        selectionState: { not: "UNSELECTED" },
-      },
+      where: unlockWhere,
       data: { isUnlockedForDownload: true },
     });
     unlockedCount = unlockRes.count;
@@ -472,14 +525,31 @@ export async function syncDeliveredGalleryUnlockState(
     return false;
   }
 
+  const paidOrders = await client.extraPhotoOrder.findMany({
+    where: {
+      galleryId: params.galleryId,
+      status: { in: ["RECEIVED", "CONFIRMED"] },
+    },
+    select: { photoIdsJson: true },
+  });
+
+  const paidExtraIds = Array.from(
+    new Set(paidOrders.flatMap((o) => parseExtraOrderPhotoIds(o.photoIdsJson)))
+  );
+
   const res = await client.galleryPhoto.updateMany({
     where: {
       galleryId: params.galleryId,
-      selectionState: { not: "UNSELECTED" },
       isUnlockedForDownload: false,
       ...(params.mode === "PROOFING_FIRST"
         ? { finalTreatedKey: { not: null } }
         : {}),
+      OR: [
+        { selectionState: "SELECTED_INCLUDED" },
+        ...(paidExtraIds.length > 0
+          ? [{ selectionState: "SELECTED_EXTRA" as const, id: { in: paidExtraIds } }]
+          : []),
+      ],
     },
     data: { isUnlockedForDownload: true },
   });

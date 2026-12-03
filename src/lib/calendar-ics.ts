@@ -90,7 +90,8 @@ export function detectAgendaConflicts(
 function escapeIcsText(value: string): string {
   return value
     .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,");
 }

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { isCurrentRequestPinAuthorized } from "@/lib/gallery-access";
 import { withApiIdempotency } from "@/lib/idempotency";
+import { cancelPendingGalleryExtraCharges } from "@/services/payment.service";
 
 function safeRevalidatePath(path: string): void {
   try {
@@ -55,6 +56,10 @@ export async function POST(
       body: {},
     },
     async () => {
+      if (gallery.status === "PENDING_EXTRA_PAY") {
+        await cancelPendingGalleryExtraCharges(gallery.id);
+      }
+
       const updated = await db.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT id FROM "Gallery" WHERE id = ${gallery.id} FOR UPDATE`;
         const fresh = await tx.gallery.findUnique({

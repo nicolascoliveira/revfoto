@@ -53,7 +53,12 @@ export async function loginGoogleAction(
 }
 
 export async function loginPhotographerAction(
-  payload: { email: string; password: string; callbackUrl?: string }
+  payload: {
+    email: string;
+    password: string;
+    totpCode?: string;
+    callbackUrl?: string;
+  }
 ): Promise<AuthActionState> {
   const parsed = loginSchema.safeParse(payload);
   if (!parsed.success) {
@@ -64,7 +69,10 @@ export async function loginPhotographerAction(
   }
 
   const targetRedirect =
-    payload.callbackUrl && payload.callbackUrl.startsWith("/")
+    payload.callbackUrl &&
+    payload.callbackUrl.startsWith("/") &&
+    !payload.callbackUrl.startsWith("//") &&
+    !payload.callbackUrl.includes("\\")
       ? payload.callbackUrl
       : "/dashboard";
 
@@ -72,12 +80,27 @@ export async function loginPhotographerAction(
     await signIn("credentials", {
       email: parsed.data.email.toLowerCase(),
       password: parsed.data.password,
+      totpCode: parsed.data.totpCode ?? "",
       redirectTo: targetRedirect,
     });
     return {};
   } catch (error) {
     if (error instanceof AuthError) {
       const code = extractAuthErrorCode(error);
+      if (code === "two_factor_required") {
+        return {
+          requiresTwoFactor: true,
+          error:
+            "Esta conta possui 2FA ativo. Informe o código de 6 dígitos do seu autenticador.",
+        };
+      }
+      if (code === "invalid_two_factor") {
+        return {
+          requiresTwoFactor: true,
+          error:
+            "Código 2FA inválido, expirado ou já utilizado. Informe um novo código.",
+        };
+      }
       if (code === "account_suspended") {
         return {
           error:

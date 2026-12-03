@@ -13,6 +13,7 @@ import { extractClientIp } from "@/lib/request-meta";
 import { galleryPinVerifySchema } from "@/lib/validators";
 
 const PIN_WINDOW_MS = 15 * 60 * 1000;
+const PIN_DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export async function POST(
   request: Request,
@@ -31,6 +32,11 @@ export async function POST(
       key: `rl:verify-pin:gallery:${galleryToken}`,
       limit: 20,
       windowMs: PIN_WINDOW_MS,
+    },
+    {
+      key: `rl:verify-pin:gallery-day:${galleryToken}`,
+      limit: 30,
+      windowMs: PIN_DAY_WINDOW_MS,
     },
     {
       key: `rl:verify-pin:ip:${clientIp}`,

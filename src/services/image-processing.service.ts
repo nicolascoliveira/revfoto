@@ -1,4 +1,35 @@
-import sharp, { type OverlayOptions } from "sharp";
+import sharp, { type Metadata, type OverlayOptions } from "sharp";
+
+const DEFAULT_MAX_PHOTO_PIXELS = 64_000_000;
+const DEFAULT_MAX_ASSET_PIXELS = 16_000_000;
+const ALLOWED_RASTER_FORMATS = new Set(["jpeg", "png", "webp"]);
+
+export async function assertSafeRasterImageBuffer(
+  buffer: Buffer,
+  maxPixels = DEFAULT_MAX_PHOTO_PIXELS
+): Promise<Metadata> {
+  const metadata = await sharp(buffer, {
+    limitInputPixels: maxPixels,
+    failOn: "error",
+    pages: 1,
+  }).metadata();
+
+  if (!metadata.format || !ALLOWED_RASTER_FORMATS.has(metadata.format)) {
+    throw new Error(
+      `Formato de imagem não suportado (${metadata.format ?? "desconhecido"}). Utilize apenas JPEG, PNG ou WebP.`
+    );
+  }
+
+  const width = metadata.width ?? 0;
+  const height = metadata.height ?? 0;
+  if (width <= 0 || height <= 0 || width * height > maxPixels) {
+    throw new Error(
+      "Dimensões da imagem excedem o limite seguro de processamento."
+    );
+  }
+
+  return metadata;
+}
 
 export type WatermarkPatternMode =
   | "PLATFORM_TILED"
@@ -83,7 +114,11 @@ async function buildScaledCenteredWatermarkOverlay(
     )
   );
 
-  const { data, info } = await sharp(watermarkBuffer)
+  const { data, info } = await sharp(watermarkBuffer, {
+    limitInputPixels: DEFAULT_MAX_ASSET_PIXELS,
+    failOn: "error",
+    pages: 1,
+  })
     .rotate()
     .resize({
       width: maxWidth,
@@ -127,7 +162,11 @@ async function buildStudioPngBrickTile(
   const stampMaxW = Math.max(72, Math.round(targetWidth * 0.2 * scaleFactor));
   const stampMaxH = Math.max(44, Math.round(stampMaxW * 0.65));
 
-  const rotatedRaw = await sharp(watermarkBuffer)
+  const rotatedRaw = await sharp(watermarkBuffer, {
+    limitInputPixels: DEFAULT_MAX_ASSET_PIXELS,
+    failOn: "error",
+    pages: 1,
+  })
     .rotate()
     .resize({
       width: stampMaxW,
@@ -389,7 +428,12 @@ async function buildWatermarkCompositeLayers(params: {
 export async function normalizePhotographerWatermarkPng(
   rawBuffer: Buffer
 ): Promise<{ pngBuffer: Buffer; width: number; height: number }> {
-  const result = await sharp(rawBuffer)
+  await assertSafeRasterImageBuffer(rawBuffer, DEFAULT_MAX_ASSET_PIXELS);
+  const result = await sharp(rawBuffer, {
+    limitInputPixels: DEFAULT_MAX_ASSET_PIXELS,
+    failOn: "error",
+    pages: 1,
+  })
     .rotate()
     .resize({
       width: 900,
@@ -423,7 +467,22 @@ export async function generateGalleryDerivatives(params: {
   watermarkScale?: number | null;
   includeCleanProof?: boolean;
 }): Promise<GeneratedDerivatives> {
-  const oriented = await sharp(params.originalBuffer)
+  await assertSafeRasterImageBuffer(
+    params.originalBuffer,
+    DEFAULT_MAX_PHOTO_PIXELS
+  );
+  if (params.watermarkBuffer) {
+    await assertSafeRasterImageBuffer(
+      params.watermarkBuffer,
+      DEFAULT_MAX_ASSET_PIXELS
+    );
+  }
+
+  const oriented = await sharp(params.originalBuffer, {
+    limitInputPixels: DEFAULT_MAX_PHOTO_PIXELS,
+    failOn: "error",
+    pages: 1,
+  })
     .rotate()
     .keepIccProfile()
     .toBuffer({ resolveWithObject: true });
@@ -507,7 +566,12 @@ export async function normalizeStudioLogoPng(inputBuffer: Buffer): Promise<{
   width: number;
   height: number;
 }> {
-  const { data, info } = await sharp(inputBuffer)
+  await assertSafeRasterImageBuffer(inputBuffer, DEFAULT_MAX_ASSET_PIXELS);
+  const { data, info } = await sharp(inputBuffer, {
+    limitInputPixels: DEFAULT_MAX_ASSET_PIXELS,
+    failOn: "error",
+    pages: 1,
+  })
     .rotate()
     .resize({
       width: 400,

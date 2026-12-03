@@ -838,6 +838,13 @@ export async function connectMercadoPagoByAccessToken(params: {
     );
   }
 
+  if (process.env.NODE_ENV === "production" && accessToken.startsWith("TEST-")) {
+    throw new PaymentServiceError(
+      "Credenciais de teste (TEST-) do Mercado Pago não são permitidas em produção.",
+      400
+    );
+  }
+
   let externalUserId: string | null = null;
   let userEmail: string | null = params.email ?? null;
 

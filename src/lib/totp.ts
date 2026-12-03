@@ -1,6 +1,55 @@
 import crypto from "node:crypto";
+import IORedis from "ioredis";
 
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const TOTP_REPLAY_TTL_SECONDS = 95;
+const TOTP_REPLAY_TTL_MS = TOTP_REPLAY_TTL_SECONDS * 1000;
+
+const memoryUsedTotpSteps = new Map<string, number>();
+
+const globalForTotp = globalThis as unknown as {
+  __fotogemTotpRedis?: IORedis;
+};
+
+function getTotpRedisClient(): IORedis | null {
+  const existing = globalForTotp.__fotogemTotpRedis;
+  if (existing && existing.status !== "end") {
+    return existing;
+  }
+
+  const redisUrl = (process.env.REDIS_URL || "redis://localhost:6379").trim();
+  if (!redisUrl) return null;
+
+  const client = new IORedis(redisUrl, {
+    maxRetriesPerRequest: 1,
+    enableReadyCheck: false,
+    lazyConnect: true,
+    connectTimeout: 2000,
+    retryStrategy(times) {
+      if (times > 1) return null;
+      return 200;
+    },
+  });
+
+  client.on("error", () => {
+    // Fallback em memória assume caso Redis não esteja acessível
+  });
+
+  globalForTotp.__fotogemTotpRedis = client;
+  return client;
+}
+
+export async function closeTotpRedis(): Promise<void> {
+  const client = globalForTotp.__fotogemTotpRedis;
+  globalForTotp.__fotogemTotpRedis = undefined;
+  if (client) {
+    try {
+      await client.quit();
+    } catch {
+      client.disconnect();
+    }
+  }
+}
 
 /**
  * Codifica um buffer em Base32 (RFC 4648 sem padding) para segredos TOTP.
@@ -122,6 +171,46 @@ export function generateTotpToken(params: {
 
 /**
  * Valida código TOTP de 6 dígitos com janela de tolerância (default ±1 passo de 30s)
+ * utilizando comparação em tempo constante e retornando o passo (`step`) correspondente.
+ */
+export function verifyTotpCodeWithStep(params: {
+  secret: string;
+  code: string;
+  window?: number;
+  timestampMs?: number;
+}): { valid: true; step: number } | { valid: false } {
+  const normalizedCode = params.code.replace(/\D/g, "");
+  if (normalizedCode.length !== 6) {
+    return { valid: false };
+  }
+
+  const window = params.window ?? 1;
+  const nowMs = params.timestampMs ?? Date.now();
+  const stepSeconds = 30;
+  const stepMs = stepSeconds * 1000;
+  const baseStep = Math.floor(nowMs / 1000 / stepSeconds);
+  const targetBuf = Buffer.from(normalizedCode, "utf8");
+
+  for (let delta = -window; delta <= window; delta++) {
+    const candidate = generateTotpToken({
+      secret: params.secret,
+      timestampMs: nowMs + delta * stepMs,
+      stepSeconds,
+    });
+    const candidateBuf = Buffer.from(candidate, "utf8");
+    if (
+      candidateBuf.length === targetBuf.length &&
+      crypto.timingSafeEqual(candidateBuf, targetBuf)
+    ) {
+      return { valid: true, step: baseStep + delta };
+    }
+  }
+
+  return { valid: false };
+}
+
+/**
+ * Valida código TOTP de 6 dígitos com janela de tolerância (default ±1 passo de 30s)
  * utilizando comparação em tempo constante.
  */
 export function verifyTotpCode(params: {
@@ -130,30 +219,70 @@ export function verifyTotpCode(params: {
   window?: number;
   timestampMs?: number;
 }): boolean {
-  const normalizedCode = params.code.replace(/\D/g, "");
-  if (normalizedCode.length !== 6) {
-    return false;
-  }
+  return verifyTotpCodeWithStep(params).valid;
+}
 
-  const window = params.window ?? 1;
-  const nowMs = params.timestampMs ?? Date.now();
-  const stepMs = 30 * 1000;
-  const targetBuf = Buffer.from(normalizedCode, "utf8");
-
-  for (let delta = -window; delta <= window; delta++) {
-    const candidate = generateTotpToken({
-      secret: params.secret,
-      timestampMs: nowMs + delta * stepMs,
-    });
-    const candidateBuf = Buffer.from(candidate, "utf8");
-    if (
-      candidateBuf.length === targetBuf.length &&
-      crypto.timingSafeEqual(candidateBuf, targetBuf)
-    ) {
-      return true;
+function consumeTotpStepInMemory(replayKey: string): boolean {
+  const now = Date.now();
+  if (memoryUsedTotpSteps.size > 2000) {
+    for (const [k, exp] of memoryUsedTotpSteps.entries()) {
+      if (now >= exp) {
+        memoryUsedTotpSteps.delete(k);
+      }
     }
   }
 
-  return false;
+  const existingExp = memoryUsedTotpSteps.get(replayKey);
+  if (existingExp !== undefined && now < existingExp) {
+    return false;
+  }
+
+  memoryUsedTotpSteps.set(replayKey, now + TOTP_REPLAY_TTL_MS);
+  return true;
+}
+
+/**
+ * Valida código TOTP e consome o passo (`step`) de forma atômica via Redis (`SET NX EX 95`)
+ * com fallback em memória para impedir replay dentro da janela de 90s (RFC 6238 §5.2).
+ */
+export async function verifyAndConsumeTotpCode(params: {
+  scope: string;
+  secret: string;
+  code: string;
+  window?: number;
+  timestampMs?: number;
+}): Promise<boolean> {
+  const checked = verifyTotpCodeWithStep({
+    secret: params.secret,
+    code: params.code,
+    window: params.window,
+    timestampMs: params.timestampMs,
+  });
+
+  if (!checked.valid) {
+    return false;
+  }
+
+  const replayKey = `totp:used:${params.scope}:${checked.step}`;
+  const client = getTotpRedisClient();
+  if (client) {
+    try {
+      if (client.status === "wait") {
+        await client.connect();
+      }
+      const setRes = await client.set(
+        replayKey,
+        "1",
+        "EX",
+        TOTP_REPLAY_TTL_SECONDS,
+        "NX"
+      );
+      return setRes === "OK";
+    } catch {
+      // Fallback em memória caso Redis não esteja acessível
+    }
+  }
+
+  return consumeTotpStepInMemory(replayKey);
 }
 

@@ -20,13 +20,14 @@ export async function GET(
       where: { calendarFeedToken: cleanToken },
       select: {
         id: true,
+        accountStatus: true,
         name: true,
         studioName: true,
         blockedDatesJson: true,
       },
     });
 
-    if (!photographer) {
+    if (!photographer || photographer.accountStatus !== "ACTIVE") {
       return null;
     }
 

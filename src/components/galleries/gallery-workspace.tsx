@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import type { GalleryStatus, PlanTier } from "@prisma/client";
 import { fetchWithSessionGuard } from "@/lib/client-fetch";
+import { escapeCsvCell } from "@/lib/csv";
 import { computeHighResExpirationDate } from "@/lib/plan-retention";
 import {
   archiveDeliveredGalleryAction,
@@ -614,10 +615,6 @@ export function GalleryWorkspace({
 
   function handleDownloadBriefingCsv() {
     if (lightroomBriefingPhotos.length === 0) return;
-    const esc = (val: string) => {
-      const safe = /^[=+\-@]/.test(val) ? `'${val}` : val;
-      return `"${safe.replace(/"/g, '""')}"`;
-    };
     const header = "Arquivo Original;Status Seleção;Observação do Cliente";
     const lines = lightroomBriefingPhotos.map((p) => {
       const statusLabel =
@@ -627,9 +624,9 @@ export function GalleryWorkspace({
             ? "Inclusa"
             : "Não selecionada";
       return [
-        esc(p.originalFilename),
-        esc(statusLabel),
-        esc(p.clientComment?.trim() ?? ""),
+        escapeCsvCell(p.originalFilename),
+        escapeCsvCell(statusLabel),
+        escapeCsvCell(p.clientComment?.trim() ?? ""),
       ].join(";");
     });
     const csvContent = `\uFEFF${[header, ...lines].join("\r\n")}`;

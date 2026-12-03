@@ -95,6 +95,13 @@ export async function POST(
         );
       }
 
+      const previousHead =
+        photo.finalTreatedKey && photo.finalTreatedKey !== parsed.data.finalKey
+          ? await headStorageObject("private", photo.finalTreatedKey).catch(
+              () => ({ exists: false, contentLength: 0 })
+            )
+          : null;
+
       const settlement = isGalleryContractSettled({
         requireContractPaidToDownload: gallery.requireContractPaidToDownload,
         contract: gallery.contract,
@@ -112,6 +119,7 @@ export async function POST(
             where: { id: photo.id },
             select: {
               id: true,
+              fileSizeBytes: true,
               finalTreatedKey: true,
               isUnlockedForDownload: true,
             },
@@ -127,40 +135,64 @@ export async function POST(
             found: false as const,
             quotaExceeded: false as const,
             incremented: false,
+            previousFinalKey: null as string | null,
           };
         }
 
-        const alreadyRecordedFinal = Boolean(freshPhoto.finalTreatedKey);
+        const previousFinalKey = freshPhoto.finalTreatedKey;
+        const previousFinalBytes =
+          previousFinalKey && previousFinalKey !== parsed.data.finalKey
+            ? BigInt(
+                previousFinalKey === photo.finalTreatedKey &&
+                  previousHead?.exists
+                  ? previousHead.contentLength
+                  : 0
+              )
+            : BigInt(0);
+
+        const deltaBytes =
+          previousFinalKey === parsed.data.finalKey
+            ? BigInt(0)
+            : BigInt(head.contentLength) - previousFinalBytes;
 
         if (
-          !alreadyRecordedFinal &&
+          deltaBytes > BigInt(0) &&
           (!quota ||
-            quota.storageUsedBytes + BigInt(head.contentLength) >
-              quota.storageLimitBytes)
+            quota.storageUsedBytes + deltaBytes > quota.storageLimitBytes)
         ) {
           return {
             found: true as const,
             quotaExceeded: true as const,
             incremented: false,
+            previousFinalKey: null as string | null,
           };
         }
+
+        const nextPhotoBytes =
+          freshPhoto.fileSizeBytes + deltaBytes > BigInt(0)
+            ? freshPhoto.fileSizeBytes + deltaBytes
+            : BigInt(0);
 
         await tx.galleryPhoto.update({
           where: { id: photo.id },
           data: {
             finalTreatedKey: parsed.data.finalKey,
-            ...(!alreadyRecordedFinal
-              ? { fileSizeBytes: { increment: BigInt(head.contentLength) } }
+            ...(deltaBytes !== BigInt(0)
+              ? { fileSizeBytes: nextPhotoBytes }
               : {}),
             ...(shouldUnlockNow ? { isUnlockedForDownload: true } : {}),
           },
         });
 
-        if (!alreadyRecordedFinal) {
+        if (deltaBytes !== BigInt(0) && quota) {
+          const nextStorageUsed =
+            quota.storageUsedBytes + deltaBytes > BigInt(0)
+              ? quota.storageUsedBytes + deltaBytes
+              : BigInt(0);
           await tx.photographer.update({
             where: { id: photographerId },
             data: {
-              storageUsedBytes: { increment: BigInt(head.contentLength) },
+              storageUsedBytes: nextStorageUsed,
             },
           });
         }
@@ -168,7 +200,11 @@ export async function POST(
         return {
           found: true as const,
           quotaExceeded: false as const,
-          incremented: !alreadyRecordedFinal,
+          incremented: deltaBytes > BigInt(0),
+          previousFinalKey:
+            previousFinalKey && previousFinalKey !== parsed.data.finalKey
+              ? previousFinalKey
+              : null,
         };
       });
 
@@ -190,6 +226,12 @@ export async function POST(
           },
           { status: 413 }
         );
+      }
+
+      if (txResult.previousFinalKey) {
+        await deleteStorageObjects([
+          { bucket: "private", key: txResult.previousFinalKey },
+        ]).catch(() => undefined);
       }
 
       safeRevalidatePath(`/galleries/${gallery.id}`);

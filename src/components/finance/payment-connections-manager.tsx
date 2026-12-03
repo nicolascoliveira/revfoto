@@ -13,7 +13,6 @@ import {
   KeyRound,
   Loader2,
   QrCode,
-  Settings2,
   ShieldCheck,
   Smartphone,
   Unlink,
@@ -34,7 +33,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { CopyButton } from "@/components/ui/copy-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -72,15 +70,8 @@ export function PaymentConnectionsManager({
   const [accessToken, setAccessToken] = useState("");
   const [publicKey, setPublicKey] = useState("");
   const [showTokenForm, setShowTokenForm] = useState(false);
-  const [oauthAppId, setOauthAppId] = useState("");
-  const [oauthClientSecret, setOauthClientSecret] = useState("");
-  const [showOAuthSetupForm, setShowOAuthSetupForm] = useState(false);
-  const [redirectUri, setRedirectUri] = useState(
-    "http://localhost:3000/api/payments/mercadopago/callback"
-  );
   const [qrBase64, setQrBase64] = useState<string | null>(null);
   const [isGeneratingQr, setIsGeneratingQr] = useState(false);
-  const [isSavingOAuthConfig, setIsSavingOAuthConfig] = useState(false);
   const [isConnectingToken, setIsConnectingToken] = useState(false);
   const [isActivatingMp, setIsActivatingMp] = useState(false);
   const [isDisconnectingMp, setIsDisconnectingMp] = useState(false);
@@ -94,14 +85,6 @@ export function PaymentConnectionsManager({
   const mp = overview.mercadopago;
   const isMpApproved = mp.hasCredential && mp.status === "APPROVED";
   const mpMeta = STATUS_META[mp.status];
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setRedirectUri(
-        `${window.location.origin}/api/payments/mercadopago/callback`
-      );
-    }
-  }, []);
 
   const refreshAll = useCallback(async () => {
     const res = await fetchWithSessionGuard(
@@ -195,57 +178,6 @@ export function PaymentConnectionsManager({
       setFeedbackError("Erro de rede ao gerar QR Code do Mercado Pago.");
     } finally {
       setIsGeneratingQr(false);
-    }
-  }
-
-  async function handleConfigureOAuth(event: React.FormEvent) {
-    event.preventDefault();
-    setFeedbackError(null);
-    setFeedbackSuccess(null);
-    setIsSavingOAuthConfig(true);
-
-    try {
-      const res = await fetchWithSessionGuard(
-        "/api/payments/mercadopago/connect",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: "configure_oauth",
-            appId: oauthAppId.trim(),
-            clientSecret: oauthClientSecret.trim(),
-          }),
-        },
-        "photographer"
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setFeedbackError(
-          data?.error ||
-            "Não foi possível salvar as credenciais OAuth2 do Mercado Pago."
-        );
-        return;
-      }
-
-      if (data?.overview) {
-        setOverview(data.overview as PhotographerGatewayOverview);
-      } else {
-        await refreshAll();
-      }
-      setOauthAppId("");
-      setOauthClientSecret("");
-      setShowOAuthSetupForm(false);
-      setQrBase64(null);
-      setFeedbackSuccess(
-        "OAuth2 oficial do Mercado Pago ativado! Agora você pode conectar em 1 clique ou pelo QR Code oficial."
-      );
-      router.refresh();
-    } catch {
-      setFeedbackError(
-        "Erro de rede ao salvar credenciais OAuth2 do Mercado Pago."
-      );
-    } finally {
-      setIsSavingOAuthConfig(false);
     }
   }
 
@@ -379,7 +311,6 @@ export function PaymentConnectionsManager({
 
   const anyBusy =
     isGeneratingQr ||
-    isSavingOAuthConfig ||
     isConnectingToken ||
     isActivatingMp ||
     isDisconnectingMp;
@@ -640,16 +571,9 @@ export function PaymentConnectionsManager({
                     </a>
                   </Button>
                 ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={anyBusy}
-                    onClick={() => setShowOAuthSetupForm((prev) => !prev)}
-                    className="min-h-[44px]"
-                  >
-                    <Settings2 className="h-4 w-4" />
-                    Ativar OAuth2 Oficial 1-Clique (App ID &amp; Client Secret)
-                  </Button>
+                  <p className="text-sm text-muted-foreground self-center">
+                    OAuth2 em 1 clique aguardando configuração pelo administrador da plataforma. Você pode conectar via Access Token de produção abaixo ou pelo QR Code.
+                  </p>
                 )}
               </div>
 
@@ -684,110 +608,6 @@ export function PaymentConnectionsManager({
                     <li>3. Esta tela atualiza sozinha</li>
                   </ol>
                 </div>
-              ) : null}
-
-              {!overview.mercadoPagoAppConfigured && showOAuthSetupForm ? (
-                <form
-                  onSubmit={handleConfigureOAuth}
-                  className="rounded-2xl border border-border bg-card p-5 space-y-4"
-                >
-                  <div className="space-y-1.5">
-                    <h4 className="text-base font-semibold text-foreground inline-flex items-center gap-2">
-                      <Settings2 className="h-4 w-4 text-accent-text" />
-                      Ativar OAuth2 Oficial 1-Clique (App ID &amp; Client Secret
-                      do Mercado Pago)
-                    </h4>
-                    <p className="text-sm text-muted-foreground">
-                      Configure uma única vez os dados da sua aplicação no{" "}
-                      <a
-                        href="https://www.mercadopago.com.br/developers/panel/app"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-accent-text underline underline-offset-4"
-                      >
-                        Mercado Pago Developers
-                      </a>{" "}
-                      para liberar login oficial em 1 clique e QR Code sem
-                      tokens para qualquer fotógrafo.
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-border bg-background p-3 space-y-1.5 text-sm">
-                    <p className="text-muted-foreground">
-                      Redirect URI exata para cadastrar no painel do Mercado
-                      Pago:
-                    </p>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <code className="font-mono text-foreground break-all">
-                        {redirectUri}
-                      </code>
-                      <CopyButton
-                        text={redirectUri}
-                        label="Copiar URI"
-                        ariaLabel="Copiar Redirect URI OAuth2 do Mercado Pago"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="mp-oauth-app-id">
-                        MERCADOPAGO_APP_ID *
-                      </Label>
-                      <Input
-                        id="mp-oauth-app-id"
-                        type="text"
-                        autoComplete="off"
-                        placeholder="Ex: 1234567890123456"
-                        value={oauthAppId}
-                        onChange={(e) => setOauthAppId(e.target.value)}
-                        required
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="mp-oauth-client-secret">
-                        MERCADOPAGO_CLIENT_SECRET *
-                      </Label>
-                      <Input
-                        id="mp-oauth-client-secret"
-                        type="password"
-                        autoComplete="off"
-                        placeholder="Client Secret da sua aplicação"
-                        value={oauthClientSecret}
-                        onChange={(e) => setOauthClientSecret(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Button
-                      type="submit"
-                      variant="accent"
-                      disabled={
-                        anyBusy ||
-                        !oauthAppId.trim() ||
-                        !oauthClientSecret.trim()
-                      }
-                    >
-                      {isSavingOAuthConfig ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <CheckCircle2 className="h-4 w-4" />
-                      )}
-                      Salvar e Ativar OAuth2 Oficial
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      disabled={anyBusy}
-                      onClick={() => setShowOAuthSetupForm(false)}
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                </form>
               ) : null}
 
               {!overview.mercadoPagoAppConfigured ? (

@@ -131,7 +131,14 @@ export async function POST(request: Request) {
         studioName: true,
         planTier: true,
         storageUsedBytes: true,
+        storageLimitBytes: true,
+        platformFeePercent: true,
         customMonthlyPrice: true,
+        planSubscriptionStatus: true,
+        planBillingMethod: true,
+        planCurrentPeriodEnd: true,
+        planLastInvoiceAmount: true,
+        planLastInvoicePaidAt: true,
       },
     });
 
@@ -139,8 +146,50 @@ export async function POST(request: Request) {
       return { kind: "NOT_FOUND" as const };
     }
 
+    const billingMethod = parsed.data.billingMethod ?? existing.planBillingMethod;
+
     if (existing.planTier === targetPlan.tier) {
+      if (parsed.data.billingMethod && parsed.data.billingMethod !== existing.planBillingMethod) {
+        await tx.photographer.update({
+          where: { id: photographerId },
+          data: { planBillingMethod: billingMethod },
+        });
+
+        return {
+          kind: "UPDATED" as const,
+          planTier: existing.planTier,
+          storageLimitBytes: Number(existing.storageLimitBytes),
+          platformFeePercent: Number(existing.platformFeePercent),
+          subscription: {
+            status: existing.planSubscriptionStatus,
+            billingMethod,
+            currentPeriodEnd: existing.planCurrentPeriodEnd
+              ? existing.planCurrentPeriodEnd.toISOString()
+              : null,
+            lastInvoiceAmount:
+              existing.planLastInvoiceAmount !== null
+                ? Number(existing.planLastInvoiceAmount)
+                : null,
+            lastInvoicePaidAt: existing.planLastInvoicePaidAt
+              ? existing.planLastInvoicePaidAt.toISOString()
+              : null,
+          },
+        };
+      }
       return { kind: "SAME_PLAN" as const };
+    }
+
+    const currentPlan = defaults.plans.find((p) => p.tier === existing.planTier);
+    const currentMonthlyPrice = currentPlan?.monthlyPrice ?? 0;
+    const currentStorageGb =
+      currentPlan?.defaultStorageGb ??
+      Math.floor(Number(existing.storageLimitBytes) / (1024 * 1024 * 1024));
+    const isPaidUpgrade =
+      targetPlan.monthlyPrice > currentMonthlyPrice ||
+      targetPlan.defaultStorageGb > currentStorageGb;
+
+    if (isPaidUpgrade) {
+      return { kind: "UPGRADE_PAYMENT_REQUIRED" as const };
     }
 
     if (existing.storageUsedBytes > newLimitBytes) {
@@ -150,29 +199,18 @@ export async function POST(request: Request) {
       };
     }
 
-    const effectivePrice =
-      existing.customMonthlyPrice !== null
-        ? Number(existing.customMonthlyPrice)
-        : targetPlan.monthlyPrice;
-    const billingMethod = parsed.data.billingMethod ?? "PIX";
-    const now = new Date();
-    const periodEnd =
-      effectivePrice > 0
-        ? new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
-        : null;
-    const paidAt = effectivePrice > 0 ? now : null;
+    const nextPlatformFeePercent = Math.max(
+      Number(existing.platformFeePercent),
+      targetPlan.defaultPlatformFeePercent
+    );
 
     await tx.photographer.update({
       where: { id: photographerId },
       data: {
         planTier: targetPlan.tier,
         storageLimitBytes: newLimitBytes,
-        platformFeePercent: targetPlan.defaultPlatformFeePercent.toFixed(2),
-        planSubscriptionStatus: "ACTIVE",
+        platformFeePercent: nextPlatformFeePercent.toFixed(2),
         planBillingMethod: billingMethod,
-        planCurrentPeriodEnd: periodEnd,
-        planLastInvoiceAmount: effectivePrice.toFixed(2),
-        planLastInvoicePaidAt: paidAt,
       },
     });
 
@@ -183,15 +221,13 @@ export async function POST(request: Request) {
         action: "PHOTOGRAPHER_SELF_PLAN_CHANGED",
         targetType: "PHOTOGRAPHER",
         targetId: photographerId,
-        summary: `Estúdio (${existing.studioName || existing.name}) alterou plano em autoatendimento: ${existing.planTier} → ${targetPlan.tier} (${targetPlan.defaultStorageGb} GB, split ${targetPlan.defaultPlatformFeePercent.toFixed(2)}%, ${billingMethod} R$ ${effectivePrice.toFixed(2)}).`,
+        summary: `Estúdio (${existing.studioName || existing.name}) realizou downgrade em autoatendimento: ${existing.planTier} → ${targetPlan.tier} (${targetPlan.defaultStorageGb} GB, split ${nextPlatformFeePercent.toFixed(2)}%, ${billingMethod}).`,
         metadataJson: JSON.stringify({
           previousTier: existing.planTier,
           targetTier: targetPlan.tier,
           storageGb: targetPlan.defaultStorageGb,
-          platformFeePercent: targetPlan.defaultPlatformFeePercent,
+          platformFeePercent: nextPlatformFeePercent,
           billingMethod,
-          invoiceAmount: effectivePrice,
-          currentPeriodEnd: periodEnd ? periodEnd.toISOString() : null,
         }),
         ipAddress: meta.ipAddress,
         userAgent: meta.userAgent,
@@ -202,13 +238,20 @@ export async function POST(request: Request) {
       kind: "UPDATED" as const,
       planTier: targetPlan.tier,
       storageLimitBytes: Number(newLimitBytes),
-      platformFeePercent: targetPlan.defaultPlatformFeePercent,
+      platformFeePercent: nextPlatformFeePercent,
       subscription: {
-        status: "ACTIVE",
+        status: existing.planSubscriptionStatus,
         billingMethod,
-        currentPeriodEnd: periodEnd ? periodEnd.toISOString() : null,
-        lastInvoiceAmount: effectivePrice,
-        lastInvoicePaidAt: paidAt ? paidAt.toISOString() : null,
+        currentPeriodEnd: existing.planCurrentPeriodEnd
+          ? existing.planCurrentPeriodEnd.toISOString()
+          : null,
+        lastInvoiceAmount:
+          existing.planLastInvoiceAmount !== null
+            ? Number(existing.planLastInvoiceAmount)
+            : null,
+        lastInvoicePaidAt: existing.planLastInvoicePaidAt
+          ? existing.planLastInvoicePaidAt.toISOString()
+          : null,
       },
     };
   });
@@ -217,6 +260,16 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Estúdio não encontrado." },
       { status: 404 }
+    );
+  }
+
+  if (txResult.kind === "UPGRADE_PAYMENT_REQUIRED") {
+    return NextResponse.json(
+      {
+        error:
+          "Upgrade para planos superiores exige pagamento confirmado ou liberação administrativa. Entre em contato com o suporte para concluir a assinatura.",
+      },
+      { status: 402 }
     );
   }
 

@@ -93,7 +93,7 @@ export default async function PublicProposalPage({
     },
   });
 
-  if (!proposal) {
+  if (!proposal || proposal.client.name === "Titular Anonimizado (LGPD)") {
     notFound();
   }
 

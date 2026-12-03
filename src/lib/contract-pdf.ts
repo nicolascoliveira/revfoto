@@ -70,8 +70,15 @@ function encodePdfWinAnsiLiteral(text: string): string {
     }
     // Fallback para caracteres fora do Windows-1252 (ex: emojis)
     const stripped = clean[i]?.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-    if (stripped && stripped.length === 1 && stripped.charCodeAt(0) >= 0x20 && stripped.charCodeAt(0) <= 0x7e) {
-      out += stripped;
+    if (stripped && stripped.length === 1) {
+      const sc = stripped.charCodeAt(0);
+      if (sc === 0x28 || sc === 0x29 || sc === 0x5c) {
+        out += `\\${stripped}`;
+      } else if (sc >= 0x20 && sc <= 0x7e) {
+        out += stripped;
+      } else if (code >= 0x20) {
+        out += "?";
+      }
     } else if (code >= 0x20) {
       out += "?";
     }

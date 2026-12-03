@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { withServiceDb } from "@/lib/db";
 import {
   computePasswordFingerprint,
   verifyPasswordResetToken,
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
     const nextHash = await bcrypt.hash(parsed.data.password, 12);
 
-    const outcome = await db.$transaction(async (tx) => {
+    const outcome = await withServiceDb(async (tx) => {
       await tx.$executeRaw`SELECT id FROM "Photographer" WHERE id = ${verified.photographerId} FOR UPDATE`;
 
       const photographer = await tx.photographer.findUnique({
@@ -103,7 +103,10 @@ export async function POST(request: Request) {
 
       await tx.photographer.update({
         where: { id: photographer.id },
-        data: { passwordHash: nextHash },
+        data: {
+          passwordHash: nextHash,
+          sessionVersion: { increment: 1 },
+        },
       });
 
       await tx.messageLog

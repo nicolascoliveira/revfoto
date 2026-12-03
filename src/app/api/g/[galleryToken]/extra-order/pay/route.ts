@@ -9,7 +9,10 @@ import {
 } from "@/lib/idempotency";
 import { MercadoPagoApiError } from "@/lib/mercadopago";
 import { extraOrderPaymentSchema } from "@/lib/validators";
-import { advanceGalleryAfterSelectionOrPayment } from "@/services/gallery.service";
+import {
+  advanceGalleryAfterSelectionOrPayment,
+  parseExtraOrderPhotoIds,
+} from "@/services/gallery.service";
 import { resolveActiveGatewayContext } from "@/services/gateway-connection.service";
 import { dispatchStudioNotifications } from "@/services/notification.service";
 import {
@@ -205,7 +208,7 @@ export async function POST(
         await tx.$executeRaw`SELECT id FROM "ExtraPhotoOrder" WHERE id = ${pendingOrder.id} FOR UPDATE`;
         const freshOrder = await tx.extraPhotoOrder.findUnique({
           where: { id: pendingOrder.id },
-          select: { id: true, status: true },
+          select: { id: true, status: true, photoIdsJson: true },
         });
 
         if (!freshOrder || freshOrder.status === "RECEIVED") {
@@ -239,6 +242,7 @@ export async function POST(
           galleryId: gallery.id,
           triggerEvent: "EXTRA_PHOTOS_PAID",
           dedupKeyPrefix: `extra_order:${pendingOrder.id}`,
+          paidExtraPhotoIds: parseExtraOrderPhotoIds(freshOrder.photoIdsJson),
         });
 
         return {

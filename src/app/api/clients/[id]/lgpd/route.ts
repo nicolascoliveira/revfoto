@@ -1,7 +1,10 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requirePhotographerApiSession } from "@/lib/auth-session";
 import { db, withServiceDb } from "@/lib/db";
+import { deleteStorageObjects } from "@/lib/r2";
+import { buildSignedContractPdfStorageKey } from "@/services/contract-pdf.service";
 
 export async function GET(
   _request: Request,
@@ -173,7 +176,13 @@ export async function POST(
 
   const client = await db.client.findFirst({
     where: { id, photographerId },
-    select: { id: true },
+    select: {
+      id: true,
+      email: true,
+      phone: true,
+      proposals: { select: { id: true } },
+      contracts: { select: { id: true } },
+    },
   });
 
   if (!client) {
@@ -183,8 +192,8 @@ export async function POST(
     );
   }
 
-  const anonymized = await withServiceDb((tx) =>
-    tx.client.update({
+  const anonymized = await withServiceDb(async (tx) => {
+    const updatedClient = await tx.client.update({
       where: { id: client.id },
       data: {
         name: "Titular Anonimizado (LGPD)",
@@ -211,8 +220,50 @@ export async function POST(
         zipCode: true,
         notes: true,
       },
-    })
-  );
+    });
+
+    for (const prop of client.proposals) {
+      await tx.proposal.update({
+        where: { id: prop.id },
+        data: {
+          publicToken: `anon_${crypto.randomBytes(16).toString("hex")}`,
+        },
+      });
+    }
+
+    const messageOr: Array<{ recipientEmail?: string; recipientPhone?: string }> =
+      [];
+    if (client.email) {
+      messageOr.push({ recipientEmail: client.email });
+    }
+    if (client.phone && client.phone !== "00000000000") {
+      messageOr.push({ recipientPhone: client.phone });
+    }
+    if (messageOr.length > 0) {
+      await tx.messageLog.updateMany({
+        where: {
+          photographerId,
+          OR: messageOr,
+        },
+        data: {
+          recipientPhone: null,
+          recipientEmail: null,
+          contentSent: "[Conteúdo anonimizado via LGPD]",
+        },
+      });
+    }
+
+    return updatedClient;
+  });
+
+  if (client.contracts.length > 0) {
+    await deleteStorageObjects(
+      client.contracts.map((c) => ({
+        bucket: "private" as const,
+        key: buildSignedContractPdfStorageKey(photographerId, c.id),
+      }))
+    ).catch(() => undefined);
+  }
 
   try {
     revalidatePath("/clients");

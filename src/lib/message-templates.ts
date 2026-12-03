@@ -208,7 +208,7 @@ export function renderStudioMessageTemplate(
 ): string {
   return template.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (match, rawKey) => {
     const key = String(rawKey).toLowerCase();
-    if (!(key in vars)) return match;
+    if (!Object.prototype.hasOwnProperty.call(vars, key)) return match;
     const val = vars[key];
     return val === null || val === undefined ? "" : String(val);
   });

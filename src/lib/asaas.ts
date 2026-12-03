@@ -26,6 +26,9 @@ const PLACEHOLDER_WALLET_IDS = new Set([
 const PLACEHOLDER_WEBHOOK_SECRETS = new Set([
   "",
   "token-secreto-para-validar-webhook-asaas",
+  "segredo-hmac-asaas-opcional",
+  "chave-secreta-gerada-com-openssl",
+  "chave-32-bytes-para-criptografar-api-keys-dos-tenants",
   "changeme",
 ]);
 
@@ -35,7 +38,11 @@ function isPlaceholderAsaasWebhookSecret(value: string): boolean {
     PLACEHOLDER_WEBHOOK_SECRETS.has(normalized) ||
     normalized.startsWith("sua-") ||
     normalized.startsWith("seu-") ||
-    normalized.startsWith("token-secreto-")
+    normalized.startsWith("segredo-") ||
+    normalized.startsWith("token-secreto-") ||
+    normalized.startsWith("token-webhook-") ||
+    normalized.startsWith("chave-secreta-") ||
+    normalized.startsWith("chave-32-bytes-")
   );
 }
 

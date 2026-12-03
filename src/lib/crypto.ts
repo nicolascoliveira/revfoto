@@ -114,3 +114,10 @@ export function maskSensitiveValue(value: string | null | undefined): string {
   return `${trimmed.slice(0, 4)}••••${trimmed.slice(-4)}`;
 }
 
+/**
+ * Gera token portador público opaco com CSPRNG (padrão 192 bits de entropia).
+ */
+export function generatePublicBearerToken(byteLength = 24): string {
+  return crypto.randomBytes(byteLength).toString("base64url");
+}
+

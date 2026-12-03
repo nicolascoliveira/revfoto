@@ -70,115 +70,118 @@ export async function POST(
       try {
         const { signerIp, signerUserAgent } = extractClientAuditMetadata(request);
         const signedAt = new Date();
-
-        const proposal = await db.proposal.findUnique({
-          where: { publicToken: proposalToken },
-          include: {
-            contract: { select: { id: true } },
-            photographer: {
-              select: {
-                name: true,
-                studioName: true,
-                phone: true,
-                email: true,
-              },
-            },
-          },
-        });
-
-        if (!proposal) {
-          return NextResponse.json(
-            { error: "Proposta não encontrada." },
-            { status: 404 }
-          );
-        }
-
-        if (proposal.status === "CANCELED") {
-          return NextResponse.json(
-            { error: "Esta proposta foi cancelada pelo estúdio." },
-            { status: 409 }
-          );
-        }
-
-        if (proposal.contract) {
-          return NextResponse.json(
-            { error: "Este contrato já foi assinado anteriormente." },
-            { status: 409 }
-          );
-        }
-
-        if (signedAt > proposal.validUntil) {
-          return NextResponse.json(
-            {
-              error:
-                "O prazo de validade desta proposta expirou. Solicite uma atualização ao estúdio.",
-            },
-            { status: 410 }
-          );
-        }
-
-        const templateBody = await resolveContractTemplateBody(
-          proposal.photographerId,
-          proposal.contractTemplateId
-        );
-
-        const optionalAddons = parseAddonsJson(proposal.optionalAddonsJson);
-        const computedTotals = computeProposalTotalsWithAddons({
-          baseTotalAmount: Number(proposal.totalAmount),
-          optionalAddons,
-          selectedAddonIds: data.selectedAddonIds,
-          entryPaymentType: proposal.entryPaymentType,
-          entryValueConfig: Number(proposal.entryValueConfig),
-        });
-        const selectedAddonIdsClean = computedTotals.selectedAddons.map(
-          (a) => a.id
-        );
-        const titleWithAddons =
-          computedTotals.selectedAddons.length > 0
-            ? `${proposal.title} (+ ${computedTotals.selectedAddons
-                .map((a) => a.title)
-                .join(", ")})`
-            : proposal.title;
-
         const cpfDigits = normalizeDigits(data.cpf);
         const zipDigits = data.zipCode ? normalizeDigits(data.zipCode) : "";
         const rgClean = data.rg?.trim() || null;
         const e164Phone = toE164Brazil(data.phone);
         const stateUf = data.state.trim().toUpperCase();
 
-        const variables = buildContractVariablesForProposal({
-          clientName: data.name.trim(),
-          clientCpf: cpfDigits,
-          address: data.address.trim(),
-          city: data.city.trim(),
-          state: stateUf,
-          zipCode: zipDigits || null,
-          proposalTitle: titleWithAddons,
-          includedPhotosCount: proposal.includedPhotosCount,
-          extraPhotoUnitPrice: Number(proposal.extraPhotoUnitPrice),
-          totalAmount: computedTotals.effectiveTotalAmount,
-          entryPaymentType: proposal.entryPaymentType,
-          entryValueConfig: Number(proposal.entryValueConfig),
-          remainingInstallments: proposal.remainingInstallments,
-          allowCreditCard: proposal.allowCreditCard,
-          maxCardInstallments: proposal.maxCardInstallments,
-          eventDate: proposal.eventDate,
-        });
-
-        const { renderedContent, contentHashSha256 } = renderAndHashContract(
-          templateBody,
-          variables
-        );
-
         const txResult = await db.$transaction(async (tx) => {
-          await tx.$executeRaw`SELECT id FROM "Proposal" WHERE id = ${proposal.id} FOR UPDATE`;
-          const alreadySigned = await tx.contract.findUnique({
-            where: { proposalId: proposal.id },
-            select: { id: true },
+          await tx.$executeRaw`SELECT id FROM "Proposal" WHERE "publicToken" = ${proposalToken} FOR UPDATE`;
+
+          const proposal = await tx.proposal.findUnique({
+            where: { publicToken: proposalToken },
+            include: {
+              contract: { select: { id: true } },
+              photographer: {
+                select: {
+                  name: true,
+                  studioName: true,
+                  phone: true,
+                  email: true,
+                },
+              },
+            },
           });
-          if (alreadySigned) {
-            return { conflict: true as const };
+
+          if (!proposal) {
+            return {
+              kind: "error" as const,
+              status: 404,
+              error: "Proposta não encontrada.",
+            };
           }
+
+          if (proposal.status === "CANCELED") {
+            return {
+              kind: "error" as const,
+              status: 409,
+              error: "Esta proposta foi cancelada pelo estúdio.",
+            };
+          }
+
+          if (proposal.contract || proposal.status === "ACCEPTED") {
+            return {
+              kind: "error" as const,
+              status: 409,
+              error: "Este contrato já foi assinado anteriormente.",
+            };
+          }
+
+          if (proposal.status !== "SENT" && proposal.status !== "VIEWED") {
+            return {
+              kind: "error" as const,
+              status: 409,
+              error:
+                "Esta proposta ainda não foi enviada ao cliente ou não está mais disponível para assinatura.",
+            };
+          }
+
+          if (signedAt > proposal.validUntil) {
+            return {
+              kind: "error" as const,
+              status: 410,
+              error:
+                "O prazo de validade desta proposta expirou. Solicite uma atualização ao estúdio.",
+            };
+          }
+
+          const templateBody = await resolveContractTemplateBody(
+            proposal.photographerId,
+            proposal.contractTemplateId
+          );
+
+          const optionalAddons = parseAddonsJson(proposal.optionalAddonsJson);
+          const computedTotals = computeProposalTotalsWithAddons({
+            baseTotalAmount: Number(proposal.totalAmount),
+            optionalAddons,
+            selectedAddonIds: data.selectedAddonIds,
+            entryPaymentType: proposal.entryPaymentType,
+            entryValueConfig: Number(proposal.entryValueConfig),
+          });
+          const selectedAddonIdsClean = computedTotals.selectedAddons.map(
+            (a) => a.id
+          );
+          const titleWithAddons =
+            computedTotals.selectedAddons.length > 0
+              ? `${proposal.title} (+ ${computedTotals.selectedAddons
+                  .map((a) => a.title)
+                  .join(", ")})`
+              : proposal.title;
+
+          const variables = buildContractVariablesForProposal({
+            clientName: data.name.trim(),
+            clientCpf: cpfDigits,
+            address: data.address.trim(),
+            city: data.city.trim(),
+            state: stateUf,
+            zipCode: zipDigits || null,
+            proposalTitle: titleWithAddons,
+            includedPhotosCount: proposal.includedPhotosCount,
+            extraPhotoUnitPrice: Number(proposal.extraPhotoUnitPrice),
+            totalAmount: computedTotals.effectiveTotalAmount,
+            entryPaymentType: proposal.entryPaymentType,
+            entryValueConfig: Number(proposal.entryValueConfig),
+            remainingInstallments: proposal.remainingInstallments,
+            allowCreditCard: proposal.allowCreditCard,
+            maxCardInstallments: proposal.maxCardInstallments,
+            eventDate: proposal.eventDate,
+          });
+
+          const { renderedContent, contentHashSha256 } = renderAndHashContract(
+            templateBody,
+            variables
+          );
 
           await tx.client.update({
             where: { id: proposal.clientId },
@@ -224,17 +227,23 @@ export async function POST(
             },
           });
 
-          return { conflict: false as const, contract };
+          return {
+            kind: "ok" as const,
+            contract,
+            proposal,
+            entryAmount: computedTotals.entryAmount,
+          };
         });
 
-        if (txResult.conflict) {
+        if (txResult.kind === "error") {
           return NextResponse.json(
-            { error: "Este contrato já foi assinado anteriormente." },
-            { status: 409 }
+            { error: txResult.error },
+            { status: txResult.status }
           );
         }
 
         const createdContract = txResult.contract;
+        const proposal = txResult.proposal;
 
         const pdfResult = await ensureSignedContractPdfBuffer({
           contractId: createdContract.id,
@@ -251,7 +260,7 @@ export async function POST(
           clientEmail: data.email.trim().toLowerCase(),
           proposalTitle: proposal.title,
           proposalToken: proposal.publicToken,
-          entryAmount: Number(proposal.calculatedEntryAmount),
+          entryAmount: txResult.entryAmount,
           contractId: createdContract.id,
         });
 
